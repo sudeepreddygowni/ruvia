@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RUVIA: Make every rupee meaningful</title>
+    <meta name="description" content="Track your money. Understand your spending. Reach your goals." />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preload" href="/fonts/hanken-grotesk-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/hanken-grotesk-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      /* Pre-paint background only, from the approved tokens (light --bg #FFFFFF, dark --bg #0A0A0C), to avoid a theme flash. */
+      html { background: #ffffff; }
+      html.dark { background: #0a0a0c; color-scheme: dark; }
+    </style>
+    <script>
+      // Resolve the saved theme before the first paint. Mirrors src/lib/storage/theme.ts (key "ruvia.theme").
+      (function () {
+        var pref = 'system';
+        try { pref = localStorage.getItem('ruvia.theme') || 'system'; } catch (e) {}
+        if (pref !== 'light' && pref !== 'dark') pref = 'system';
+        var dark = pref === 'dark';
+        if (pref === 'system') { try { dark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {} }
+        if (dark) document.documentElement.classList.add('dark');
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>RUVIA needs JavaScript to run. Your records stay in this browser.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

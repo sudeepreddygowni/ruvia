@@ -1,0 +1,8 @@
+/*
+ * RUVIA-001 migration additions. Everything here is new: it is not part of the approved V2.1 CSS
+ * (landing.css / workspace.css are generated, unchanged, from the reference templates).
+ */
+
+/* Product showcase: restrained development placeholder while the two approved workspace captures are
+   missing. Keeps the original 1426×920 frame so the section's proportions do not change. */
+:where(.rx) .shot-ph{aspect-ratio:1426/920;display:grid;place-items:center;padding:24px;background:var(--soft);color:var(--dim);text-align:center}

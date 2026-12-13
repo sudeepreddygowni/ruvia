@@ -1,0 +1,58 @@
+// Storage contract for the ledger, taken from V2.1 workspace-logic.js load() / persist().
+//
+//   key:    ruvia.v1 (unchanged; existing browser data stays readable)
+//   value:  { app: "RUVIA", version: 1, savedAt, transactions, goal }
+//
+// Rules carried over from V2.1:
+//   - Missing key            -> empty ledger.
+//   - Unreadable / not RUVIA -> status "corrupt": nothing is loaded, the raw text is kept so the user can
+//                               download it, and nothing is overwritten until they choose "Start fresh".
+//   - Invalid single records -> skipped and counted, the rest load.
+//   - Storage unavailable    -> status "unavailable"; persist() returns false and the UI must say "Not saved".
+//
+// Browser storage is per origin. Data saved in the Claude Design preview does not appear on localhost or a
+// deployed URL automatically; moving it needs Settings > Download a backup, then Restore on the new origin.
+// Phase 1 defines and tests this contract; the workspace screens start using it in Phase 2.
+import type { Goal, LedgerFile, Transaction } from '../../types/ledger';
+import { validateBackup } from './backup';
+
+export const LEDGER_KEY = 'ruvia.v1';
+
+export type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+export type LedgerLoad =
+  | { status: 'ok'; txs: Transaction[]; goal: Goal | null; skipped: number }
+  | { status: 'corrupt'; raw: string; txs: []; goal: null; skipped: 0 }
+  | { status: 'unavailable'; txs: []; goal: null; skipped: 0 };
+
+/** Returns window.localStorage, or null when the browser blocks access (some private modes throw on access). */
+export function browserStorage(): StorageLike | null {
+  try { return typeof window !== 'undefined' ? window.localStorage : null; } catch { return null; }
+}
+
+export function loadLedger(storage: StorageLike | null = browserStorage()): LedgerLoad {
+  if (!storage) return { status: 'unavailable', txs: [], goal: null, skipped: 0 };
+  let raw: string | null;
+  try { raw = storage.getItem(LEDGER_KEY); } catch { return { status: 'unavailable', txs: [], goal: null, skipped: 0 }; }
+  if (!raw) return { status: 'ok', txs: [], goal: null, skipped: 0 };
+  let obj: unknown = null;
+  try { obj = JSON.parse(raw); } catch { /* treated as corrupt below */ }
+  const v = obj ? validateBackup(obj) : { error: 'not JSON' as const };
+  if (v.error !== undefined) return { status: 'corrupt', raw, txs: [], goal: null, skipped: 0 };
+  return { status: 'ok', txs: v.txs, goal: v.goal, skipped: v.bad };
+}
+
+export function ledgerFile(txs: Transaction[], goal: Goal | null, now: Date = new Date()): LedgerFile {
+  return { app: 'RUVIA', version: 1, savedAt: now.toISOString(), transactions: txs, goal };
+}
+
+/** Writes the ledger. Returns false (never throws) when storage is missing, blocked or full. */
+export function persistLedger(txs: Transaction[], goal: Goal | null, storage: StorageLike | null = browserStorage()): boolean {
+  if (!storage) return false;
+  try { storage.setItem(LEDGER_KEY, JSON.stringify(ledgerFile(txs, goal))); return true; } catch { return false; }
+}
+
+/** Sample records are labelled source "sample" so they can be removed without touching the user's own records. */
+export function withoutSamples(txs: Transaction[]): Transaction[] {
+  return txs.filter((t) => t.source !== 'sample');
+}
