@@ -282,6 +282,6 @@ To reproduce: `npm install`, `npm test`, `npm run test:e2e`, `npm run dev`.
 | `a260811` | Baseline: supplied files, read-only reference, baseline evidence |
 | `703fb45` | Standalone React/TypeScript/Vite foundation |
 | `5dfcfb8` | Browser tests, landing/UI unit tests, visual evidence |
-| (this commit) | Documentation and handoff |
+| `8333723` | Documentation and handoff |
 
 Nothing was pushed or deployed.
