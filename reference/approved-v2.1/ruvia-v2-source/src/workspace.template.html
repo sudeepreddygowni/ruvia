@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RUVIA workspace</title>
+<script src="./support.js"></script>
+<script src="/_blob/aa04c2eff9df013ab57364e4c50dcf6a"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.rv-wrap{container-type:inline-size;container-name:rv;min-height:100vh}
+.rv{--bg:#FFFFFF;--soft:#F6F3FC;--ink:#13101D;--dim:#5E5770;--brand:#5825D1;--brand-fill:#5825D1;--brand-text:#FFFFFF;--line:rgba(19,16,29,.14);--orange:#FF952E;--orange-ink:#9A4700;--inc:#0A7650;--inc-bg:#EAF7F0;--bad:#B42318;--bad-bg:#FDF1F0;--amb:#8A5300;--amb-bg:#FFF5E6;--track:#ECE8F4;--ease:cubic-bezier(.2,.8,.1,1);
+font:400 15px/1.55 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;transition:background-color .35s,color .35s}
+.rv.dark{--bg:#0A0A0C;--soft:#131316;--ink:#F5F4F8;--dim:#A3A1AB;--brand:#B49AF8;--brand-fill:#5825D1;--line:rgba(245,244,248,.14);--orange-ink:#FFB46B;--inc:#57D3A3;--inc-bg:#0D1F18;--bad:#FF8F87;--bad-bg:#1F1011;--amb:#F5B860;--amb-bg:#221A0C;--track:#232327}
+.rv.dark .t-brand{color:var(--dim)}
+.rv *,.rv *::before,.rv *::after{box-sizing:border-box;border-radius:0}
+:where(.rv) :is(h1,h2,h3,p,dl,dd,ul,ol){margin:0}
+.rv ::selection{background:color-mix(in srgb,#9146FF 40%,transparent)}
+.rv :focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+:where(.rv) :is(button,input,select){font:inherit;color:inherit}
+:where(.rv) button{cursor:pointer;background:none;border:0;padding:0}
+:where(.rv) a{color:inherit}
+.rv .num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.rv .mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.02em}
+.rv .mut{color:var(--dim)}
+.rv .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Reconciler button: bottom-to-top fill wipe */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;font-size:15px;font-weight:500;text-decoration:none;white-space:nowrap;border:1px solid var(--brand-fill);color:var(--brand-text);background:var(--brand-fill) linear-gradient(var(--ink),var(--ink)) no-repeat bottom/100% 0;transition:background-size .45s var(--ease),color .45s var(--ease),border-color .45s var(--ease),transform .12s}
+.btn:hover{background-size:100% 100%;color:var(--bg);border-color:var(--ink)}
+.btn:active{transform:translateY(1px)}
+.btn .arw{transition:transform .45s var(--ease)}
+.btn:hover .arw{transform:translateX(4px)}
+.btn.g{color:var(--ink);border-color:var(--ink);background:transparent linear-gradient(var(--ink),var(--ink)) no-repeat bottom/100% 0}
+.btn.g:hover{color:var(--bg);background-size:100% 100%}
+.btn.s{min-height:36px;padding:0 12px;font-size:14px;border-color:var(--line);color:var(--ink);background:transparent linear-gradient(var(--ink),var(--ink)) no-repeat bottom/100% 0}
+.btn.s:hover{color:var(--bg);border-color:var(--ink);background-size:100% 100%}
+.btn.bad{border-color:var(--bad);background:var(--bad) linear-gradient(var(--ink),var(--ink)) no-repeat bottom/100% 0;color:#fff}
+.rv.dark .btn.bad{color:#1E0D10}
+.btn.bad:hover{color:var(--bg);background-size:100% 100%}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.ib{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid var(--line);color:var(--ink);background:transparent linear-gradient(var(--ink),var(--ink)) no-repeat bottom/100% 0;transition:background-size .3s var(--ease),color .3s,border-color .3s}
+.ib:hover{background-size:100% 100%;color:var(--bg);border-color:var(--ink)}
+.ib.q{border-color:transparent}
+.lnk{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:500;color:var(--brand);text-decoration:none}
+.lnk:hover{text-decoration:underline;text-underline-offset:3px}
+/* header */
+.rv-head{position:sticky;top:0;z-index:30;height:64px;display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.rv-logo{display:flex;align-items:center;gap:12px;text-decoration:none;margin-right:auto;min-width:0}
+.rv-logo img{height:32px;width:auto;display:block}
+.rv-logo .mono{color:var(--dim);text-transform:uppercase;letter-spacing:.08em;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);padding:5px 10px;font-size:13px;min-height:32px;transition:background .2s,border-color .2s;white-space:nowrap}
+.chip:hover,.chip[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+.chip.sample{border-color:var(--orange);color:var(--orange-ink);font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em}
+/* body grid */
+.rv-body{display:flex;flex:1;min-height:0}
+.rv-side{width:232px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 0;position:sticky;top:64px;height:calc(100vh - 64px);transition:width .35s var(--ease);overflow:hidden}
+.rv-side.collapsed{width:64px}
+.rv-side.collapsed .lbl{display:none}
+.navlbl{padding:0 20px 8px;color:var(--dim);text-transform:uppercase;letter-spacing:.08em}
+.nav{position:relative;display:flex;flex-direction:column}
+.nav-ind{position:absolute;left:0;top:0;width:3px;height:44px;background:var(--brand-fill);transition:transform .45s var(--ease)}
+.navb{display:flex;align-items:center;gap:12px;height:44px;padding:0 20px;font-size:15px;color:var(--dim);text-align:left;width:100%;white-space:nowrap;transition:color .2s,background .2s}
+.navb:hover{color:var(--ink);background:var(--soft)}
+.navb.on{color:var(--ink);font-weight:600;background:var(--soft)}
+.navb svg{flex:none}
+.side-foot{margin-top:auto;padding:16px 12px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.rv-main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column}
+.content{width:100%;max-width:1200px;margin:0 auto;padding:32px 32px 56px;display:flex;flex-direction:column;gap:24px}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.ph h1{font-size:34px;font-weight:500;letter-spacing:-.035em;line-height:1.05}
+.ph p{color:var(--dim);margin-top:6px}
+.ph .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.card{border:1px solid var(--line);background:var(--bg);padding:20px;min-width:0}
+.ch{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
+.ch h2{font-size:18px;font-weight:500;letter-spacing:-.02em}
+.tag{display:inline-block;font:500 11px "JetBrains Mono",monospace;letter-spacing:.04em;padding:2px 8px;border:1px solid currentColor;white-space:nowrap}
+.t-brand{color:var(--brand)}.t-ok{color:var(--inc)}.t-amb{color:var(--orange-ink)}.t-bad{color:var(--bad)}
+.banner{border:1px solid var(--line);padding:14px 16px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.banner.bad{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.banner.amb{border-color:var(--amb);background:var(--amb-bg);color:var(--amb)}
+.banner.ok{border-color:var(--inc);background:var(--inc-bg)}
+.banner b{font-weight:600}
+.banner .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.empty{border:1px dashed var(--line);padding:40px 24px;text-align:center;color:var(--dim);display:flex;flex-direction:column;align-items:center;gap:10px}
+.empty h3{color:var(--ink);font-size:18px;font-weight:500;letter-spacing:-.02em}
+.empty p{max-width:44ch}
+.empty .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+/* overview */
+.sm{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);border:1px solid var(--ink);background:var(--bg);position:relative;overflow:hidden}
+.sm > div{padding:20px 22px;border-right:1px solid var(--line);position:relative;min-width:0}
+.sm > div:last-child{border-right:0}
+.sm small{display:flex;align-items:center;gap:8px;font:500 12px "JetBrains Mono",monospace;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.sm b{display:block;font-size:30px;font-weight:500;letter-spacing:-.04em;line-height:1.15;margin-top:8px}
+.sm .bal b{font-size:56px;line-height:1}
+.sm .bal b.neg{color:var(--bad)}
+.sm .bal svg.rp{position:absolute;right:0;bottom:0;width:60%;height:100%;pointer-events:none}
+.sm .bal .note{font-size:13px;color:var(--bad);margin-top:8px;position:relative}
+.sm .sub{font-size:13px;color:var(--dim);margin-top:6px}
+.qa{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ov{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.donut-row{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.donut{width:176px;height:176px;flex:none;position:relative}
+.donut circle.seg{transition:stroke-dasharray .6s var(--ease),stroke-dashoffset .6s var(--ease),opacity .2s,stroke-width .2s;cursor:pointer}
+.donut-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:0 32px}
+.donut-c small{font:500 11px "JetBrains Mono",monospace;color:var(--dim);line-height:1.3}
+.donut-c b{font-size:22px;font-weight:500;letter-spacing:-.03em}
+.legend{flex:1 1 220px;min-width:0;list-style:none;padding:0;border-top:1px solid var(--line)}
+.legend button{width:100%;display:grid;grid-template-columns:12px minmax(0,1fr) auto 44px;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;transition:background .2s}
+.legend button:hover,.legend button.hot{background:var(--soft)}
+.sw{width:12px;height:12px;display:inline-block}
+.legend .pct{color:var(--dim);text-align:right}
+.gp{width:100%;height:auto;display:block}
+.gp .prog{transition:stroke-dasharray .7s var(--ease)}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);margin-top:12px}
+.kv > div{padding:12px 12px 0 0}
+.kv small{display:block;font:500 11px "JetBrains Mono",monospace;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.kv b{font-size:17px;font-weight:500;letter-spacing:-.02em}
+.alerts{display:flex;flex-direction:column}
+.al{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.al:last-child{border-bottom:1px solid var(--line)}
+.al p{font-size:15px}
+.al .basis{font:500 12px "JetBrains Mono",monospace;color:var(--dim);margin-top:4px}
+.rows{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);text-align:left;width:100%;transition:background .2s}
+.row:hover{background:var(--soft)}
+.ci{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line);color:var(--dim)}
+.ci.in{color:var(--inc);border-color:color-mix(in srgb,var(--inc) 45%,transparent)}
+.row .d{display:block;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .m{display:block;font:500 12px "JetBrains Mono",monospace;color:var(--dim)}
+.amt-in{color:var(--inc);font-weight:600}
+.amt-out{font-weight:600}
+.smp{font:500 10px "JetBrains Mono",monospace;letter-spacing:.06em;color:var(--orange-ink);border:1px solid currentColor;padding:0 4px;margin-left:8px;vertical-align:2px}
+.rv-new{animation:rvnew 1.6s var(--ease)}
+@keyframes rvnew{0%{background:color-mix(in srgb,var(--brand-fill) 18%,transparent)}100%{background:transparent}}
+/* forms (Reconciler .fld) */
+.fld{border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;min-width:0;transition:border-color .2s}
+.fld:focus-within{border-color:var(--ink)}
+.fld.bad{border-color:var(--bad)}
+.fld > label,.fld > .fl{display:block;padding:8px 14px 0;font:500 11px "JetBrains Mono",monospace;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.fld input,.fld select{width:100%;border:0;background:transparent;padding:6px 14px 10px;outline:0;min-height:40px}
+.fld select{background:var(--bg)}
+.fld input:focus-visible,.fld select:focus-visible{outline:0;box-shadow:inset 0 -3px var(--brand-fill)}
+.fld .err{padding:0 14px 10px}
+.amtrow{display:flex;align-items:baseline;padding:0 14px 8px}
+.amtrow > span{font-size:30px;color:var(--dim);margin-right:6px}
+.amtrow input{font-size:34px;font-weight:500;letter-spacing:-.03em;padding:0;min-height:52px}
+.err{color:var(--bad);font-size:13px;font-weight:500}
+.tabs2{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink)}
+.tabs2 label{position:relative;display:flex;border-right:1px solid var(--ink)}
+.tabs2 label:last-child{border-right:0}
+.tabs2 input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.tabs2 label > span{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;font-weight:500;transition:background .2s,color .2s}
+.tabs2 input:checked + span{background:var(--brand-fill);color:#fff}
+.tabs2 input:focus-visible + span{outline:2px solid var(--brand);outline-offset:-4px}
+.cats{display:flex;flex-wrap:wrap;gap:6px;padding:6px 14px 12px}
+.cats label{position:relative;display:flex}
+.cats input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.cats label > span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);padding:6px 10px;font-size:14px;min-height:36px;transition:background .2s,border-color .2s,color .2s}
+.cats input:checked + span{border-color:var(--brand-fill);background:var(--brand-fill);color:#fff}
+.cats input:focus-visible + span{outline:2px solid var(--brand);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+/* transactions */
+.fbar{border:1px solid var(--line);display:flex;flex-direction:column}
+.frow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--line)}
+.frow .fld{border:0;border-right:1px solid var(--line)}
+.frow .fld:last-child{border-right:0}
+.frow2{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 14px}
+.frow2 .sep{flex:1}
+.custom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.custom .fld{border:0;border-right:1px solid var(--line)}
+.custom .fld:last-child{border-right:0}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th{font:500 11px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);text-align:left;padding:12px;border-bottom:1px solid var(--ink)}
+.t td{padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.t tbody tr td{transition:background .2s}
+.t tbody tr:hover td{background:var(--soft)}
+.t .r{text-align:right}
+.t .desc{font-weight:500;text-align:left}
+.t .desc:hover{text-decoration:underline;text-underline-offset:3px}
+.t .cat{display:inline-flex;align-items:center;gap:10px}
+.t .cat .ci{width:28px;height:28px}
+.ra{display:flex;gap:4px;justify-content:flex-end}
+.ra .ib{width:34px;height:34px}
+.txlist{display:none}
+.scroll-x{overflow-x:auto}
+/* savings */
+.gs{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.big{font-size:64px;font-weight:500;letter-spacing:-.055em;line-height:1}
+.st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}
+.st > div{padding:14px 16px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.st > div:nth-child(3n){border-right:0}
+.st > div:nth-child(n+4){border-bottom:0}
+.st small{display:block;font:500 11px "JetBrains Mono",monospace;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.st b{font-size:20px;font-weight:500;letter-spacing:-.02em}
+.sl{display:flex;flex-direction:column;gap:4px;padding:10px 14px 12px}
+.sl .top{display:flex;justify-content:space-between;align-items:baseline}
+.sl output{font-weight:600;font-size:16px}
+.rng{width:100%;accent-color:var(--brand-fill);height:24px;margin:0}
+.proj{border:1px solid var(--ink);display:flex;flex-direction:column}
+.proj .pr{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.proj .pr:last-child{border-bottom:0}
+.pbar{position:relative;height:12px;background:var(--track);margin:16px}
+.pbar .cur{position:absolute;left:0;top:0;bottom:0;background:var(--brand-fill);transition:width .4s var(--ease)}
+.pbar .add{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--orange) 0 5px,color-mix(in srgb,var(--orange) 45%,transparent) 5px 10px);transition:left .4s var(--ease),width .4s var(--ease)}
+.pbar .tg{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink);transition:left .4s var(--ease)}
+/* insights: evidence cards */
+.ins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.ins .card{display:flex;flex-direction:column;gap:12px}
+.ins h3{font-size:22px;font-weight:500;letter-spacing:-.025em;line-height:1.25}
+.ask{padding:12px 14px;background:var(--soft);font-size:14px;border-left:2px solid var(--brand-fill)}
+.ask .qs{display:block;font:500 11px "JetBrains Mono",monospace;color:var(--dim);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.ask code{font-family:"JetBrains Mono",monospace;font-size:13px}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar{display:grid;grid-template-columns:140px minmax(0,1fr) 48px;gap:12px;align-items:center;font-size:13px}
+.bar .tr{height:8px;background:var(--track)}
+.bar .fl{display:block;height:100%;transition:width .6s var(--ease)}
+.wk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line)}
+.wk > div{padding:14px 16px}
+.wk > div:first-child{border-right:1px solid var(--line)}
+.faq details{border-top:1px solid var(--line)}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;padding:16px 0;font-size:17px;font-weight:500;display:flex;justify-content:space-between;gap:24px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary i{position:relative;width:16px;height:16px;flex:none;margin-top:5px}
+.faq summary i::before,.faq summary i::after{content:"";position:absolute;left:0;top:7px;width:16px;height:2px;background:var(--brand-fill)}
+.faq summary i::after{transition:transform .3s var(--ease);transform:rotate(90deg)}
+.faq details[open] summary i::after{transform:rotate(0)}
+.faq details p{padding:0 0 16px;color:var(--dim);max-width:70ch}
+/* capture (Reconciler .ws in/out) */
+.ws{display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);border:1px solid var(--line)}
+.ws .in{border-right:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:14px}
+.ws .out{padding:20px;background:var(--soft);min-height:420px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.drop{border:1px dashed var(--ink);padding:20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.it{width:100%;min-width:780px;border-collapse:separate;border-spacing:0;font-size:13px;background:var(--bg);border:1px solid var(--line)}
+.it th{text-align:left;font:500 11px "JetBrains Mono",monospace;text-transform:uppercase;color:var(--dim);padding:8px;border-bottom:1px solid var(--ink)}
+.it td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.it input[type=text],.it select{width:100%;border:1px solid var(--line);background:var(--bg);padding:6px 8px;min-height:34px;font-size:13px}
+.it input[type=text]:focus-visible,.it select:focus-visible{outline:0;border-color:var(--ink)}
+.ok-t{color:var(--inc);font-weight:600}.bad-t{color:var(--bad);font-weight:600}.dup-t{color:var(--orange-ink);font-weight:600}
+.sumbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:var(--bg)}
+.sumbar > div{padding:10px 14px;border-right:1px solid var(--line)}
+.sumbar > div:last-child{border-right:0}
+.sumbar b{display:block;font-size:24px;font-weight:500;letter-spacing:-.03em}
+/* settings */
+.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.sr{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.sr p{font-size:14px;color:var(--dim)}
+.plist{padding-left:18px;color:var(--dim);font-size:14px;display:flex;flex-direction:column;gap:6px}
+.plate{background:#fff;border:1px solid var(--line);padding:16px;display:inline-flex}
+.plate img{height:96px;width:auto;display:block}
+/* drawer, dialog, scrim, toast */
+.scrim{position:fixed;inset:0;background:rgba(11,9,18,.5);z-index:55}
+.dr{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);border-left:1px solid var(--ink);z-index:60;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:18px}
+.dlg{position:fixed;z-index:70;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100% - 24px));max-height:88vh;overflow:auto;background:var(--bg);border:1px solid var(--ink);box-shadow:12px 12px 0 var(--brand-fill);display:flex;flex-direction:column}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 20px 0}
+.dlg-h h2,.dr h2{font-size:24px;font-weight:500;letter-spacing:-.03em}
+.dlg-b{padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.dlg-f{display:flex;gap:8px;justify-content:flex-end;padding:14px 20px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}
+.dl{display:grid;grid-template-columns:110px minmax(0,1fr);border-top:1px solid var(--line)}
+.dl dt,.dl dd{padding:10px 0;border-bottom:1px solid var(--line)}
+.dl dt{font:500 11px "JetBrains Mono",monospace;color:var(--dim);text-transform:uppercase;padding-top:13px}
+.dl dd{font-weight:500}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:90;background:var(--ink);color:var(--bg);padding:12px 16px 12px 18px;display:flex;align-items:center;gap:14px;font-size:14px;max-width:calc(100% - 32px)}
+.toast.warn{background:var(--bad);color:#fff}
+.toast button{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* mobile bottom nav */
+.bnav{display:none}
+@container rv (max-width: 1080px){
+ .ov,.gs{grid-template-columns:minmax(0,1fr)}
+ .rv-side{width:64px}.rv-side .lbl{display:none}
+}
+@container rv (max-width: 760px){
+ .rv-side,.hide-m{display:none}
+ .rv-head{padding:0 12px;height:56px}
+ .rv-logo img{height:28px}
+ .content{padding:20px 16px 28px;gap:18px}
+ .ph h1{font-size:28px}
+ .sm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .sm .bal{grid-column:1 / -1;border-right:0;border-bottom:1px solid var(--line)}
+ .sm .bal b{font-size:44px}
+ .sm b{font-size:22px}
+ .ins,.set,.two{grid-template-columns:minmax(0,1fr)}
+ .kv{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .st{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .st > div{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+ .st > div:nth-child(2n){border-right:0}
+ .st > div:nth-child(n+5){border-bottom:0}
+ .big{font-size:48px}
+ .t-wrap{display:none}
+ .txlist{display:flex;flex-direction:column}
+ .frow{grid-template-columns:minmax(0,1fr)}
+ .frow .fld{border-right:0;border-bottom:1px solid var(--line)}
+ .frow .fld:last-child{border-bottom:0}
+ .ws{grid-template-columns:minmax(0,1fr)}
+ .ws .in{border-right:0;border-bottom:1px solid var(--line)}
+ .sumbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sumbar > div:nth-child(2){border-right:0}
+ .sumbar > div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+ .bar{grid-template-columns:96px minmax(0,1fr) 40px}
+ .dlg{left:0;right:0;top:auto;bottom:0;transform:none;width:100%;max-height:92vh;box-shadow:none;border-left:0;border-right:0;border-bottom:0}
+ .bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:sticky;bottom:0;z-index:30;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .bnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;font-size:11px;font-weight:500;color:var(--dim);border-top:2px solid transparent;transition:color .2s,border-color .3s var(--ease)}
+ .bnav button.on{color:var(--ink);border-top-color:var(--brand-fill)}
+ .bnav button.add{background:var(--brand-fill);color:#fff}
+ .toast{bottom:70px;left:12px;right:12px;transform:none;max-width:none;justify-content:space-between}
+}
+@container rv (max-width: 360px){
+ .sm .bal b{font-size:38px}
+ .kv,.wk{grid-template-columns:minmax(0,1fr)}
+ .wk > div:first-child{border-right:0;border-bottom:1px solid var(--line)}
+ .ph .acts .btn{flex:1}
+}
+@media (prefers-reduced-motion: reduce){.rv *{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div class="rv-wrap">
+<div class="{{rootCls}}">
+
+<header class="rv-head">
+  <a class="rv-logo" href="Main.dc.html" aria-label="RUVIA home"><img src="/_blob/40e07b42dc895f95f71361a83392a422" alt="RUVIA" width="40" height="32"><span class="mono hide-m">Ruvia · Workspace</span></a>
+  <sc-if value="{{hasSample}}" hint-placeholder-val="{{ false }}"><span class="chip sample hide-m" title="Fictional sample records are loaded">SAMPLE DATA</span></sc-if>
+  <button class="ib q" onClick="{{goCapture}}" aria-label="Import a CSV" title="Import a CSV"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="{{ic.upload}}"></path></svg></button>
+  <button class="ib q" onClick="{{openHelp}}" aria-label="Help" title="Help"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="{{ic.help}}"></path></svg></button>
+  <button class="ib" onClick="{{toggleTheme}}" aria-label="{{themeBtnLabel}}" title="{{themeBtnLabel}}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="{{themeIcon}}"></path></svg></button>
+  <button class="btn hide-m" onClick="{{openAdd}}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="{{ic.plus}}"></path></svg>Add transaction</button>
+</header>
+
+<div class="rv-body">
+<aside class="{{sideCls}}" aria-label="Workspace navigation">
+  <span class="mono navlbl lbl">Workspace</span>
+  <nav class="nav" aria-label="Primary">
+    <span class="nav-ind" style="transform: translateY({{navY}}px); opacity: {{navOp}}" aria-hidden="true"></span>
+    <sc-for list="{{navMain}}" as="n" hint-placeholder-count="4">
+      <button class="{{n.cls}}" onClick="{{n.go}}" aria-current="{{n.cur}}" title="{{n.label}}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="{{n.icon}}"></path></svg><span class="lbl">{{n.label}}</span></button>
+    </sc-for>
+  </nav>
+  <span class="mono navlbl lbl" style="margin-top: 20px">Utilities</span>
+  <div class="nav">
+    <sc-for list="{{navUtil}}" as="n" hint-placeholder-count="3">
+      <button class="{{n.cls}}" onClick="{{n.go}}" aria-current="{{n.cur}}" title="{{n.label}}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="{{n.icon}}"></path></svg><span class="lbl">{{n.label}}</span></button>
+    </sc-for>
+  </div>
+  <div class="side-foot">
+    <button class="btn block lbl" onClick="{{openAdd}}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="{{ic.plus}}"></path></svg>Add transaction</button>
+    <button class="ib" onClick="{{toggleCollapse}}" aria-label="{{collapseLabel}}" title="{{collapseLabel}}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="{{collapseIcon}}"></path></svg></button>
+  </div>
+</aside>
+
+<div class="rv-main">
+<main class="content" id="rv-main">
+  <sc-if value="{{noStorage}}" hint-placeholder-val="{{ false }}"><div class="banner amb" role="status"><b>Browser storage is unavailable</b><span>RUVIA can't save in this browser (private mode or blocked storage). Changes work for this visit only.</span></div></sc-if>
+  <sc-if value="{{corrupt}}" hint-placeholder-val="{{ false }}"><div class="banner bad" role="alert"><b>Saved data couldn't be read</b><span>{{corruptMsg}}</span><div class="acts"><a class="btn s" href="{{corruptHref}}" download="ruvia-unreadable-data.txt">Download the unreadable data</a><button class="btn bad" onClick="{{askStartFresh}}">Start fresh</button></div></div></sc-if>
+
+  <!-- OVERVIEW -->
+  <sc-if value="{{scr.overview}}" hint-placeholder-val="{{ true }}">
+    <div class="ph"><div><h1>Your overview</h1><p>Understand your money at a glance.</p></div><div class="acts"><span class="mono mut">Scope: all recorded transactions</span></div></div>
+    <section class="sm" aria-label="Money summary">
+      <div class="bal">
+        <svg class="rp" viewBox="0 0 400 200" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+          <path d="M-10 210 C 90 200, 130 110, 220 120 S 340 50, 410 22" fill="none" stroke="var(--line)" stroke-width="1"></path>
+          <path d="M-10 230 C 110 210, 160 150, 250 150 S 350 90, 410 80" fill="none" stroke="var(--line)" stroke-width="1"></path>
+          <path d="M-10 210 C 90 200, 130 110, 220 120 S 340 50, 410 22" fill="none" stroke="var(--brand-fill)" stroke-width="2" pathLength="100" stroke-dasharray="{{balDash}}" style="transition: stroke-dasharray .7s cubic-bezier(.2,.8,.1,1)"></path>
+          <rect x="398" y="16" width="10" height="10" fill="#FF952E"></rect>
+        </svg>
+        <small>Available balance</small>
+        <b class="{{balCls}}"><span ref="{{refs.bal}}" aria-hidden="true"></span><span class="sr-only">{{balText}}</span></b>
+        <sc-if value="{{balNeg}}" hint-placeholder-val="{{ false }}"><p class="note">You've recorded more spending than income. Shown exactly, not hidden.</p></sc-if>
+      </div>
+      <div><small><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="var(--inc)" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="{{ic.in}}"></path></svg>Money received</small><b class="num"><span ref="{{refs.inc}}" aria-hidden="true"></span><span class="sr-only">{{incText}}</span></b><p class="sub">{{incCount}}</p></div>
+      <div><small><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="{{ic.out}}"></path></svg>Money spent</small><b class="num"><span ref="{{refs.exp}}" aria-hidden="true"></span><span class="sr-only">{{expText}}</span></b><p class="sub">{{expCount}}</p></div>
+    </section>
+    <div class="qa">
+      <button class="btn" onClick="{{openAdd}}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="{{ic.plus}}"></path></svg>Add transaction</button>
+      <button class="btn g" onClick="{{goCapture}}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="{{ic.upload}}"></path></svg>Import statement</button>
+      <sc-if value="{{noTx}}" hint-placeholder-val="{{ false }}"><button class="btn s" onClick="{{loadSample}}">Load sample data</button></sc-if>
+    </div>
+    <div class="ov">
+      <section class="card" aria-labelledby="h-chart">
+        <div class="ch"><h2 id="h-chart">Where your money goes</h2><span class="mono mut">Expenses by category</span></div>
+        <sc-if value="{{noExpenses}}" hint-placeholder-val="{{ false }}"><div class="empty"><h3>No spending recorded yet</h3><p>Add an expense and this shows which categories take the biggest share.</p></div></sc-if>
+        <sc-if value="{{hasExpenses}}" hint-placeholder-val="{{ true }}">
+          <div class="donut-row">
+            <div class="donut">
+              <svg viewBox="0 0 176 176" width="176" height="176" role="img" aria-label="{{chartSummary}}">
+                <circle cx="88" cy="88" r="68" fill="none" stroke="var(--track)" stroke-width="20"></circle>
+                <sc-for list="{{segs}}" as="s" hint-placeholder-count="4"><circle class="seg" cx="88" cy="88" r="68" fill="none" stroke="{{s.color}}" stroke-width="{{s.w}}" stroke-dasharray="{{s.dash}}" stroke-dashoffset="{{s.off}}" transform="rotate(-90 88 88)" opacity="{{s.op}}" onMouseEnter="{{s.hover}}" onMouseLeave="{{unhover}}" onClick="{{s.go}}"></circle></sc-for>
+              </svg>
+              <div class="donut-c"><small>{{center.label}}</small><b class="num">{{center.amt}}</b><small class="num">{{center.sub}}</small></div>
+            </div>
+            <ul class="legend">
+              <sc-for list="{{cats}}" as="c" hint-placeholder-count="4"><li><button class="{{c.cls}}" onMouseEnter="{{c.hover}}" onMouseLeave="{{unhover}}" onFocus="{{c.hover}}" onBlur="{{unhover}}" onClick="{{c.go}}" aria-label="{{c.aria}}"><span class="sw" style="background: {{c.color}}"></span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.name}}</span><span class="num" style="font-weight: 600">{{c.amtText}}</span><span class="num pct">{{c.pctText}}</span></button></li></sc-for>
+            </ul>
+          </div>
+          <p class="mono mut" style="margin-top: 12px">Select a category to open its transactions.</p>
+        </sc-if>
+      </section>
+
+      <section class="card" aria-labelledby="h-goal">
+        <div class="ch"><h2 id="h-goal">Savings goal</h2><sc-if value="{{g.has}}" hint-placeholder-val="{{ true }}"><button class="lnk" onClick="{{goSavings}}">Open Savings Studio<svg class="arw" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="{{ic.arrow}}"></path></svg></button></sc-if></div>
+        <sc-if value="{{g.none}}" hint-placeholder-val="{{ false }}"><div class="empty"><h3>No savings goal yet</h3><p>Pick something you want and a date. RUVIA works out how much to save each day.</p><div class="acts"><button class="btn" onClick="{{openGoalNew}}">Set a goal</button></div></div></sc-if>
+        <sc-if value="{{g.has}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 12px">
+            <div style="min-width: 0"><div style="font-size: 20px; font-weight: 500; letter-spacing: -.02em">{{g.name}}</div><div class="mono mut">Target {{g.targetText}} · by {{g.dateText}}</div></div>
+            <div class="num" style="font-size: 40px; font-weight: 500; letter-spacing: -.04em; line-height: 1">{{g.pctText}}</div>
+          </div>
+          <svg class="gp" viewBox="0 0 600 150" role="img" aria-label="{{g.ariaText}}" style="margin-top: 8px">
+            <path d="M20 130 C 160 130, 200 30, 330 60 S 520 20, 580 20" fill="none" stroke="var(--track)" stroke-width="8"></path>
+            <path class="prog" d="M20 130 C 160 130, 200 30, 330 60 S 520 20, 580 20" fill="none" stroke="var(--brand-fill)" stroke-width="8" pathLength="100" stroke-dasharray="{{g.dash}}"></path>
+            <sc-for list="{{g.nodes}}" as="nd" hint-placeholder-count="5"><rect x="{{nd.rx}}" y="{{nd.ry}}" width="{{nd.s}}" height="{{nd.s}}" fill="{{nd.fill}}" stroke="{{nd.stroke}}" stroke-width="2"></rect></sc-for>
+          </svg>
+          <div role="progressbar" aria-label="Savings goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{g.pctRound}}" aria-valuetext="{{g.ariaText}}" class="sr-only"></div>
+          <div class="kv">
+            <div><small>Saved</small><b class="num">{{g.savedText}}</b></div>
+            <div><small>Remaining</small><b class="num">{{g.remainingText}}</b></div>
+            <div><small>Days left</small><b class="num">{{g.daysText}}</b></div>
+            <div><small>Per day</small><b class="num">{{g.dailyText}}</b></div>
+          </div>
+          <sc-if value="{{g.stateMsgShow}}" hint-placeholder-val="{{ false }}"><div class="{{g.stateCls}}" style="margin-top: 14px"><b>{{g.stateTitle}}</b><span>{{g.stateMsg}}</span></div></sc-if>
+        </sc-if>
+      </section>
+
+      <section class="card" aria-labelledby="h-al">
+        <div class="ch"><h2 id="h-al">Smart alerts</h2><button class="lnk" onClick="{{goInsights}}">How they're calculated<svg class="arw" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="{{ic.arrow}}"></path></svg></button></div>
+        <div class="alerts" aria-live="polite">
+          <sc-for list="{{alerts}}" as="a" hint-placeholder-count="2"><div class="al"><span class="{{a.tagCls}}">{{a.kind}}</span><div><p>{{a.text}}</p><p class="basis">{{a.basis}}</p></div></div></sc-for>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="h-rec">
+        <div class="ch"><h2 id="h-rec">Recent activity</h2><sc-if value="{{hasTx}}" hint-placeholder-val="{{ true }}"><button class="lnk" onClick="{{goTxAll}}">View all<svg class="arw" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="{{ic.arrow}}"></path></svg></button></sc-if></div>
+        <sc-if value="{{noTx}}" hint-placeholder-val="{{ false }}"><div class="empty"><h3>Your Rupee Path starts here</h3><p>Record the money you receive and spend, starting with your pocket money. Or explore with fictional sample records.</p><div class="acts"><button class="btn" onClick="{{openAdd}}">Add your first transaction</button><button class="btn g" onClick="{{loadSample}}">Load sample data</button></div></div></sc-if>
+        <div class="rows">
+          <sc-for list="{{recent}}" as="t" hint-placeholder-count="5">
+            <button class="{{t.rowCls}}" onClick="{{t.open}}" aria-label="{{t.aria}}"><span class="{{t.iconCls}}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="round" aria-hidden="true"><path d="{{t.icon}}"></path></svg></span><span style="min-width: 0"><span class="d">{{t.title}}<sc-if value="{{t.sample}}" hint-placeholder-val="{{ false }}"><span class="smp">SAMPLE</span></sc-if></span><span class="m">{{t.category}} · {{t.dateText}}</span></span><span class="{{t.amtCls}}">{{t.amtText}}</span></button>
+          </sc-for>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+
+  <!-- TRANSACTIONS -->
+  <sc-if value="{{scr.transactions}}" hint-placeholder-val="{{ false }}">
+    <div class="ph"><div><h1>Transactions</h1><p>Every rupee, accounted for.</p></div><div class="acts"><button class="btn g" onClick="{{goCapture}}">Import</button><button class="btn" onClick="{{openAdd}}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="{{ic.plus}}"></path></svg>Add transaction</button></div></div>
+    <section class="fbar" aria-label="Search and filters">
+      <div class="frow">
+        <div class="fld"><label for="f-q">Search</label><input id="f-q" type="search" placeholder="Notes or categories" value="{{f.q}}" onChange="{{fq}}"></div>
+        <div class="fld"><label for="f-cat">Category</label><select id="f-cat" value="{{f.category}}" onChange="{{fcat}}"><option value="all">All categories</option><optgroup label="Money in"><option value="Pocket money">Pocket money</option><option value="Gifts">Gifts</option><option value="Rewards">Rewards</option><option value="Other income">Other income</option></optgroup><optgroup label="Money out"><option value="Food and snacks">Food and snacks</option><option value="Travel">Travel</option><option value="Books and education">Books and education</option><option value="Entertainment">Entertainment</option><option value="Shopping">Shopping</option><option value="Subscriptions">Subscriptions</option><option value="Other expenses">Other expenses</option></optgroup></select></div>
+        <div class="fld"><label for="f-range">Date</label><select id="f-range" value="{{f.range}}" onChange="{{frange}}"><option value="all">All time</option><option value="today">Today</option><option value="7d">Last 7 days</option><option value="month">This month</option><option value="custom">Custom range</option></select></div>
+      </div>
+      <sc-if value="{{f.custom}}" hint-placeholder-val="{{ false }}"><div class="custom"><div class="fld"><label for="f-from">From</label><input id="f-from" type="date" value="{{f.from}}" max="{{todayS}}" onChange="{{ffrom}}"></div><div class="fld"><label for="f-to">To</label><input id="f-to" type="date" value="{{f.to}}" max="{{todayS}}" onChange="{{fto}}"></div></div></sc-if>
+      <div class="frow2" aria-live="polite">
+        <sc-for list="{{f.types}}" as="ty" hint-placeholder-count="3"><button class="chip" aria-pressed="{{ty.pressed}}" onClick="{{ty.pick}}">{{ty.label}}</button></sc-for>
+        <span class="sep"></span>
+        <span class="mono"><b>{{f.countText}}</b></span>
+        <sc-if value="{{f.active}}" hint-placeholder-val="{{ false }}"><button class="btn s" onClick="{{clearFilters}}">Clear filters</button></sc-if>
+      </div>
+    </section>
+    <p class="mono mut" style="margin-top: -12px">Filters change this list only. Overview totals always include every record.</p>
+    <sc-if value="{{noTx}}" hint-placeholder-val="{{ false }}"><div class="empty"><h3>No transactions yet</h3><p>An empty ledger is a starting point, not an error. Add what you received or spent today.</p><div class="acts"><button class="btn" onClick="{{openAdd}}">Add transaction</button><button class="btn g" onClick="{{goCapture}}">Import a CSV</button><button class="btn s" onClick="{{loadSample}}">Load sample data</button></div></div></sc-if>
+    <sc-if value="{{f.none}}" hint-placeholder-val="{{ false }}"><div class="empty"><h3>{{f.noneTitle}}</h3><p>{{f.noneMsg}}</p><div class="acts"><button class="btn g" onClick="{{clearFilters}}">Clear filters</button></div></div></sc-if>
+    <sc-if value="{{f.some}}" hint-placeholder-val="{{ true }}">
+      <div class="t-wrap scroll-x">
+        <table class="t">
+          <thead><tr><th scope="col" style="width: 13%">Date</th><th scope="col" style="width: 31%">Description</th><th scope="col" style="width: 22%">Category</th><th scope="col" style="width: 11%">Type</th><th scope="col" class="r" style="width: 13%">Amount</th><th scope="col" class="r" style="width: 10%"><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody>
+            <sc-for list="{{rows}}" as="t" hint-placeholder-count="6">
+              <tr class="{{t.trCls}}">
+                <td class="num mono" style="white-space: nowrap">{{t.dateText}}</td>
+                <td><button class="desc" onClick="{{t.open}}">{{t.title}}</button><sc-if value="{{t.sample}}" hint-placeholder-val="{{ false }}"><span class="smp">SAMPLE</span></sc-if></td>
+                <td><span class="cat"><span class="{{t.iconCls}}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="round" aria-hidden="true"><path d="{{t.icon}}"></path></svg></span>{{t.category}}</span></td>
+                <td><span class="mono">{{t.typeText}}</span></td>
+                <td class="r num"><span class="{{t.amtCls}}">{{t.amtText}}</span></td>
+                <td class="r"><div class="ra"><button class="ib" onClick="{{t.edit}}" aria-label="{{t.editAria}}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="round" aria-hidden="true"><path d="{{ic.edit}}"></path></svg></button><button class="ib" onClick="{{t.del}}" aria-label="{{t.delAria}}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="round" aria-hidden="true"><path d="{{ic.trash}}"></path></svg></button></div></td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <div class="txlist rows">
+        <sc-for list="{{rows}}" as="t" hint-placeholder-count="6">
+          <button class="{{t.rowCls}}" onClick="{{t.open}}" aria-label="{{t.aria}}"><span class="{{t.iconCls}}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="round" aria-hidden="true"><path d="{{t.icon}}"></path></svg></span><span style="min-width: 0"><span class="d">{{t.title}}</span><span class="m">{{t.category}} · {{t.dateText}}</span></span><span class="{{t.amtCls}}">{{t.amtText}}</span></button>
+        </sc-for>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <!-- SAVINGS STUDIO -->
+  <sc-if value="{{scr.savings}}" hint-placeholder-val="{{ false }}">
+    <div class="ph"><div><h1>Savings Studio</h1><p>See how today's choices shape your goal.</p></div><div class="acts"><sc-if value="{{g.has}}" hint-placeholder-val="{{ true }}"><button class="btn g" onClick="{{openGoalEdit}}">Edit goal</button><button class="btn s" onClick="{{askRemoveGoal}}">Remove goal</button></sc-if></div></div>
+    <sc-if value="{{g.none}}" hint-placeholder-val="{{ false }}"><div class="empty" style="padding: 64px 24px"><svg viewBox="0 0 220 70" width="220" height="70" aria-hidden="true"><path d="M8 60 C 70 60, 90 16, 130 24 S 190 10, 212 10" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="4 5"></path><rect x="4" y="56" width="8" height="8" fill="var(--brand-fill)"></rect><rect x="206" y="4" width="12" height="12" fill="#FF952E"></rect></svg><h3>Set a goal to begin</h3><p>Name what you're saving for, how much it costs and when you want it. RUVIA works out the daily amount.</p><div class="acts"><button class="btn" onClick="{{openGoalNew}}">Create a savings goal</button></div></div></sc-if>
+    <sc-if value="{{g.has}}" hint-placeholder-val="{{ true }}">
+      <div class="gs">
+        <section class="card" aria-labelledby="gs-h" style="display: flex; flex-direction: column; gap: 16px">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap">
+            <div><span class="tag t-brand">ACTIVE GOAL</span><h2 id="gs-h" style="font-size: 30px; font-weight: 500; letter-spacing: -.035em; margin-top: 10px">{{g.name}}</h2><p class="mono mut">{{g.targetText}} · by {{g.dateText}}</p></div>
+            <div style="text-align: right"><div class="big num">{{g.pctText}}</div><p class="mono mut">{{g.pctRawNote}}</p></div>
+          </div>
+          <svg class="gp" viewBox="0 0 600 170" role="img" aria-label="{{g.ariaText}}">
+            <path d="M20 130 C 160 130, 200 30, 330 60 S 520 20, 580 20" fill="none" stroke="var(--track)" stroke-width="10"></path>
+            <path class="prog" d="M20 130 C 160 130, 200 30, 330 60 S 520 20, 580 20" fill="none" stroke="var(--brand-fill)" stroke-width="10" pathLength="100" stroke-dasharray="{{g.dash}}"></path>
+            <sc-for list="{{g.nodes}}" as="nd" hint-placeholder-count="5"><rect x="{{nd.rx}}" y="{{nd.ry}}" width="{{nd.s}}" height="{{nd.s}}" fill="{{nd.fill}}" stroke="{{nd.stroke}}" stroke-width="2"></rect><text x="{{nd.x}}" y="{{nd.ty}}" text-anchor="middle" font-size="11" font-family="JetBrains Mono, monospace" fill="var(--dim)">{{nd.label}}</text></sc-for>
+          </svg>
+          <div class="st">
+            <div><small>Target</small><b class="num">{{g.targetText}}</b></div>
+            <div><small>Balance counted</small><b class="num">{{g.savedText}}</b></div>
+            <div><small>Achieved</small><b class="num">{{g.pctText}}</b></div>
+            <div><small>Remaining</small><b class="num">{{g.remainingText}}</b></div>
+            <div><small>Days remaining</small><b class="num">{{g.daysText}}</b></div>
+            <div><small>Required daily</small><b class="num">{{g.dailyText}}</b></div>
+          </div>
+          <sc-if value="{{g.stateMsgShow}}" hint-placeholder-val="{{ false }}"><div class="{{g.stateCls}}"><b>{{g.stateTitle}}</b><span>{{g.stateMsg}}</span></div></sc-if>
+          <p class="mono mut">Progress counts your positive available balance towards the goal. RUVIA doesn't move or hold money.</p>
+        </section>
+        <section class="card" aria-labelledby="sim-h" style="display: flex; flex-direction: column; gap: 14px">
+          <div class="ch" style="margin: 0"><h2 id="sim-h">What if?</h2><span class="tag t-amb">SIMULATION</span></div>
+          <p class="mut" style="font-size: 14px">Try different habits. Nothing here changes your records.</p>
+          <div class="fld"><div class="sl"><div class="top"><label for="sim-d" class="mono mut">SAVE EACH DAY</label><output for="sim-d" class="num">{{sim.dailyText}}</output></div><input id="sim-d" class="rng" type="range" min="0" max="500" step="5" value="{{sim.daily}}" onChange="{{simDaily}}"></div></div>
+          <div class="fld"><div class="sl"><div class="top"><label for="sim-c" class="mono mut">SPEND LESS EACH DAY</label><output for="sim-c" class="num">{{sim.cutText}}</output></div><input id="sim-c" class="rng" type="range" min="0" max="300" step="5" value="{{sim.cut}}" onChange="{{simCut}}"></div></div>
+          <div class="fld"><div class="sl"><div class="top"><label for="sim-n" class="mono mut">FOR HOW MANY DAYS</label><output for="sim-n" class="num">{{sim.daysText}}</output></div><input id="sim-n" class="rng" type="range" min="1" max="120" step="1" value="{{sim.days}}" onChange="{{simDays}}"></div></div>
+          <div class="proj" aria-live="polite">
+            <div class="pr"><span class="mut">Projected savings</span><b class="num" style="font-size: 22px; font-weight: 500">{{sim.projText}}</b></div>
+            <div class="pbar" aria-hidden="true"><div class="cur" style="width: {{sim.curW}}%"></div><div class="add" style="left: {{sim.curW}}%; width: {{sim.addW}}%"></div><div class="tg" style="left: {{sim.tgtX}}%"></div></div>
+            <div class="pr mono mut" style="border-top: 1px solid var(--line)"><span>Now {{g.savedText}}</span><span>Target {{g.targetText}}</span></div>
+            <div class="pr"><span class="mut">{{sim.gapLabel}}</span><b class="{{sim.gapCls}}">{{sim.gapText}}</b></div>
+            <div class="pr"><span class="mut">Days to target at this pace</span><b class="num">{{sim.reachText}}</b></div>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap"><button class="btn s" onClick="{{simUseRequired}}">Use required {{g.dailyShort}}</button><button class="btn s" onClick="{{simReset}}">Reset</button></div>
+          <p class="mono mut">Assumes the chosen amount every day, no extra withdrawals and no other money received. Hypothetical, not a prediction.</p>
+        </section>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <!-- INSIGHTS -->
+  <sc-if value="{{scr.insights}}" hint-placeholder-val="{{ false }}">
+    <div class="ph"><div><h1>Insights</h1><p>What your records are telling you, with the working shown.</p></div></div>
+    <div class="banner"><b>Calculated, not guessed</b><span class="mut">Every finding below is a deterministic calculation from your saved records. No AI model is involved, and nothing here is financial advice.</span></div>
+    <div class="ins">
+      <section class="card" aria-labelledby="i1">
+        <span class="tag t-brand" id="i1">SPENDING PATTERN</span>
+        <h3>{{ins.shareLead}}</h3>
+        <sc-if value="{{hasExpenses}}" hint-placeholder-val="{{ true }}">
+          <div class="bars"><sc-for list="{{cats}}" as="c" hint-placeholder-count="4"><div class="bar"><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.name}}</span><span class="tr"><span class="fl" style="width: {{c.pctBar}}%; background: {{c.color}}"></span></span><span class="num mono" style="text-align: right">{{c.pctText}}</span></div></sc-for></div>
+          <div class="ask"><span class="qs">Calculation</span><code>{{ins.shareCalc}}</code></div>
+          <div><button class="btn s" onClick="{{ins.shareGo}}">Inspect {{ins.topName}} records<svg class="arw" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="{{ic.arrow}}"></path></svg></button></div>
+        </sc-if>
+      </section>
+      <section class="card" aria-labelledby="i2">
+        <span class="tag t-brand" id="i2">SAVINGS PROGRESS</span>
+        <h3>{{ins.goalLead}}</h3>
+        <sc-if value="{{g.has}}" hint-placeholder-val="{{ true }}"><div class="ask"><span class="qs">Calculation</span><code>{{ins.goalCalc}}</code></div></sc-if>
+        <sc-if value="{{g.none}}" hint-placeholder-val="{{ false }}"><div><button class="btn" onClick="{{openGoalNew}}">Set a goal</button></div></sc-if>
+      </section>
+      <section class="card" aria-labelledby="i3">
+        <span class="tag t-amb" id="i3">DAILY REQUIREMENT · DATE-BASED</span>
+        <h3>{{ins.dailyLead}}</h3>
+        <sc-if value="{{ins.dailyCalcShow}}" hint-placeholder-val="{{ true }}"><div class="ask"><span class="qs">Calculation · today is {{todayText}}</span><code>{{ins.dailyCalc}}</code></div></sc-if>
+      </section>
+      <section class="card" aria-labelledby="i4">
+        <span class="tag t-brand" id="i4">WEEKLY COMPARISON</span>
+        <h3>{{ins.weekLead}}</h3>
+        <div class="wk"><div><span class="mono mut">LAST 7 DAYS · {{ins.curRange}}</span><div class="num" style="font-size: 22px; font-weight: 500">{{ins.curText}}</div></div><div><span class="mono mut">7 DAYS BEFORE · {{ins.prevRange}}</span><div class="num" style="font-size: 22px; font-weight: 500">{{ins.prevText}}</div></div></div>
+        <div class="ask"><span class="qs">Calculation</span><code>{{ins.weekCalc}}</code></div>
+      </section>
+      <section class="card faq" aria-labelledby="i5" style="grid-column: 1 / -1">
+        <div class="ch"><h2 id="i5">Money basics</h2><span class="mono mut">Plain-language explanations</span></div>
+        <details><summary>Income<i></i></summary><p>Money that comes to you: pocket money, a birthday gift, a prize. In RUVIA it's recorded as Money in.</p></details>
+        <details><summary>Expenses<i></i></summary><p>Money you spend: snacks, travel, a game. Spending isn't bad; knowing where it goes is the point.</p></details>
+        <details><summary>Balance<i></i></summary><p>Everything you received minus everything you spent. Below zero means you've recorded more spending than income.</p></details>
+        <details><summary>Budgeting<i></i></summary><p>Deciding in advance how much you'll spend on things, so there's money left for what matters most.</p></details>
+        <details><summary>Savings<i></i></summary><p>Money you keep instead of spending. Small amounts every day add up faster than most people expect.</p></details>
+        <details><summary>Spending categories<i></i></summary><p>Groups like Food and snacks or Travel. They show patterns single transactions hide.</p></details>
+        <details><summary>Savings goals<i></i></summary><p>A target amount and a date. What's left divided by the days left tells you how much to put aside each day.</p></details>
+      </section>
+    </div>
+  </sc-if>
+
+  <!-- CAPTURE -->
+  <sc-if value="{{scr.capture}}" hint-placeholder-val="{{ false }}">
+    <div class="ph"><div><h1>Capture</h1><p>Import a fictional CSV statement instead of typing every entry.</p></div></div>
+    <div class="ws">
+      <div class="in">
+        <div><h2 style="font-size: 20px; font-weight: 500; letter-spacing: -.02em">Statement file</h2><p class="mono mut" style="margin-top: 4px">Read in this browser. Never uploaded.</p></div>
+        <div class="drop">
+          <b>Choose a CSV file</b>
+          <span class="mut" style="font-size: 14px">Columns: date, type, category, amount, note. Dates as YYYY-MM-DD or DD/MM/YYYY.</span>
+          <label class="btn" style="cursor: pointer">Choose CSV file<input type="file" accept=".csv,text/csv" onChange="{{imFile}}" class="sr-only"></label>
+        </div>
+        <button class="btn g" onClick="{{imSample}}">Load the sample statement</button>
+        <a class="btn s" href="{{exampleHref}}" download="ruvia-example.csv">Download example CSV</a>
+        <ol class="plist" style="margin-top: 6px"><li>Pick a file or the sample.</li><li>Fix or untick rows marked for attention.</li><li>Confirm. Totals and alerts update straight away.</li></ol>
+        <p class="mono mut" style="margin-top: auto">Receipt scanning isn't part of this build; no image reading is offered.</p>
+      </div>
+      <div class="out" aria-live="polite">
+        <sc-if value="{{im.idle}}" hint-placeholder-val="{{ true }}"><div class="empty" style="background: var(--bg)"><h3>No file loaded</h3><p>Choose a CSV or load the sample statement. Each row is checked before anything is saved.</p></div></sc-if>
+        <sc-if value="{{im.error}}" hint-placeholder-val="{{ false }}"><div class="banner bad" role="alert"><b>{{im.errorTitle}}</b><span>{{im.error}}</span></div></sc-if>
+        <sc-if value="{{im.hasRows}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center"><div><span class="tag t-brand">PREVIEW</span> <b>{{im.fileName}}</b></div><button class="btn s" onClick="{{imReset}}">Clear</button></div>
+          <div class="sumbar"><div><span class="mono mut">ROWS</span><b class="num">{{im.nRows}}</b></div><div><span class="mono mut">SELECTED</span><b class="num ok-t">{{im.nOk}}</b></div><div><span class="mono mut">NEED A FIX</span><b class="num bad-t">{{im.nBad}}</b></div><div><span class="mono mut">DUPLICATES</span><b class="num dup-t">{{im.nDup}}</b></div></div>
+          <div class="scroll-x">
+            <table class="it">
+              <thead><tr><th scope="col" style="width: 6%">Use</th><th scope="col" style="width: 16%">Date</th><th scope="col" style="width: 14%">Type</th><th scope="col" style="width: 22%">Category</th><th scope="col" style="width: 12%">Amount ₹</th><th scope="col" style="width: 15%">Note</th><th scope="col" style="width: 15%">Check</th></tr></thead>
+              <tbody>
+                <sc-for list="{{im.rows}}" as="r" hint-placeholder-count="5">
+                  <tr>
+                    <td><input type="checkbox" checked="{{r.include}}" disabled="{{r.cantUse}}" onChange="{{r.toggle}}" aria-label="{{r.useAria}}"></td>
+                    <td><input type="text" value="{{r.date}}" onChange="{{r.setDate}}" aria-label="Date" placeholder="YYYY-MM-DD"></td>
+                    <td><select value="{{r.type}}" onChange="{{r.setType}}" aria-label="Type"><option value="">Choose…</option><option value="income">Money in</option><option value="expense">Money out</option></select></td>
+                    <td>
+                      <sc-if value="{{r.isIn}}" hint-placeholder-val="{{ false }}"><select value="{{r.category}}" onChange="{{r.setCat}}" aria-label="Category"><option value="">Choose…</option><option value="Pocket money">Pocket money</option><option value="Gifts">Gifts</option><option value="Rewards">Rewards</option><option value="Other income">Other income</option></select></sc-if>
+                      <sc-if value="{{r.isOut}}" hint-placeholder-val="{{ true }}"><select value="{{r.category}}" onChange="{{r.setCat}}" aria-label="Category"><option value="">Choose…</option><option value="Food and snacks">Food and snacks</option><option value="Travel">Travel</option><option value="Books and education">Books and education</option><option value="Entertainment">Entertainment</option><option value="Shopping">Shopping</option><option value="Subscriptions">Subscriptions</option><option value="Other expenses">Other expenses</option></select></sc-if>
+                      <sc-if value="{{r.noType}}" hint-placeholder-val="{{ false }}"><span class="mono mut">Choose a type</span></sc-if>
+                    </td>
+                    <td><input type="text" inputmode="decimal" value="{{r.amount}}" onChange="{{r.setAmt}}" aria-label="Amount"></td>
+                    <td><input type="text" value="{{r.note}}" onChange="{{r.setNote}}" aria-label="Note"></td>
+                    <td><span class="{{r.stCls}}">{{r.status}}</span><div class="mono mut" style="font-size: 11px">{{r.detail}}</div></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+          <div style="display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap"><button class="btn g" onClick="{{imReset}}">Cancel</button><button class="btn" onClick="{{imConfirm}}" disabled="{{im.nothing}}">{{im.btn}}<svg class="arw" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="{{ic.arrow}}"></path></svg></button></div>
+        </sc-if>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- SETTINGS -->
+  <sc-if value="{{scr.settings}}" hint-placeholder-val="{{ false }}">
+    <div class="ph"><div><h1>Settings</h1><p>Appearance, sample data and your saved records.</p></div></div>
+    <div class="set">
+      <section class="card" aria-labelledby="s1"><div class="ch"><h2 id="s1">Appearance</h2></div>
+        <div class="tabs2" style="grid-template-columns: repeat(3, minmax(0, 1fr))" role="radiogroup" aria-label="Theme">
+          <label><input type="radio" name="theme" value="light" checked="{{th.light}}" onChange="{{setTheme}}"><span>Light</span></label>
+          <label><input type="radio" name="theme" value="dark" checked="{{th.dark}}" onChange="{{setTheme}}"><span>Dark</span></label>
+          <label><input type="radio" name="theme" value="system" checked="{{th.system}}" onChange="{{setTheme}}"><span>System</span></label>
+        </div>
+        <p class="mono mut" style="margin-top: 10px">Saved in this browser and shared with the RUVIA landing page.</p>
+      </section>
+      <section class="card" aria-labelledby="s2"><div class="ch"><h2 id="s2">Sample data</h2></div>
+        <div class="sr"><div><b>Load fictional records</b><p>13 labelled sample transactions and a sample goal, dated relative to today. Your own records are kept.</p></div><button class="btn g" onClick="{{loadSample}}">Load</button></div>
+        <div class="sr"><div><b>Remove sample records</b><p>{{sampleCountText}}</p></div><button class="btn s" onClick="{{askResetSample}}" disabled="{{noSample}}">Remove</button></div>
+      </section>
+      <section class="card" aria-labelledby="s3"><div class="ch"><h2 id="s3">Your data</h2></div>
+        <div class="sr"><div><b>Export as CSV</b><p>Open it in any spreadsheet app.</p></div><a class="btn s" href="{{csvHref}}" download="ruvia-transactions.csv">Export CSV</a></div>
+        <div class="sr"><div><b>Download a backup</b><p>All records and your goal in one file.</p></div><a class="btn s" href="{{backupHref}}" download="ruvia-backup.json">Download</a></div>
+        <div class="sr"><div><b>Restore a backup</b><p>{{restoreMsg}}</p></div><label class="btn s" style="cursor: pointer">Choose file<input type="file" accept=".json,application/json" onChange="{{restoreFile}}" class="sr-only"></label></div>
+        <div class="sr"><div><b>Delete all data</b><p>Removes every transaction and your goal from this browser.</p></div><button class="btn bad" onClick="{{askDeleteAll}}">Delete all</button></div>
+      </section>
+      <section class="card" aria-labelledby="s4"><div class="ch"><h2 id="s4">Privacy</h2></div>
+        <ul class="plist"><li>Records are stored only in this browser on this device.</li><li>No account, password or personal details are needed.</li><li>RUVIA doesn't connect to banks, UPI or payment apps.</li><li>Clearing browser data may remove saved records. Download a backup first.</li><li>Private windows may not keep data after they close.</li><li>Browser storage isn't encrypted and isn't a permanent backup.</li></ul>
+      </section>
+      <section class="card" aria-labelledby="s5" style="grid-column: 1 / -1"><div class="ch"><h2 id="s5">About</h2><span class="mono mut">IAIB Screening Edition · v0.2.0</span></div>
+        <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start">
+          <div class="plate"><img src="/_blob/081ae584b19d279acc371e7ad74f5a55" alt="RUVIA logo" width="103" height="96"></div>
+          <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 10px">
+            <p style="max-width: 70ch">RUVIA (Rupee + Via) is a student-first pocket money and savings tracker built for the MoneyWise problem statement at the Ignite AI Buildathon 2026. It records what you enter and explains it. It isn't a bank, doesn't move money and doesn't give financial advice.</p>
+            <p class="mono mut" style="max-width: 80ch">Built with: GSAP 3.15.1 · Hanken Grotesk and JetBrains Mono (Google Fonts, SIL Open Font License 1.1) · interface patterns adapted from the participant's Client Feedback Reconciler · code generated with Claude (Anthropic) under the participant's direction.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </sc-if>
+</main>
+
+<nav class="bnav" aria-label="Main">
+  <sc-for list="{{navMobile}}" as="n" hint-placeholder-count="5"><button class="{{n.cls}}" onClick="{{n.go}}" aria-current="{{n.cur}}" aria-label="{{n.label}}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="{{n.icon}}"></path></svg><span>{{n.short}}</span></button></sc-for>
+</nav>
+</div>
+</div>
+
+<!-- DRAWER: transaction details -->
+<sc-if value="{{m.detail}}" hint-placeholder-val="{{ false }}">
+  <div class="scrim" onClick="{{closeModal}}"></div>
+  <aside class="dr" role="dialog" aria-modal="true" aria-labelledby="dr-h" ref="{{refs.modal}}" onKeyDown="{{mdlKey}}">
+    <div style="display: flex; justify-content: space-between; align-items: center"><h2 id="dr-h">Transaction</h2><button class="ib" onClick="{{closeModal}}" aria-label="Close details"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="{{ic.x}}"></path></svg></button></div>
+    <div><span class="{{dt.tagCls}}">{{dt.typeText}}</span><div class="num" style="font-size: 44px; font-weight: 500; letter-spacing: -.045em; margin-top: 10px">{{dt.amtText}}</div></div>
+    <dl class="dl"><dt>Description</dt><dd>{{dt.title}}</dd><dt>Category</dt><dd>{{dt.category}}</dd><dt>Date</dt><dd>{{dt.dateText}}</dd><dt>Source</dt><dd>{{dt.sourceText}}</dd></dl>
+    <div style="display: flex; gap: 8px; margin-top: auto"><button class="btn" style="flex: 1" onClick="{{dt.edit}}">Edit</button><button class="btn g" style="flex: 1" onClick="{{dt.del}}">Delete</button></div>
+  </aside>
+</sc-if>
+
+<!-- DIALOGS -->
+<sc-if value="{{m.dlg}}" hint-placeholder-val="{{ false }}">
+  <div class="scrim" onClick="{{closeModal}}"></div>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-h" ref="{{refs.modal}}" onKeyDown="{{mdlKey}}">
+
+    <sc-if value="{{m.tx}}" hint-placeholder-val="{{ false }}">
+      <form onSubmit="{{saveTx}}" novalidate="novalidate" style="display: contents">
+        <div class="dlg-h"><h2 id="dlg-h">{{m.txTitle}}</h2><button type="button" class="ib" onClick="{{closeModal}}" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="{{ic.x}}"></path></svg></button></div>
+        <div class="dlg-b">
+          <sc-if value="{{fm.hasErrors}}" hint-placeholder-val="{{ false }}"><div class="banner bad" role="alert"><span>{{fm.errSummary}}</span></div></sc-if>
+          <fieldset class="tabs2" style="margin: 0; padding: 0"><legend class="sr-only">Money in or money out</legend>
+            <label><input type="radio" name="tx-type" value="income" checked="{{fm.isIn}}" onChange="{{fmType}}"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="{{ic.in}}"></path></svg>Money in</span></label>
+            <label><input type="radio" name="tx-type" value="expense" checked="{{fm.isOut}}" onChange="{{fmType}}"><span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="{{ic.out}}"></path></svg>Money out</span></label>
+          </fieldset>
+          <div class="{{fm.amtCls}}"><label for="tx-amt">Amount</label><div class="amtrow"><span aria-hidden="true">₹</span><input id="tx-amt" ref="{{refs.amount}}" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" value="{{fm.amount}}" onChange="{{fmAmount}}" aria-invalid="{{fm.amtInvalid}}" aria-describedby="tx-amt-err"></div><sc-if value="{{fm.e.amount}}" hint-placeholder-val="{{ false }}"><span class="err" id="tx-amt-err">{{fm.e.amount}}</span></sc-if></div>
+          <fieldset class="{{fm.catCls}}" style="margin: 0; padding: 0"><legend class="fl" style="padding-top: 8px">Category</legend>
+            <div class="cats"><sc-for list="{{fm.catOpts}}" as="c" hint-placeholder-count="6"><label><input type="radio" name="tx-cat" value="{{c.name}}" checked="{{c.on}}" onChange="{{fmCat}}"><span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="round" aria-hidden="true"><path d="{{c.icon}}"></path></svg>{{c.name}}</span></label></sc-for></div>
+            <sc-if value="{{fm.e.category}}" hint-placeholder-val="{{ false }}"><span class="err" style="padding: 0 14px 10px; display: block">{{fm.e.category}}</span></sc-if>
+          </fieldset>
+          <div class="two">
+            <div class="{{fm.dateCls}}"><label for="tx-date">Date</label><input id="tx-date" type="date" max="{{todayS}}" value="{{fm.date}}" onChange="{{fmDate}}" aria-invalid="{{fm.dateInvalid}}" aria-describedby="tx-date-err"><sc-if value="{{fm.e.date}}" hint-placeholder-val="{{ false }}"><span class="err" id="tx-date-err">{{fm.e.date}}</span></sc-if></div>
+            <div class="fld"><label for="tx-note">Note (optional)</label><input id="tx-note" type="text" maxlength="120" placeholder="e.g. Canteen lunch" value="{{fm.note}}" onChange="{{fmNote}}"><sc-if value="{{fm.e.note}}" hint-placeholder-val="{{ false }}"><span class="err">{{fm.e.note}}</span></sc-if></div>
+          </div>
+        </div>
+        <div class="dlg-f"><button type="button" class="btn g" onClick="{{closeModal}}">Cancel</button><button type="button" class="btn" onClick="{{saveTx}}">{{m.txSave}}<svg class="arw" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="{{ic.arrow}}"></path></svg></button></div>
+      </form>
+    </sc-if>
+
+    <sc-if value="{{m.confirm}}" hint-placeholder-val="{{ false }}">
+      <div class="dlg-h"><h2 id="dlg-h">{{cf.title}}</h2></div>
+      <div class="dlg-b"><p class="mut">{{cf.body}}</p></div>
+      <div class="dlg-f"><button class="btn g" onClick="{{closeModal}}">Cancel</button><button class="{{cf.btnCls}}" onClick="{{cf.go}}">{{cf.label}}</button></div>
+    </sc-if>
+
+    <sc-if value="{{m.goal}}" hint-placeholder-val="{{ false }}">
+      <form onSubmit="{{saveGoal}}" novalidate="novalidate" style="display: contents">
+        <div class="dlg-h"><h2 id="dlg-h">{{m.goalTitle}}</h2><button type="button" class="ib" onClick="{{closeModal}}" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="{{ic.x}}"></path></svg></button></div>
+        <div class="dlg-b">
+          <div class="{{gf.nameCls}}"><label for="g-name">What are you saving for?</label><input id="g-name" type="text" maxlength="40" placeholder="e.g. Wireless headphones" value="{{gf.name}}" onChange="{{gfName}}"><sc-if value="{{gf.e.name}}" hint-placeholder-val="{{ false }}"><span class="err">{{gf.e.name}}</span></sc-if></div>
+          <div class="two">
+            <div class="{{gf.amtCls}}"><label for="g-amt">Target amount (₹)</label><input id="g-amt" type="text" inputmode="decimal" placeholder="5000" value="{{gf.target}}" onChange="{{gfTarget}}"><sc-if value="{{gf.e.target}}" hint-placeholder-val="{{ false }}"><span class="err">{{gf.e.target}}</span></sc-if></div>
+            <div class="{{gf.dateCls}}"><label for="g-date">Target date</label><input id="g-date" type="date" min="{{todayS}}" value="{{gf.date}}" onChange="{{gfDate}}"><sc-if value="{{gf.e.date}}" hint-placeholder-val="{{ false }}"><span class="err">{{gf.e.date}}</span></sc-if></div>
+          </div>
+        </div>
+        <div class="dlg-f"><button type="button" class="btn g" onClick="{{closeModal}}">Cancel</button><button type="button" class="btn" onClick="{{saveGoal}}">Save goal</button></div>
+      </form>
+    </sc-if>
+
+    <sc-if value="{{m.help}}" hint-placeholder-val="{{ false }}">
+      <div class="dlg-h"><h2 id="dlg-h">How RUVIA works</h2><button class="ib" onClick="{{closeModal}}" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="{{ic.x}}"></path></svg></button></div>
+      <div class="dlg-b"><ol class="plist" style="gap: 10px"><li><b>Record your money.</b> Add transaction for anything you receive or spend.</li><li><b>Find anything.</b> Transactions has search, type, category and date filters.</li><li><b>Fix mistakes.</b> Open any record to edit or delete it. Every total updates straight away.</li><li><b>Set a goal.</b> Savings Studio shows progress, days left, the daily amount and a what-if simulator.</li><li><b>Understand it.</b> Smart alerts and Insights show each number and how it was worked out.</li></ol><p class="mono mut">Everything stays in this browser. No account needed.</p></div>
+      <div class="dlg-f"><button class="btn g" onClick="{{loadSample}}">Load sample data</button><button class="btn" onClick="{{closeModal}}">Got it</button></div>
+    </sc-if>
+  </div>
+</sc-if>
+
+<sc-if value="{{toast.show}}" hint-placeholder-val="{{ false }}">
+  <div class="{{toast.cls}}" role="status" ref="{{refs.toast}}"><span>{{toast.msg}}</span><sc-if value="{{toast.undo}}" hint-placeholder-val="{{ false }}"><button onClick="{{toast.undo}}">Undo</button></sc-if><button onClick="{{hideToast}}" aria-label="Dismiss"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="{{ic.x}}"></path></svg></button></div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+/*ENGINE*/
+/*LOGIC*/
+</script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RUVIA V2 engineering handoff</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.ho{font:400 15px/1.55 "Hanken Grotesk",system-ui,sans-serif;color:#13101D;background:#FFFFFF}
+.ho *{box-sizing:border-box}
+.ho h1,.ho h2,.ho h3,.ho p,.ho ul{margin:0}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;letter-spacing:.03em}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #13101D;font-size:14px}
+.t th{font:500 11px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:#5E5770;text-align:left;padding:10px 12px;border-bottom:1px solid #13101D;background:#F6F3FC}
+.t td{padding:10px 12px;border-bottom:1px solid rgba(19,16,29,.14);vertical-align:top}
+.t tbody tr:last-child td{border-bottom:0}
+.ok{color:#0A7650;font-weight:600}
+.amb{color:#9A4700;font-weight:600}
+.ho ul{padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.ho code{font-family:"JetBrains Mono",monospace;font-size:13px;background:#F6F3FC;padding:1px 4px}
+</style>
+</helmet>
+<div class="ho" style="width: 1440px; min-height: 3000px; padding: 72px 80px; display: flex; flex-direction: column; gap: 48px">
+  <div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; border-bottom: 1px solid #13101D; padding-bottom: 28px">
+    <div><span class="mono" style="color: #9A4700">RUVIA V2.1 · IAIB SCREENING EDITION · 12 DEC 2026</span><h1 style="font-size: 64px; font-weight: 500; letter-spacing: -.045em; line-height: 1; margin-top: 12px">Engineering handoff</h1></div>
+    <p style="max-width: 460px; color: #5E5770">For Astra. What works, what was checked and how, what is not built, and how to move off the design runtime.</p>
+  </div>
+
+  <section style="display: flex; flex-direction: column; gap: 16px">
+    <h2 style="font-size: 30px; font-weight: 500; letter-spacing: -.03em">F1–F6 compliance</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width: 12%">Feature</th><th scope="col" style="width: 20%">Where</th><th scope="col" style="width: 9%">Status</th><th scope="col" style="width: 21%">Desktop check</th><th scope="col" style="width: 19%">Phone check (390px)</th><th scope="col" style="width: 19%">Still to do</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" style="text-align: left">F1 Add an entry</th><td>Add transaction dialog (header, sidebar, Overview, phone bottom nav)</td><td class="ok">Working</td><td>Rendered and used in viewer; validation rejects blank, zero, negative, non-numeric, &gt;2 decimals, impossible and future dates (logic tests)</td><td>Bottom-sheet dialog rendered; inline errors shown</td><td>Retest on deployed URL</td></tr>
+        <tr><th scope="row" style="text-align: left">F2 Saved history</th><td>Transactions table / phone list; localStorage key <code>ruvia.v1</code></td><td class="ok">Working</td><td>Newest-first verified in viewer; reload path verified in logic test</td><td>List view rendered</td><td>Refresh and reopen check on deployed URL, normal and private window</td></tr>
+        <tr><th scope="row" style="text-align: left">F3 Edit and delete</th><td>Details drawer → Edit dialog; delete with confirm + Undo</td><td class="ok">Working</td><td>Edit ₹270 → ₹150 in viewer: totals, chart, goal (51%, ₹98/day) and alerts updated. Delete via logic test</td><td>Not driven on phone</td><td>Phone pass on device</td></tr>
+        <tr><th scope="row" style="text-align: left">F4 Filter or search</th><td>Search, Money in/out, category, date (today, 7 days, month, custom)</td><td class="ok">Working</td><td>Filter bar rendered; results verified in logic tests; Overview totals unaffected</td><td>Stacked filter fields</td><td>None</td></tr>
+        <tr><th scope="row" style="text-align: left">F5 Goal and dashboard</th><td>Overview summary, category donut, goal path; Savings Studio</td><td class="ok">Working</td><td>Sample: ₹4,500 / ₹2,050 / ₹2,450, 40/30/20/10%, 49%, ₹2,550, ₹102/day all matched</td><td>Summary and goal rendered</td><td>None</td></tr>
+        <tr><th scope="row" style="text-align: left">F6 Smart alerts</th><td>Overview alerts; Insights with calculations</td><td class="ok">Working</td><td>Daily target (date-based) and spending share change after edits</td><td>Rendered</td><td>None</td></tr>
+      </tbody>
+    </table>
+    <p class="mono" style="color: #5E5770">Checks: 9 engine unit tests and a 15-step journey test run the real page logic in Node; screens were rendered in a local copy of the Claude viewer (Hanken Grotesk, logo uploads and WebGL unavailable there). No public deployment exists yet.</p>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px">
+    <div style="display: flex; flex-direction: column; gap: 14px"><h2 style="font-size: 26px; font-weight: 500; letter-spacing: -.03em">Genuinely working</h2><ul>
+      <li>Landing hero: React Bits Lightfall (WebGL2 streaks, 4-level bloom, cursor lens and glow, 2.6s intro warp), theme-aware without replaying the intro; static gradient fallback without WebGL2</li>
+      <li>Landing: genuine workspace captures (light and dark), scroll-driven manifesto and week chart, one interactive Record / Understand / Save demo (all entries counted), savings sliders, compact FAQ and privacy</li>
+      <li>Rupee Path remains in the workspace goal visual; removed from the landing</li>
+      <li>Workspace: Overview, Transactions, Savings Studio with simulator, Insights, Capture (CSV preview, fix, untick, duplicate flags), Settings (theme, sample data, CSV export, JSON backup and restore, delete all)</li>
+      <li>Storage failure and corrupt-data states never report a false save</li>
+      <li>Theme shared between landing and workspace (<code>ruvia.theme</code>)</li>
+    </ul></div>
+    <div style="display: flex; flex-direction: column; gap: 14px"><h2 style="font-size: 26px; font-weight: 500; letter-spacing: -.03em">Not built or prototype-only</h2><ul>
+      <li class="amb">Receipt OCR: not built; removed from the interface</li>
+      <li class="amb">No GitHub repository, deployment or explanation video yet</li>
+      <li class="amb">Full logo has a white background, so it sits on a white plate; dark-mode nav shows the symbol only. A light-on-dark wordmark asset would fix this</li>
+      <li class="amb">Lightfall checked in a standalone WebGL2 render with the page's exact CSS and settings; not yet inside the canvas runtime with WebGL on</li>
+      <li class="amb">Pages depend on the Claude design runtime (<code>.dc.html</code>); see migration below</li>
+      <li class="amb">Lightfall licence (MIT + Commons Clause) allows use in this website; keep the notice in the source and footer, and don't publish the ported component on its own</li>
+    </ul></div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 16px">
+    <h2 style="font-size: 30px; font-weight: 500; letter-spacing: -.03em">Migration to React + TypeScript + Vite</h2>
+    <table class="t">
+      <thead><tr><th scope="col" style="width: 26%">From (this canvas)</th><th scope="col" style="width: 30%">To</th><th scope="col" style="width: 44%">Notes</th></tr></thead>
+      <tbody>
+        <tr><td><code>RV</code> engine (top of Workspace script)</td><td><code>src/lib/finance.ts</code></td><td>Pure functions, integer paise; port the 9 unit tests to Vitest unchanged</td></tr>
+        <tr><td><code>load</code> / <code>persist</code> / <code>commit</code></td><td><code>src/lib/storage.ts</code> + <code>useLedger</code> hook</td><td>Keep the "not saved" path and corrupt-data recovery</td></tr>
+        <tr><td><code>validateTx</code>, <code>importPreview</code>, <code>parseCSV</code></td><td><code>src/lib/validation.ts</code>, <code>src/lib/import.ts</code></td><td>Self-contained CSV parser; Papa Parse optional</td></tr>
+        <tr><td>Workspace goal path (<code>GPATH</code>)</td><td><code>src/components/GoalPath.tsx</code></td><td>SVG path + sampled milestones</td></tr>
+        <tr><td><code>LF.mount(container, canvas, opts)</code></td><td>Original <code>Lightfall.jsx</code> from React Bits</td><td>Swap the port back for the React component; settings are in <code>LF_DARK</code> / <code>LF_LIGHT</code></td></tr>
+        <tr><td>Helmet CSS (tokens, <code>.btn</code>, <code>.fld</code>, <code>.dr</code>, <code>.dlg</code>…)</td><td><code>src/styles/tokens.css</code>, <code>components.css</code></td><td>Container queries drive the phone layout</td></tr>
+        <tr><td>GSAP counters, dialog entrance, hero intro</td><td><code>useGSAP</code> / <code>gsap.context</code></td><td>Respect <code>prefers-reduced-motion</code>; never delay state updates</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px">
+    <div style="display: flex; flex-direction: column; gap: 14px"><h2 style="font-size: 26px; font-weight: 500; letter-spacing: -.03em">Dependencies and assets</h2><ul>
+      <li>GSAP 3.15.1 (GreenSock standard licence), uploaded copy of <code>gsap.min.js</code></li>
+      <li>Hanken Grotesk, JetBrains Mono: Google Fonts, SIL Open Font License 1.1</li>
+      <li>Lightfall: React Bits @ c58b18c, © 2026 David Haz, MIT + Commons Clause; shaders and render loop unchanged, React wrapper replaced by a vanilla mount</li>
+      <li>RUVIA symbol and full logo: supplied by the participant, cropped only (no recolour or distortion)</li>
+      <li>Interface patterns adapted from the participant's Client Feedback Reconciler</li>
+      <li>AI assistance: design and code generated with Claude (Anthropic) under the participant's direction</li>
+    </ul></div>
+    <div style="display: flex; flex-direction: column; gap: 14px"><h2 style="font-size: 26px; font-weight: 500; letter-spacing: -.03em">Fixes worth knowing</h2><ul>
+      <li>The Reconciler's <code>.btn.g</code> / <code>.btn.s</code> background shorthand reset the hover fill, so outline buttons went white-on-white on hover. Fixed here by restating <code>background-size</code> on hover; the same fix applies to the Reconciler</li>
+      <li>V1 demo capped history at 8 entries; V2 counts every entry and lists the latest 8</li>
+      <li>Element resets use <code>:where()</code> so component classes always win</li>
+    </ul></div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":3000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

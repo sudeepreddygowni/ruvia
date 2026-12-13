@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RUVIA: Make every rupee meaningful</title>
+<script src="./support.js"></script>
+<script src="/_blob/aa04c2eff9df013ab57364e4c50dcf6a"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+.rx{--bg:#FFFFFF;--soft:#F6F5F8;--ink:#13101D;--dim:#5E5A68;--brand:#5825D1;--brand-fill:#5825D1;--line:rgba(19,16,29,.14);--orange:#FF952E;--inc:#0A7650;--track:#ECEAF0;--hero-bg:#FFFFFF;--ease:cubic-bezier(.2,.8,.1,1);
+font:400 18px/1.6 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:clip;transition:background-color .35s,color .35s}
+.rx.dark{--bg:#0A0A0C;--soft:#121215;--ink:#F5F4F8;--dim:#A3A1AB;--brand:#B49AF8;--line:rgba(245,244,248,.14);--inc:#57D3A3;--track:#232327;--hero-bg:#0B0912}
+.rx *,.rx *::before,.rx *::after{box-sizing:border-box}
+:where(.rx) :is(h1,h2,h3,p,ul,ol){margin:0}
+:where(.rx) a{color:inherit}
+:where(.rx) button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+.rx ::selection{background:color-mix(in srgb,#9146FF 40%,transparent)}
+.rx :focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.rx .num{font-variant-numeric:tabular-nums}
+.rx .mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.rx .mut{color:var(--dim)}
+.rx .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(20px,3vw,40px)}
+.h2{font-size:clamp(36px,5vw,72px);font-weight:500;line-height:1;letter-spacing:-.045em;text-wrap:balance}
+/* Reconciler button: bottom-to-top fill wipe */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 26px;font-size:16px;font-weight:500;text-decoration:none;white-space:nowrap;border:1px solid var(--brand-fill);color:#fff;background:var(--brand-fill) linear-gradient(var(--ink),var(--ink)) no-repeat bottom/100% 0;transition:background-size .45s var(--ease),color .45s var(--ease),border-color .45s var(--ease),transform .12s}
+.btn:hover{background-size:100% 100%;color:var(--bg);border-color:var(--ink)}
+.btn:active{transform:translateY(1px)}
+.btn .arw{transition:transform .45s var(--ease)}
+.btn:hover .arw{transform:translateX(4px)}
+.btn.l{min-height:60px;font-size:18px;padding:0 34px}
+.btn.s{min-height:38px;padding:0 14px;font-size:14px;border-color:var(--line);color:var(--ink);background:transparent linear-gradient(var(--ink),var(--ink)) no-repeat bottom/100% 0}
+.btn.s:hover{color:var(--bg);border-color:var(--ink);background-size:100% 100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.ib{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid var(--line);color:var(--ink);background:transparent linear-gradient(var(--ink),var(--ink)) no-repeat bottom/100% 0;transition:background-size .3s var(--ease),color .3s,border-color .3s}
+.ib:hover{background-size:100% 100%;color:var(--bg);border-color:var(--ink)}
+/* header */
+.top{position:sticky;top:0;z-index:30;height:64px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--hero-bg) 76%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.top .wrap{display:flex;align-items:center;gap:28px;height:100%}
+.logo{margin-right:auto;display:flex}
+.logo img{height:32px;width:auto;display:block}
+.nl{display:flex;gap:28px;font-size:15px}
+.nl a{color:var(--dim);text-decoration:none;transition:color .2s}
+.nl a:hover{color:var(--ink)}
+.mb{display:none}
+.mm{border-bottom:1px solid var(--line);background:var(--bg);padding:4px clamp(20px,3vw,40px) 16px}
+.mm a{display:block;padding:14px 0;text-decoration:none;border-bottom:1px solid var(--line)}
+/* A: hero */
+.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--hero-bg);min-height:max(620px,calc(100vh - 64px));min-height:max(620px,calc(100svh - 64px));display:flex;align-items:flex-end;border-bottom:1px solid var(--line);transition:background-color .35s}
+.hero-lf{position:absolute;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
+.hero-lf canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-lf.fb{background:radial-gradient(120% 70% at 50% -10%,color-mix(in srgb,var(--brand-fill) 26%,transparent),transparent 62%)}
+.hero-lf.fb canvas{display:none}
+.hero-veil{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to top,var(--hero-bg) 0%,color-mix(in srgb,var(--hero-bg) 88%,transparent) 26%,color-mix(in srgb,var(--hero-bg) 40%,transparent) 48%,transparent 70%)}
+.hero .wrap{width:100%;padding-top:96px;padding-bottom:clamp(56px,11vh,128px)}
+.hero h1{font-size:clamp(52px,9.2vw,136px);font-weight:500;line-height:.92;letter-spacing:-.055em}
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.hero h1 .in{display:block}
+.hero .sub{margin:28px 0 36px;font-size:clamp(18px,1.7vw,22px);line-height:1.45;color:var(--dim);max-width:34ch}
+.hero .act{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+/* sections */
+.sec{padding:clamp(88px,11vw,160px) 0;border-bottom:1px solid var(--line)}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:clamp(36px,5vw,64px)}
+.hd p{color:var(--dim);max-width:40ch}
+/* B: product */
+.shot{position:relative;border:1px solid var(--ink);box-shadow:16px 16px 0 var(--brand-fill);background:var(--bg);overflow:hidden}
+.shot img{display:block;width:100%;height:auto}
+.cap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:32px;color:var(--dim)}
+/* C: problem */
+.mf{font-size:clamp(32px,4.8vw,76px);font-weight:500;line-height:1.04;letter-spacing:-.045em;max-width:21ch}
+.mf .w{transition:opacity .15s linear}
+.wk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:end;margin-top:clamp(56px,7vw,96px);padding-top:28px;border-top:1px solid var(--ink)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;height:150px}
+.day{display:flex;flex-direction:column-reverse;height:100%}
+.day i{display:block;transition:height .5s var(--ease),opacity .4s}
+.day.off i{opacity:.1}
+.dl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:10px;color:var(--dim)}
+.wk .tot{text-align:right}
+.wk .tot b{display:block;font-size:clamp(44px,5vw,72px);font-weight:500;letter-spacing:-.05em;line-height:1}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;color:var(--dim);font-size:14px}
+.legend > span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:10px;height:10px;display:inline-block}
+/* D: how it works (Reconciler .flow/.fs/.win) */
+.flow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,72px);align-items:start}
+.fs{border-top:1px solid var(--line);position:relative;width:100%;text-align:left;padding:22px 0;display:block}
+.fs:last-child{border-bottom:1px solid var(--line)}
+.fs .t{display:flex;gap:20px;align-items:baseline;font-size:clamp(28px,3vw,44px);font-weight:500;letter-spacing:-.035em;color:var(--dim);transition:color .3s}
+.fs .t em{font-style:normal;font:500 14px "JetBrains Mono",monospace;color:var(--dim)}
+.fs[aria-selected=true] .t{color:var(--ink)}
+.fs[aria-selected=true] .t em{color:var(--brand)}
+.fs .fd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.fs .fd > span{overflow:hidden}
+.fs[aria-selected=true] .fd{grid-template-rows:1fr}
+.fs .fd p{color:var(--dim);padding:10px 0 2px 54px;font-size:17px;max-width:40ch}
+.fs .pg{position:absolute;top:-1px;left:0;height:2px;width:100%;background:var(--brand-fill);transform:scaleX(0);transform-origin:left}
+.auto .fs[aria-selected=true] .pg{animation:prog 6s linear forwards}
+.auto.paused .fs .pg{animation-play-state:paused}
+@keyframes prog{to{transform:scaleX(1)}}
+.win{border:1px solid var(--ink);background:var(--bg);min-height:440px;display:flex;flex-direction:column}
+.win .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--dim)}
+.win .bd{padding:24px;display:flex;flex-direction:column;gap:16px;flex:1}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line)}
+.acts button{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;text-align:left;font-weight:500;border-bottom:1px solid var(--line);border-right:1px solid var(--line);transition:background .2s}
+.acts button:nth-child(2n){border-right:0}
+.acts button:nth-last-child(-n+2){border-bottom:0}
+.acts button:hover{background:var(--soft)}
+.ent{border-top:1px solid var(--line)}
+.ent > div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}
+.sum > div{padding:12px 14px;border-right:1px solid var(--line)}
+.sum > div:last-child{border-right:0}
+.sum b{display:block;font-size:26px;font-weight:500;letter-spacing:-.04em;line-height:1.15}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 52px;gap:14px;align-items:center;font-size:15px}
+.bar .tr{height:10px;background:var(--track)}
+.bar .fl{display:block;height:100%;transition:width .6s var(--ease)}
+.calc{font:500 14px/1.6 "JetBrains Mono",monospace;border-left:2px solid var(--brand-fill);background:var(--soft);padding:12px 14px}
+.big{font-size:clamp(48px,6vw,88px);font-weight:500;letter-spacing:-.055em;line-height:1}
+.tk{position:relative;height:10px;background:var(--track)}
+.tk i{position:absolute;left:0;top:0;bottom:0;background:var(--brand-fill);transition:width .6s var(--ease)}
+.tk b{position:absolute;top:-4px;right:-9px;width:18px;height:18px;border:2px solid var(--orange);background:var(--bg)}
+.tk b.on{background:var(--orange)}
+.empty{border:1px dashed var(--line);padding:20px;color:var(--dim);font-size:15px}
+/* E: savings */
+.sv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--ink)}
+.sv .in{padding:28px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.sv .out{padding:28px;display:flex;flex-direction:column;gap:18px;justify-content:space-between}
+.fld{border:1px solid var(--line);padding:10px 16px 12px;transition:border-color .2s}
+.fld:focus-within{border-color:var(--ink)}
+.fld .top2{display:flex;justify-content:space-between;align-items:baseline}
+.fld label{font:500 12px "JetBrains Mono",monospace;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+.fld output{font-weight:600;font-size:18px}
+.fld input{width:100%;accent-color:var(--brand-fill);margin:8px 0 0;height:24px}
+/* supporting: FAQ + privacy */
+.sup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(40px,6vw,96px)}
+.plist{list-style:none;padding:0;border-top:1px solid var(--line)}
+.plist li{padding:14px 0;border-bottom:1px solid var(--line);font-size:16px;color:var(--dim)}
+.plist b{color:var(--ink);font-weight:500}
+.rx details{border-top:1px solid var(--line)}
+.rx details:last-child{border-bottom:1px solid var(--line)}
+.rx summary{list-style:none;cursor:pointer;padding:18px 0;font-size:19px;font-weight:500;letter-spacing:-.015em;display:flex;justify-content:space-between;gap:24px}
+.rx summary::-webkit-details-marker{display:none}
+.rx summary i{position:relative;width:16px;height:16px;flex:none;margin-top:6px}
+.rx summary i::before,.rx summary i::after{content:"";position:absolute;left:0;top:7px;width:16px;height:2px;background:var(--brand-fill)}
+.rx summary i::after{transition:transform .3s var(--ease);transform:rotate(90deg)}
+.rx details[open] summary i::after{transform:rotate(0)}
+.rx details .a{padding:0 0 20px;color:var(--dim);max-width:62ch;font-size:16px}
+/* F: closing + footer */
+.close{padding:clamp(96px,12vw,176px) 0}
+.close .h2{font-size:clamp(44px,7vw,108px);letter-spacing:-.055em;line-height:.95;margin-bottom:40px}
+.foot{border-top:1px solid var(--line);padding:40px 0 48px;color:var(--dim);font-size:14px}
+.foot .row{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;flex-wrap:wrap}
+.foot .plate{background:#fff;padding:10px;display:inline-flex;border:1px solid var(--line)}
+.foot .plate img{height:56px;width:auto;display:block}
+.foot nav{display:flex;gap:24px;flex-wrap:wrap}
+.foot nav a{text-decoration:none;color:var(--dim)}
+.foot nav a:hover{color:var(--ink)}
+.foot .attr{margin-top:28px;display:flex;flex-direction:column;gap:4px;font-size:12px}
+@media (min-width: 761px){.hero h1 .ln{white-space:nowrap}}
+@media (max-width: 960px){
+ .flow,.sv,.sup{grid-template-columns:minmax(0,1fr)}
+ .sv .in{border-right:0;border-bottom:1px solid var(--line)}
+ .wk{grid-template-columns:minmax(0,1fr)}
+ .wk .tot{text-align:left}
+}
+@media (max-width: 760px){
+ .nl,.hide-m{display:none}
+ .mb{display:grid}
+ .hero .wrap{padding-bottom:48px}
+ .hero h1{font-size:clamp(46px,14vw,72px)}
+ .shot{box-shadow:8px 8px 0 var(--brand-fill)}
+ .acts{grid-template-columns:minmax(0,1fr)}
+ .acts button{border-right:0}
+ .acts button:nth-last-child(2){border-bottom:1px solid var(--line)}
+ .bar{grid-template-columns:110px minmax(0,1fr) 44px;font-size:14px}
+ .sum b{font-size:20px}
+ .win .bd{padding:18px}
+}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.rx *{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div class="{{rootCls}}">
+  <a href="#main" class="sr-only">Skip to content</a>
+  <header class="top" ref="{{refs.nav}}">
+    <div class="wrap">
+      <a class="logo" href="#top" aria-label="RUVIA home"><img src="/_blob/40e07b42dc895f95f71361a83392a422" alt="RUVIA" width="40" height="32"></a>
+      <nav class="nl" aria-label="Primary"><a href="#product">Product</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
+      <button class="ib" onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" title="{{themeLabel}}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="{{themeIcon}}"></path></svg></button>
+      <button class="ib mb" onClick="{{toggleMenu}}" aria-expanded="{{menuOpenStr}}" aria-controls="mm" aria-label="Menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="{{menuIcon}}"></path></svg></button>
+    </div>
+  </header>
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><nav class="mm" id="mm" aria-label="Mobile"><a href="#product" onClick="{{closeMenu}}">Product</a><a href="#how" onClick="{{closeMenu}}">How it works</a><a href="#faq" onClick="{{closeMenu}}">FAQ</a><a href="Workspace.dc.html">Open RUVIA</a></nav></sc-if>
+
+  <main id="main">
+  <!-- A · HERO -->
+  <section class="hero" id="top" aria-labelledby="hero-h">
+    <div class="{{lfCls}}" ref="{{refs.lf}}" aria-hidden="true"><canvas ref="{{refs.lfCanvas}}"></canvas></div>
+    <div class="hero-veil" aria-hidden="true"></div>
+    <div class="wrap">
+      <h1 id="hero-h" ref="{{refs.h1}}"><span class="ln"><span class="in">Make every rupee</span></span> <span class="ln"><span class="in">meaningful.</span></span></h1>
+      <p class="sub" ref="{{refs.sub}}">Track your money. Understand your spending. Reach your goals.</p>
+      <div class="act" ref="{{refs.act}}"><a class="btn l" href="Workspace.dc.html">Open RUVIA<svg class="arw" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><span class="mono mut">No account required.</span></div>
+    </div>
+  </section>
+
+  <!-- B · PRODUCT -->
+  <section class="sec" id="product" aria-labelledby="pr-h">
+    <div class="wrap">
+      <div class="hd"><h2 class="h2" id="pr-h">Your money,<br>at a glance.</h2><p>Balance, spending by category and your savings goal, all from one ledger you control.</p></div>
+      <figure class="shot" style="margin: 0">
+        <sc-if value="{{isDark}}" hint-placeholder-val="{{ true }}"><img src="/_blob/1644b0e47249238e307ed8b7ddfcd824" alt="The RUVIA workspace overview: available balance ₹2,450, money received ₹4,500, money spent ₹2,050, spending by category and a headphones savings goal at 49%." width="1426" height="920"></sc-if>
+        <sc-if value="{{isLight}}" hint-placeholder-val="{{ false }}"><img src="/_blob/9c7402506d5c7ad0829ac2e8889f71ac" alt="The RUVIA workspace overview: available balance ₹2,450, money received ₹4,500, money spent ₹2,050, spending by category and a headphones savings goal at 49%." width="1426" height="920"></sc-if>
+      </figure>
+      <p class="cap mono"><span>The RUVIA workspace, shown with fictional sample data.</span><a class="mut" href="Workspace.dc.html" style="text-underline-offset: 3px">Open the workspace →</a></p>
+    </div>
+  </section>
+
+  <!-- C · PROBLEM -->
+  <section class="sec" aria-labelledby="mf-h">
+    <div class="wrap">
+      <h2 class="sr-only" id="mf-h">The problem</h2>
+      <p class="mf" ref="{{refs.mf}}"><sc-for list="{{mfWords}}" as="w" hint-placeholder-count="20"><span class="w">{{w.t}} </span></sc-for></p>
+      <div class="wk" ref="{{refs.wk}}">
+        <div>
+          <div class="days" role="img" aria-label="{{pb.aria}}"><sc-for list="{{pb.days}}" as="d" hint-placeholder-count="7"><div class="{{d.cls}}"><sc-for list="{{d.parts}}" as="p" hint-placeholder-count="3"><i style="height: {{p.h}}px; background: {{p.c}}"></i></sc-for></div></sc-for></div>
+          <div class="dl mono"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div>
+          <div class="legend"><span><i class="sw" style="background: #5825D1"></i>Food and snacks</span><span><i class="sw" style="background: #FF952E"></i>Entertainment</span><span><i class="sw" style="background: #2C8C99"></i>Travel</span></div>
+        </div>
+        <div class="tot"><b class="num" aria-live="polite">{{pb.totalText}}</b><span class="mono mut">{{pb.caption}}</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- D · HOW IT WORKS -->
+  <section class="sec" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="hd"><h2 class="h2" id="how-h">How it works.</h2><p>Try it here: add entries in step 01 and follow them through. A fictional ₹1,000 goal, 20 days away. Nothing is saved.</p></div>
+      <div class="{{flowCls}}" ref="{{refs.how}}" onPointerEnter="{{flowPause}}" onPointerLeave="{{flowResume}}">
+        <div role="tablist" aria-label="How RUVIA works" onAnimationEnd="{{flowNext}}">
+          <sc-for list="{{steps}}" as="s" hint-placeholder-count="3"><button class="fs" role="tab" aria-selected="{{s.sel}}" aria-controls="how-panel" onClick="{{s.pick}}"><span class="pg"></span><span class="t"><em>{{s.n}}</em>{{s.title}}</span><span class="fd"><span><p>{{s.text}}</p></span></span></button></sc-for>
+        </div>
+        <div class="win" id="how-panel" role="tabpanel" aria-live="polite">
+          <div class="bar mono"><span>{{how.label}}</span><span style="display: flex; gap: 14px; align-items: center"><sc-if value="{{demoChanged}}" hint-placeholder-val="{{ false }}"><button class="mono" onClick="{{resetDemo}}" style="text-decoration: underline; text-underline-offset: 3px; color: var(--ink)">Reset</button></sc-if><span>{{dm.countText}}</span></span></div>
+          <div class="bd">
+            <sc-if value="{{how.s1}}" hint-placeholder-val="{{ true }}">
+              <div class="acts"><sc-for list="{{dm.acts}}" as="a" hint-placeholder-count="4"><button onClick="{{a.go}}"><span>{{a.label}}</span><span class="num" style="color: {{a.color}}">{{a.amt}}</span></button></sc-for></div>
+              <div class="sum"><div><span class="mono mut">BALANCE</span><b class="num">{{dm.balText}}</b></div><div><span class="mono mut">IN</span><b class="num" style="color: var(--inc)">{{dm.inText}}</b></div><div><span class="mono mut">OUT</span><b class="num">{{dm.outText}}</b></div></div>
+              <sc-if value="{{dm.empty}}" hint-placeholder-val="{{ false }}"><p class="empty">No entries yet. Start with pocket money.</p></sc-if>
+              <div class="ent"><sc-for list="{{dm.rows}}" as="r" hint-placeholder-count="3"><div><span>{{r.label}}</span><b class="num" style="font-weight: 500; color: {{r.color}}">{{r.amt}}</b></div></sc-for><sc-if value="{{dm.more}}" hint-placeholder-val="{{ false }}"><div><span class="mono mut">{{dm.moreText}}</span></div></sc-if></div>
+            </sc-if>
+            <sc-if value="{{how.s2}}" hint-placeholder-val="{{ false }}">
+              <sc-if value="{{dm.noSpend}}" hint-placeholder-val="{{ false }}"><p class="empty">Record some spending in step 01 to see where it goes.</p></sc-if>
+              <sc-if value="{{dm.hasSpend}}" hint-placeholder-val="{{ true }}">
+                <div class="bars"><sc-for list="{{dm.cats}}" as="c" hint-placeholder-count="3"><div class="bar"><span>{{c.name}}</span><span class="tr"><span class="fl" style="width: {{c.pct}}%; background: {{c.color}}"></span></span><span class="num mono" style="text-align: right">{{c.pctText}}</span></div></sc-for></div>
+                <p class="calc">{{dm.shareCalc}}</p>
+              </sc-if>
+            </sc-if>
+            <sc-if value="{{how.s3}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px"><span style="font-size: 22px; font-weight: 500; letter-spacing: -.02em">New cricket bat · ₹1,000</span><span class="big num">{{dm.pctText}}</span></div>
+              <div class="tk" role="progressbar" aria-label="Demo goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{dm.pct}}"><i style="width: {{dm.pct}}%"></i><b class="{{dm.endCls}}"></b></div>
+              <p class="calc">{{dm.insight}}</p>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- E · SAVINGS -->
+  <section class="sec" aria-labelledby="sv-h">
+    <div class="wrap">
+      <div class="hd"><h2 class="h2" id="sv-h">Big goals,<br>daily steps.</h2><p>What's left, divided by the days left. Move the sliders.</p></div>
+      <div class="sv">
+        <div class="in">
+          <div class="fld"><div class="top2"><label for="sv-c">Saved so far</label><output for="sv-c" class="num">{{sv.curText}}</output></div><input id="sv-c" type="range" min="0" max="10000" step="50" value="{{sv.cur}}" onChange="{{svCur}}"></div>
+          <div class="fld"><div class="top2"><label for="sv-t">Target</label><output for="sv-t" class="num">{{sv.tgtText}}</output></div><input id="sv-t" type="range" min="500" max="10000" step="100" value="{{sv.tgt}}" onChange="{{svTgt}}"></div>
+          <div class="fld"><div class="top2"><label for="sv-d">Days left</label><output for="sv-d" class="num">{{sv.daysText}}</output></div><input id="sv-d" type="range" min="1" max="90" step="1" value="{{sv.days}}" onChange="{{svDays}}"></div>
+        </div>
+        <div class="out" aria-live="polite">
+          <div><span class="mono mut">SAVE EACH DAY</span><div class="big num" style="margin-top: 8px">{{sv.dailyText}}</div></div>
+          <div class="tk"><i style="width: {{sv.pct}}%"></i><b class="{{sv.endCls}}"></b></div>
+          <p class="calc">{{sv.formula}}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUPPORTING · FAQ + PRIVACY -->
+  <section class="sec" id="faq" aria-labelledby="faq-h">
+    <div class="wrap sup">
+      <div>
+        <h2 class="h2" id="faq-h" style="font-size: clamp(32px, 3.6vw, 52px); margin-bottom: 28px">Plain answers.</h2>
+        <ul class="plist"><li><b>Stored in your browser.</b> Nothing is sent to a server.</li><li><b>No account.</b> No password, no phone number.</li><li><b>No bank or UPI connection.</b> RUVIA never moves money.</li><li><b>Educational.</b> Not financial advice. Use fictional data.</li></ul>
+      </div>
+      <div>
+        <details><summary>Is RUVIA a bank?<i></i></summary><div class="a">No. It's an educational tracker. It doesn't hold money, issue cards or give financial advice.</div></details>
+        <details><summary>Does it connect to UPI?<i></i></summary><div class="a">No. You record entries yourself or import a CSV of fictional transactions.</div></details>
+        <details><summary>How is the balance calculated?<i></i></summary><div class="a">Everything recorded as money in, minus everything recorded as money out, in exact paise. A negative balance is shown as it is.</div></details>
+        <details><summary>How are the savings alerts worked out?<i></i></summary><div class="a">The amount still needed for your goal, divided by the calendar days left, rounded up to the next rupee. The spending alert divides a category's total by all recorded spending.</div></details>
+        <details><summary>Can I edit or delete records?<i></i></summary><div class="a">Yes. Every total, chart and alert updates straight away. Deleting asks first and offers an undo.</div></details>
+        <details><summary>What if I clear my browser data?<i></i></summary><div class="a">Your records are removed with it. Download a backup from Settings first, and restore it later.</div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- F · CLOSING -->
+  <section class="close" aria-labelledby="cl-h">
+    <div class="wrap">
+      <h2 class="h2" id="cl-h">Small decisions.<br>Meaningful progress.</h2>
+      <a class="btn l" href="Workspace.dc.html">Open RUVIA<svg class="arw" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+    </div>
+  </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div class="row">
+        <a class="plate" href="#top" aria-label="RUVIA, back to top"><img src="/_blob/081ae584b19d279acc371e7ad74f5a55" alt="RUVIA logo" width="60" height="56"></a>
+        <nav aria-label="Footer"><a href="Workspace.dc.html">Open RUVIA</a><a href="#how">How it works</a><a href="#faq">FAQ and privacy</a></nav>
+      </div>
+      <div class="attr mono">
+        <span>Educational project for the Ignite AI Buildathon 2026 (IAIB), MoneyWise track. Not a bank or financial adviser.</span>
+        <span>Hero background: Lightfall by React Bits (reactbits.dev), © 2026 David Haz, MIT + Commons Clause. GSAP 3.15.1. Hanken Grotesk and JetBrains Mono, SIL OFL 1.1.</span>
+      </div>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":6600}}'>
+/*LIGHTFALL*/
+/*LOGIC*/
+</script>
+</body>
+</html>

@@ -1,0 +1,1205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RUVIA: Make every rupee meaningful</title>
+<script src="./support.js"></script>
+<script src="/_blob/aa04c2eff9df013ab57364e4c50dcf6a"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+.rx{--bg:#FFFFFF;--soft:#F6F5F8;--ink:#13101D;--dim:#5E5A68;--brand:#5825D1;--brand-fill:#5825D1;--line:rgba(19,16,29,.14);--orange:#FF952E;--inc:#0A7650;--track:#ECEAF0;--hero-bg:#FFFFFF;--ease:cubic-bezier(.2,.8,.1,1);
+font:400 18px/1.6 "Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:clip;transition:background-color .35s,color .35s}
+.rx.dark{--bg:#0A0A0C;--soft:#121215;--ink:#F5F4F8;--dim:#A3A1AB;--brand:#B49AF8;--line:rgba(245,244,248,.14);--inc:#57D3A3;--track:#232327;--hero-bg:#0B0912}
+.rx *,.rx *::before,.rx *::after{box-sizing:border-box}
+:where(.rx) :is(h1,h2,h3,p,ul,ol){margin:0}
+:where(.rx) a{color:inherit}
+:where(.rx) button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+.rx ::selection{background:color-mix(in srgb,#9146FF 40%,transparent)}
+.rx :focus-visible{outline:2px solid var(--brand);outline-offset:3px}
+.rx .num{font-variant-numeric:tabular-nums}
+.rx .mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.rx .mut{color:var(--dim)}
+.rx .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(20px,3vw,40px)}
+.h2{font-size:clamp(36px,5vw,72px);font-weight:500;line-height:1;letter-spacing:-.045em;text-wrap:balance}
+/* Reconciler button: bottom-to-top fill wipe */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 26px;font-size:16px;font-weight:500;text-decoration:none;white-space:nowrap;border:1px solid var(--brand-fill);color:#fff;background:var(--brand-fill) linear-gradient(var(--ink),var(--ink)) no-repeat bottom/100% 0;transition:background-size .45s var(--ease),color .45s var(--ease),border-color .45s var(--ease),transform .12s}
+.btn:hover{background-size:100% 100%;color:var(--bg);border-color:var(--ink)}
+.btn:active{transform:translateY(1px)}
+.btn .arw{transition:transform .45s var(--ease)}
+.btn:hover .arw{transform:translateX(4px)}
+.btn.l{min-height:60px;font-size:18px;padding:0 34px}
+.btn.s{min-height:38px;padding:0 14px;font-size:14px;border-color:var(--line);color:var(--ink);background:transparent linear-gradient(var(--ink),var(--ink)) no-repeat bottom/100% 0}
+.btn.s:hover{color:var(--bg);border-color:var(--ink);background-size:100% 100%}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.ib{width:40px;height:40px;flex:none;display:grid;place-items:center;border:1px solid var(--line);color:var(--ink);background:transparent linear-gradient(var(--ink),var(--ink)) no-repeat bottom/100% 0;transition:background-size .3s var(--ease),color .3s,border-color .3s}
+.ib:hover{background-size:100% 100%;color:var(--bg);border-color:var(--ink)}
+/* header */
+.top{position:sticky;top:0;z-index:30;height:64px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--hero-bg) 76%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.top .wrap{display:flex;align-items:center;gap:28px;height:100%}
+.logo{margin-right:auto;display:flex}
+.logo img{height:32px;width:auto;display:block}
+.nl{display:flex;gap:28px;font-size:15px}
+.nl a{color:var(--dim);text-decoration:none;transition:color .2s}
+.nl a:hover{color:var(--ink)}
+.mb{display:none}
+.mm{border-bottom:1px solid var(--line);background:var(--bg);padding:4px clamp(20px,3vw,40px) 16px}
+.mm a{display:block;padding:14px 0;text-decoration:none;border-bottom:1px solid var(--line)}
+/* A: hero */
+.hero{position:relative;isolation:isolate;overflow:hidden;background:var(--hero-bg);min-height:max(620px,calc(100vh - 64px));min-height:max(620px,calc(100svh - 64px));display:flex;align-items:flex-end;border-bottom:1px solid var(--line);transition:background-color .35s}
+.hero-lf{position:absolute;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
+.hero-lf canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-lf.fb{background:radial-gradient(120% 70% at 50% -10%,color-mix(in srgb,var(--brand-fill) 26%,transparent),transparent 62%)}
+.hero-lf.fb canvas{display:none}
+.hero-veil{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to top,var(--hero-bg) 0%,color-mix(in srgb,var(--hero-bg) 88%,transparent) 26%,color-mix(in srgb,var(--hero-bg) 40%,transparent) 48%,transparent 70%)}
+.hero .wrap{width:100%;padding-top:96px;padding-bottom:clamp(56px,11vh,128px)}
+.hero h1{font-size:clamp(52px,9.2vw,136px);font-weight:500;line-height:.92;letter-spacing:-.055em}
+.hero h1 .ln{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.08em}
+.hero h1 .in{display:block}
+.hero .sub{margin:28px 0 36px;font-size:clamp(18px,1.7vw,22px);line-height:1.45;color:var(--dim);max-width:34ch}
+.hero .act{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+/* sections */
+.sec{padding:clamp(88px,11vw,160px) 0;border-bottom:1px solid var(--line)}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:clamp(36px,5vw,64px)}
+.hd p{color:var(--dim);max-width:40ch}
+/* B: product */
+.shot{position:relative;border:1px solid var(--ink);box-shadow:16px 16px 0 var(--brand-fill);background:var(--bg);overflow:hidden}
+.shot img{display:block;width:100%;height:auto}
+.cap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:32px;color:var(--dim)}
+/* C: problem */
+.mf{font-size:clamp(32px,4.8vw,76px);font-weight:500;line-height:1.04;letter-spacing:-.045em;max-width:21ch}
+.mf .w{transition:opacity .15s linear}
+.wk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:end;margin-top:clamp(56px,7vw,96px);padding-top:28px;border-top:1px solid var(--ink)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;height:150px}
+.day{display:flex;flex-direction:column-reverse;height:100%}
+.day i{display:block;transition:height .5s var(--ease),opacity .4s}
+.day.off i{opacity:.1}
+.dl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:10px;color:var(--dim)}
+.wk .tot{text-align:right}
+.wk .tot b{display:block;font-size:clamp(44px,5vw,72px);font-weight:500;letter-spacing:-.05em;line-height:1}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px;color:var(--dim);font-size:14px}
+.legend > span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:10px;height:10px;display:inline-block}
+/* D: how it works (Reconciler .flow/.fs/.win) */
+.flow{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,72px);align-items:start}
+.fs{border-top:1px solid var(--line);position:relative;width:100%;text-align:left;padding:22px 0;display:block}
+.fs:last-child{border-bottom:1px solid var(--line)}
+.fs .t{display:flex;gap:20px;align-items:baseline;font-size:clamp(28px,3vw,44px);font-weight:500;letter-spacing:-.035em;color:var(--dim);transition:color .3s}
+.fs .t em{font-style:normal;font:500 14px "JetBrains Mono",monospace;color:var(--dim)}
+.fs[aria-selected=true] .t{color:var(--ink)}
+.fs[aria-selected=true] .t em{color:var(--brand)}
+.fs .fd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.fs .fd > span{overflow:hidden}
+.fs[aria-selected=true] .fd{grid-template-rows:1fr}
+.fs .fd p{color:var(--dim);padding:10px 0 2px 54px;font-size:17px;max-width:40ch}
+.fs .pg{position:absolute;top:-1px;left:0;height:2px;width:100%;background:var(--brand-fill);transform:scaleX(0);transform-origin:left}
+.auto .fs[aria-selected=true] .pg{animation:prog 6s linear forwards}
+.auto.paused .fs .pg{animation-play-state:paused}
+@keyframes prog{to{transform:scaleX(1)}}
+.win{border:1px solid var(--ink);background:var(--bg);min-height:440px;display:flex;flex-direction:column}
+.win .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);color:var(--dim)}
+.win .bd{padding:24px;display:flex;flex-direction:column;gap:16px;flex:1}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line)}
+.acts button{display:flex;justify-content:space-between;gap:12px;padding:14px 16px;text-align:left;font-weight:500;border-bottom:1px solid var(--line);border-right:1px solid var(--line);transition:background .2s}
+.acts button:nth-child(2n){border-right:0}
+.acts button:nth-last-child(-n+2){border-bottom:0}
+.acts button:hover{background:var(--soft)}
+.ent{border-top:1px solid var(--line)}
+.ent > div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line)}
+.sum > div{padding:12px 14px;border-right:1px solid var(--line)}
+.sum > div:last-child{border-right:0}
+.sum b{display:block;font-size:26px;font-weight:500;letter-spacing:-.04em;line-height:1.15}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 52px;gap:14px;align-items:center;font-size:15px}
+.bar .tr{height:10px;background:var(--track)}
+.bar .fl{display:block;height:100%;transition:width .6s var(--ease)}
+.calc{font:500 14px/1.6 "JetBrains Mono",monospace;border-left:2px solid var(--brand-fill);background:var(--soft);padding:12px 14px}
+.big{font-size:clamp(48px,6vw,88px);font-weight:500;letter-spacing:-.055em;line-height:1}
+.tk{position:relative;height:10px;background:var(--track)}
+.tk i{position:absolute;left:0;top:0;bottom:0;background:var(--brand-fill);transition:width .6s var(--ease)}
+.tk b{position:absolute;top:-4px;right:-9px;width:18px;height:18px;border:2px solid var(--orange);background:var(--bg)}
+.tk b.on{background:var(--orange)}
+.empty{border:1px dashed var(--line);padding:20px;color:var(--dim);font-size:15px}
+/* E: savings */
+.sv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1px solid var(--ink)}
+.sv .in{padding:28px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.sv .out{padding:28px;display:flex;flex-direction:column;gap:18px;justify-content:space-between}
+.fld{border:1px solid var(--line);padding:10px 16px 12px;transition:border-color .2s}
+.fld:focus-within{border-color:var(--ink)}
+.fld .top2{display:flex;justify-content:space-between;align-items:baseline}
+.fld label{font:500 12px "JetBrains Mono",monospace;color:var(--dim);text-transform:uppercase;letter-spacing:.04em}
+.fld output{font-weight:600;font-size:18px}
+.fld input{width:100%;accent-color:var(--brand-fill);margin:8px 0 0;height:24px}
+/* supporting: FAQ + privacy */
+.sup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(40px,6vw,96px)}
+.plist{list-style:none;padding:0;border-top:1px solid var(--line)}
+.plist li{padding:14px 0;border-bottom:1px solid var(--line);font-size:16px;color:var(--dim)}
+.plist b{color:var(--ink);font-weight:500}
+.rx details{border-top:1px solid var(--line)}
+.rx details:last-child{border-bottom:1px solid var(--line)}
+.rx summary{list-style:none;cursor:pointer;padding:18px 0;font-size:19px;font-weight:500;letter-spacing:-.015em;display:flex;justify-content:space-between;gap:24px}
+.rx summary::-webkit-details-marker{display:none}
+.rx summary i{position:relative;width:16px;height:16px;flex:none;margin-top:6px}
+.rx summary i::before,.rx summary i::after{content:"";position:absolute;left:0;top:7px;width:16px;height:2px;background:var(--brand-fill)}
+.rx summary i::after{transition:transform .3s var(--ease);transform:rotate(90deg)}
+.rx details[open] summary i::after{transform:rotate(0)}
+.rx details .a{padding:0 0 20px;color:var(--dim);max-width:62ch;font-size:16px}
+/* F: closing + footer */
+.close{padding:clamp(96px,12vw,176px) 0}
+.close .h2{font-size:clamp(44px,7vw,108px);letter-spacing:-.055em;line-height:.95;margin-bottom:40px}
+.foot{border-top:1px solid var(--line);padding:40px 0 48px;color:var(--dim);font-size:14px}
+.foot .row{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;flex-wrap:wrap}
+.foot .plate{background:#fff;padding:10px;display:inline-flex;border:1px solid var(--line)}
+.foot .plate img{height:56px;width:auto;display:block}
+.foot nav{display:flex;gap:24px;flex-wrap:wrap}
+.foot nav a{text-decoration:none;color:var(--dim)}
+.foot nav a:hover{color:var(--ink)}
+.foot .attr{margin-top:28px;display:flex;flex-direction:column;gap:4px;font-size:12px}
+@media (min-width: 761px){.hero h1 .ln{white-space:nowrap}}
+@media (max-width: 960px){
+ .flow,.sv,.sup{grid-template-columns:minmax(0,1fr)}
+ .sv .in{border-right:0;border-bottom:1px solid var(--line)}
+ .wk{grid-template-columns:minmax(0,1fr)}
+ .wk .tot{text-align:left}
+}
+@media (max-width: 760px){
+ .nl,.hide-m{display:none}
+ .mb{display:grid}
+ .hero .wrap{padding-bottom:48px}
+ .hero h1{font-size:clamp(46px,14vw,72px)}
+ .shot{box-shadow:8px 8px 0 var(--brand-fill)}
+ .acts{grid-template-columns:minmax(0,1fr)}
+ .acts button{border-right:0}
+ .acts button:nth-last-child(2){border-bottom:1px solid var(--line)}
+ .bar{grid-template-columns:110px minmax(0,1fr) 44px;font-size:14px}
+ .sum b{font-size:20px}
+ .win .bd{padding:18px}
+}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}.rx *{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div class="{{rootCls}}">
+  <a href="#main" class="sr-only">Skip to content</a>
+  <header class="top" ref="{{refs.nav}}">
+    <div class="wrap">
+      <a class="logo" href="#top" aria-label="RUVIA home"><img src="/_blob/40e07b42dc895f95f71361a83392a422" alt="RUVIA" width="40" height="32"></a>
+      <nav class="nl" aria-label="Primary"><a href="#product">Product</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
+      <button class="ib" onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" title="{{themeLabel}}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="{{themeIcon}}"></path></svg></button>
+      <button class="ib mb" onClick="{{toggleMenu}}" aria-expanded="{{menuOpenStr}}" aria-controls="mm" aria-label="Menu"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="{{menuIcon}}"></path></svg></button>
+    </div>
+  </header>
+  <sc-if value="{{menuOpen}}" hint-placeholder-val="{{ false }}"><nav class="mm" id="mm" aria-label="Mobile"><a href="#product" onClick="{{closeMenu}}">Product</a><a href="#how" onClick="{{closeMenu}}">How it works</a><a href="#faq" onClick="{{closeMenu}}">FAQ</a><a href="Workspace.dc.html">Open RUVIA</a></nav></sc-if>
+
+  <main id="main">
+  <!-- A · HERO -->
+  <section class="hero" id="top" aria-labelledby="hero-h">
+    <div class="{{lfCls}}" ref="{{refs.lf}}" aria-hidden="true"><canvas ref="{{refs.lfCanvas}}"></canvas></div>
+    <div class="hero-veil" aria-hidden="true"></div>
+    <div class="wrap">
+      <h1 id="hero-h" ref="{{refs.h1}}"><span class="ln"><span class="in">Make every rupee</span></span> <span class="ln"><span class="in">meaningful.</span></span></h1>
+      <p class="sub" ref="{{refs.sub}}">Track your money. Understand your spending. Reach your goals.</p>
+      <div class="act" ref="{{refs.act}}"><a class="btn l" href="Workspace.dc.html">Open RUVIA<svg class="arw" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a><span class="mono mut">No account required.</span></div>
+    </div>
+  </section>
+
+  <!-- B · PRODUCT -->
+  <section class="sec" id="product" aria-labelledby="pr-h">
+    <div class="wrap">
+      <div class="hd"><h2 class="h2" id="pr-h">Your money,<br>at a glance.</h2><p>Balance, spending by category and your savings goal, all from one ledger you control.</p></div>
+      <figure class="shot" style="margin: 0">
+        <sc-if value="{{isDark}}" hint-placeholder-val="{{ true }}"><img src="/_blob/1644b0e47249238e307ed8b7ddfcd824" alt="The RUVIA workspace overview: available balance ₹2,450, money received ₹4,500, money spent ₹2,050, spending by category and a headphones savings goal at 49%." width="1426" height="920"></sc-if>
+        <sc-if value="{{isLight}}" hint-placeholder-val="{{ false }}"><img src="/_blob/9c7402506d5c7ad0829ac2e8889f71ac" alt="The RUVIA workspace overview: available balance ₹2,450, money received ₹4,500, money spent ₹2,050, spending by category and a headphones savings goal at 49%." width="1426" height="920"></sc-if>
+      </figure>
+      <p class="cap mono"><span>The RUVIA workspace, shown with fictional sample data.</span><a class="mut" href="Workspace.dc.html" style="text-underline-offset: 3px">Open the workspace →</a></p>
+    </div>
+  </section>
+
+  <!-- C · PROBLEM -->
+  <section class="sec" aria-labelledby="mf-h">
+    <div class="wrap">
+      <h2 class="sr-only" id="mf-h">The problem</h2>
+      <p class="mf" ref="{{refs.mf}}"><sc-for list="{{mfWords}}" as="w" hint-placeholder-count="20"><span class="w">{{w.t}} </span></sc-for></p>
+      <div class="wk" ref="{{refs.wk}}">
+        <div>
+          <div class="days" role="img" aria-label="{{pb.aria}}"><sc-for list="{{pb.days}}" as="d" hint-placeholder-count="7"><div class="{{d.cls}}"><sc-for list="{{d.parts}}" as="p" hint-placeholder-count="3"><i style="height: {{p.h}}px; background: {{p.c}}"></i></sc-for></div></sc-for></div>
+          <div class="dl mono"><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></div>
+          <div class="legend"><span><i class="sw" style="background: #5825D1"></i>Food and snacks</span><span><i class="sw" style="background: #FF952E"></i>Entertainment</span><span><i class="sw" style="background: #2C8C99"></i>Travel</span></div>
+        </div>
+        <div class="tot"><b class="num" aria-live="polite">{{pb.totalText}}</b><span class="mono mut">{{pb.caption}}</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- D · HOW IT WORKS -->
+  <section class="sec" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="hd"><h2 class="h2" id="how-h">How it works.</h2><p>Try it here: add entries in step 01 and follow them through. A fictional ₹1,000 goal, 20 days away. Nothing is saved.</p></div>
+      <div class="{{flowCls}}" ref="{{refs.how}}" onPointerEnter="{{flowPause}}" onPointerLeave="{{flowResume}}">
+        <div role="tablist" aria-label="How RUVIA works" onAnimationEnd="{{flowNext}}">
+          <sc-for list="{{steps}}" as="s" hint-placeholder-count="3"><button class="fs" role="tab" aria-selected="{{s.sel}}" aria-controls="how-panel" onClick="{{s.pick}}"><span class="pg"></span><span class="t"><em>{{s.n}}</em>{{s.title}}</span><span class="fd"><span><p>{{s.text}}</p></span></span></button></sc-for>
+        </div>
+        <div class="win" id="how-panel" role="tabpanel" aria-live="polite">
+          <div class="bar mono"><span>{{how.label}}</span><span style="display: flex; gap: 14px; align-items: center"><sc-if value="{{demoChanged}}" hint-placeholder-val="{{ false }}"><button class="mono" onClick="{{resetDemo}}" style="text-decoration: underline; text-underline-offset: 3px; color: var(--ink)">Reset</button></sc-if><span>{{dm.countText}}</span></span></div>
+          <div class="bd">
+            <sc-if value="{{how.s1}}" hint-placeholder-val="{{ true }}">
+              <div class="acts"><sc-for list="{{dm.acts}}" as="a" hint-placeholder-count="4"><button onClick="{{a.go}}"><span>{{a.label}}</span><span class="num" style="color: {{a.color}}">{{a.amt}}</span></button></sc-for></div>
+              <div class="sum"><div><span class="mono mut">BALANCE</span><b class="num">{{dm.balText}}</b></div><div><span class="mono mut">IN</span><b class="num" style="color: var(--inc)">{{dm.inText}}</b></div><div><span class="mono mut">OUT</span><b class="num">{{dm.outText}}</b></div></div>
+              <sc-if value="{{dm.empty}}" hint-placeholder-val="{{ false }}"><p class="empty">No entries yet. Start with pocket money.</p></sc-if>
+              <div class="ent"><sc-for list="{{dm.rows}}" as="r" hint-placeholder-count="3"><div><span>{{r.label}}</span><b class="num" style="font-weight: 500; color: {{r.color}}">{{r.amt}}</b></div></sc-for><sc-if value="{{dm.more}}" hint-placeholder-val="{{ false }}"><div><span class="mono mut">{{dm.moreText}}</span></div></sc-if></div>
+            </sc-if>
+            <sc-if value="{{how.s2}}" hint-placeholder-val="{{ false }}">
+              <sc-if value="{{dm.noSpend}}" hint-placeholder-val="{{ false }}"><p class="empty">Record some spending in step 01 to see where it goes.</p></sc-if>
+              <sc-if value="{{dm.hasSpend}}" hint-placeholder-val="{{ true }}">
+                <div class="bars"><sc-for list="{{dm.cats}}" as="c" hint-placeholder-count="3"><div class="bar"><span>{{c.name}}</span><span class="tr"><span class="fl" style="width: {{c.pct}}%; background: {{c.color}}"></span></span><span class="num mono" style="text-align: right">{{c.pctText}}</span></div></sc-for></div>
+                <p class="calc">{{dm.shareCalc}}</p>
+              </sc-if>
+            </sc-if>
+            <sc-if value="{{how.s3}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px"><span style="font-size: 22px; font-weight: 500; letter-spacing: -.02em">New cricket bat · ₹1,000</span><span class="big num">{{dm.pctText}}</span></div>
+              <div class="tk" role="progressbar" aria-label="Demo goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{dm.pct}}"><i style="width: {{dm.pct}}%"></i><b class="{{dm.endCls}}"></b></div>
+              <p class="calc">{{dm.insight}}</p>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- E · SAVINGS -->
+  <section class="sec" aria-labelledby="sv-h">
+    <div class="wrap">
+      <div class="hd"><h2 class="h2" id="sv-h">Big goals,<br>daily steps.</h2><p>What's left, divided by the days left. Move the sliders.</p></div>
+      <div class="sv">
+        <div class="in">
+          <div class="fld"><div class="top2"><label for="sv-c">Saved so far</label><output for="sv-c" class="num">{{sv.curText}}</output></div><input id="sv-c" type="range" min="0" max="10000" step="50" value="{{sv.cur}}" onChange="{{svCur}}"></div>
+          <div class="fld"><div class="top2"><label for="sv-t">Target</label><output for="sv-t" class="num">{{sv.tgtText}}</output></div><input id="sv-t" type="range" min="500" max="10000" step="100" value="{{sv.tgt}}" onChange="{{svTgt}}"></div>
+          <div class="fld"><div class="top2"><label for="sv-d">Days left</label><output for="sv-d" class="num">{{sv.daysText}}</output></div><input id="sv-d" type="range" min="1" max="90" step="1" value="{{sv.days}}" onChange="{{svDays}}"></div>
+        </div>
+        <div class="out" aria-live="polite">
+          <div><span class="mono mut">SAVE EACH DAY</span><div class="big num" style="margin-top: 8px">{{sv.dailyText}}</div></div>
+          <div class="tk"><i style="width: {{sv.pct}}%"></i><b class="{{sv.endCls}}"></b></div>
+          <p class="calc">{{sv.formula}}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUPPORTING · FAQ + PRIVACY -->
+  <section class="sec" id="faq" aria-labelledby="faq-h">
+    <div class="wrap sup">
+      <div>
+        <h2 class="h2" id="faq-h" style="font-size: clamp(32px, 3.6vw, 52px); margin-bottom: 28px">Plain answers.</h2>
+        <ul class="plist"><li><b>Stored in your browser.</b> Nothing is sent to a server.</li><li><b>No account.</b> No password, no phone number.</li><li><b>No bank or UPI connection.</b> RUVIA never moves money.</li><li><b>Educational.</b> Not financial advice. Use fictional data.</li></ul>
+      </div>
+      <div>
+        <details><summary>Is RUVIA a bank?<i></i></summary><div class="a">No. It's an educational tracker. It doesn't hold money, issue cards or give financial advice.</div></details>
+        <details><summary>Does it connect to UPI?<i></i></summary><div class="a">No. You record entries yourself or import a CSV of fictional transactions.</div></details>
+        <details><summary>How is the balance calculated?<i></i></summary><div class="a">Everything recorded as money in, minus everything recorded as money out, in exact paise. A negative balance is shown as it is.</div></details>
+        <details><summary>How are the savings alerts worked out?<i></i></summary><div class="a">The amount still needed for your goal, divided by the calendar days left, rounded up to the next rupee. The spending alert divides a category's total by all recorded spending.</div></details>
+        <details><summary>Can I edit or delete records?<i></i></summary><div class="a">Yes. Every total, chart and alert updates straight away. Deleting asks first and offers an undo.</div></details>
+        <details><summary>What if I clear my browser data?<i></i></summary><div class="a">Your records are removed with it. Download a backup from Settings first, and restore it later.</div></details>
+      </div>
+    </div>
+  </section>
+
+  <!-- F · CLOSING -->
+  <section class="close" aria-labelledby="cl-h">
+    <div class="wrap">
+      <h2 class="h2" id="cl-h">Small decisions.<br>Meaningful progress.</h2>
+      <a class="btn l" href="Workspace.dc.html">Open RUVIA<svg class="arw" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+    </div>
+  </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div class="row">
+        <a class="plate" href="#top" aria-label="RUVIA, back to top"><img src="/_blob/081ae584b19d279acc371e7ad74f5a55" alt="RUVIA logo" width="60" height="56"></a>
+        <nav aria-label="Footer"><a href="Workspace.dc.html">Open RUVIA</a><a href="#how">How it works</a><a href="#faq">FAQ and privacy</a></nav>
+      </div>
+      <div class="attr mono">
+        <span>Educational project for the Ignite AI Buildathon 2026 (IAIB), MoneyWise track. Not a bank or financial adviser.</span>
+        <span>Hero background: Lightfall by React Bits (reactbits.dev), © 2026 David Haz, MIT + Commons Clause. GSAP 3.15.1. Hanken Grotesk and JetBrains Mono, SIL OFL 1.1.</span>
+      </div>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":6600}}'>
+/*
+ * Lightfall: React Bits (https://reactbits.dev/backgrounds/lightfall)
+ * Source: github.com/DavidHDev/react-bits, src/content/Backgrounds/Lightfall/Lightfall.jsx @ c58b18c (6 Dec 2026)
+ * Copyright (c) 2026 David Haz. MIT + Commons Clause License Condition v1.0. Used here as part of the RUVIA website,
+ * not sold or redistributed as a component; this copyright and permission notice must be kept with the code.
+ * Port: shaders, render pipeline and lifecycle are carried over unchanged. Only the React wrapper is replaced:
+ * React state/effects become LF.mount(container, canvas, options, onRestored) -> { update(options), destroy() } | null.
+ * update() changes settings in place, as a prop change would, without restarting the intro.
+ */
+var LF = (() => {
+const MAX_COLORS = 8;
+const BLOOM_LEVELS = 4;
+
+const VERTEX = `#version 300 es
+in vec2 aPosition;
+void main() {
+  gl_Position = vec4(aPosition, 0.0, 1.0);
+}`;
+
+const STREAKS = `#version 300 es
+precision highp float;
+uniform vec2 uView;
+uniform float uZoom;
+uniform float uPhase;
+uniform float uTwinkleClock;
+uniform float uRings;
+uniform vec3 uColors[8];
+uniform int uColorCount;
+uniform int uStreakCount;
+uniform int uColumns;
+uniform float uWidth;
+uniform float uTail;
+uniform float uTwinkle;
+uniform float uHead;
+uniform float uDepth;
+uniform vec4 uMouse;
+uniform vec3 uLens;
+uniform float uLightMode;
+uniform float uEncode;
+out vec4 outColor;
+
+const vec3 CAMERA = vec3(0.0, -0.8888889, -0.2222222);
+const float TAU = 6.28318530718;
+const float SPACING = 0.005;
+const float REACH = 0.32;
+
+uint scramble(uint x) {
+  x ^= x >> 16;
+  x *= 0x7feb352du;
+  x ^= x >> 15;
+  x *= 0x846ca68bu;
+  x ^= x >> 16;
+  return x;
+}
+
+float unit(uint x) {
+  return float(x & 0xffffu) / 65535.0;
+}
+
+float stroke(float d, float w) {
+  float s = max(0.75 * w, 0.55);
+  return 0.75 * w / s * exp(-0.5 * d * d / (s * s));
+}
+
+float orb(float d, float r) {
+  float s = max(0.6 * r, 0.7);
+  float e = 0.6 * r / s;
+  return e * e * exp(-0.5 * d * d / (s * s));
+}
+
+void main() {
+  vec2 frag = gl_FragCoord.xy;
+  vec2 screen = (2.0 * frag - uView) / uView.x;
+  vec2 p = screen;
+  mat2 warp = mat2(1.0);
+  if (uLens.z > 0.0) {
+    vec2 o = p - uLens.xy;
+    float e = uLens.z * exp(-dot(o, o) / (REACH * REACH));
+    p -= o * e;
+    warp = mat2(1.0 - e) + outerProduct(o, o) * (2.0 * e / (REACH * REACH));
+  }
+
+  vec3 dir = vec3(p, uZoom);
+  vec3 exits = (1.0 - CAMERA * sign(dir)) / max(abs(dir), vec3(1e-6));
+  float u = min(exits.x, min(exits.y, exits.z));
+  for (int i = 0; i < 5; i++) {
+    vec3 h = CAMERA + u * dir;
+    vec3 h2 = h * h;
+    u -= (dot(h2, h2) - 1.0) / (4.0 * dot(dir, h2 * h));
+  }
+  vec3 hit = CAMERA + u * dir;
+  vec3 normal = hit * hit * hit;
+  float facing = dot(normal, dir);
+  vec3 stepX = u * (vec3(1.0, 0.0, 0.0) - dir * (normal.x / facing));
+  vec3 stepY = u * (vec3(0.0, 1.0, 0.0) - dir * (normal.y / facing));
+  float ring = hit.y * hit.y + hit.z * hit.z;
+  float theta = atan(hit.z, hit.y);
+  mat2 jacobian = mat2(
+    stepX.x,
+    (hit.y * stepX.z - hit.z * stepX.y) / ring,
+    stepY.x,
+    (hit.y * stepY.z - hit.z * stepY.y) / ring
+  ) * warp * (2.0 / uView.x);
+
+  vec2 gradX = vec2(jacobian[0][0], jacobian[1][0]);
+  vec2 gradTheta = vec2(jacobian[0][1], jacobian[1][1]);
+  float scale = max(length(gradX), 1e-8);
+  float det = max(abs(gradX.x * gradTheta.y - gradX.y * gradTheta.x), 1e-12);
+  float along = scale / det;
+  float skew = dot(gradX, gradTheta) / det;
+  float spacing = SPACING / scale;
+  float detail = smoothstep(1.6, 3.2, spacing);
+  if (detail <= 0.0) {
+    outColor = vec4(0.0, 0.0, 0.0, 1.0);
+    return;
+  }
+  float halfWidth = min(uWidth / scale, 0.2 * spacing);
+  float headRadius = min(2.0 * uWidth / scale, 0.35 * spacing);
+  float headReach = 4.0 * max(0.6 * headRadius, 0.7);
+  float edge = uColumns > 1 ? 1.0 : 0.5;
+  float period = TAU / uRings;
+  float fog = exp(-max(u * length(dir) - 0.6, 0.0) * 1.6 * uDepth);
+
+  float boost = 1.0;
+  if (uMouse.z > 0.0) {
+    vec2 m = screen - uMouse.xy;
+    boost += 2.0 * uMouse.z * exp(-dot(m, m) / max(uMouse.w * uMouse.w, 1e-4));
+  }
+
+  int count = max(uColorCount, 1);
+  vec3 total = vec3(0.0);
+  for (int layer = 0; layer < 16; layer++) {
+    if (layer >= uStreakCount) break;
+    float x = hit.x + float(layer) * SPACING / 8.0;
+    float nearest = floor(x / SPACING + 0.5);
+    float side = x >= nearest * SPACING ? 1.0 : -1.0;
+    for (int k = 0; k < 2; k++) {
+      if (k >= uColumns) break;
+      float column = nearest + side * float(k);
+      float across = (x - column * SPACING) / scale;
+      uint seed = scramble(uint(int(column) + 65536) + uint(layer) * 0x9e3779b9u);
+      uint next = scramble(seed);
+      float hue = unit(seed >> 16);
+      float delta = theta - uPhase * (1.0 + floor(unit(seed) * 16.0) / 16.0) - unit(next) * period;
+      delta -= period * floor(delta / period + 0.5);
+      float ahead = delta * along - across * skew;
+      if (abs(ahead) > headReach && (delta > 0.0 || -delta * uTail > 3.2)) continue;
+      float behind = max(-delta, 0.0);
+      float fall = exp(-uTail * behind) * (1.0 - smoothstep(0.5, 0.95, behind / (0.5 * period)));
+      fall *= 1.0 - smoothstep(1.2, 3.2, uTail * behind);
+      float reach = length(vec2(across, ahead));
+      float trail = stroke(ahead > 0.0 ? reach : abs(across), halfWidth * mix(0.4, 1.0, fall)) * fall;
+      float glint = orb(reach, headRadius) * mix(3.0, 1.8, uLightMode);
+      float weight = mix(1.5, 1.0 + sin(uTwinkleClock + 7.0 * hue + 4.0), uTwinkle);
+      weight *= 1.0 - smoothstep(0.72 * edge, edge, abs(across) / spacing);
+      vec3 color = uColors[min(int(hue * float(count)), count - 1)];
+      vec3 hot = mix(color, vec3(1.0), uHead * (1.0 - uLightMode));
+      total += (trail * color + glint * hot) * weight;
+    }
+  }
+
+  outColor = vec4(total * fog * boost * detail * uEncode, 1.0);
+}`;
+
+const DOWNSAMPLE = `#version 300 es
+precision highp float;
+uniform sampler2D uSource;
+uniform vec2 uTarget;
+uniform vec2 uTexel;
+uniform float uLimit;
+out vec4 outColor;
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / uTarget;
+  vec3 color = texture(uSource, uv - uTexel).rgb;
+  color += texture(uSource, uv + uTexel).rgb;
+  color += texture(uSource, uv + vec2(uTexel.x, -uTexel.y)).rgb;
+  color += texture(uSource, uv + vec2(-uTexel.x, uTexel.y)).rgb;
+  outColor = vec4(min(color * 0.25, vec3(uLimit)), 1.0);
+}`;
+
+const BLUR = `#version 300 es
+precision highp float;
+uniform sampler2D uSource;
+uniform vec2 uTarget;
+uniform vec2 uStep;
+out vec4 outColor;
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / uTarget;
+  vec3 color = texture(uSource, uv).rgb * 0.181862;
+  color += (texture(uSource, uv + uStep * 1.423135).rgb + texture(uSource, uv - uStep * 1.423135).rgb) * 0.284316;
+  color += (texture(uSource, uv + uStep * 3.326702).rgb + texture(uSource, uv - uStep * 3.326702).rgb) * 0.106598;
+  color += (texture(uSource, uv + uStep * 5.242989).rgb + texture(uSource, uv - uStep * 5.242989).rgb) * 0.018156;
+  outColor = vec4(color, 1.0);
+}`;
+
+const COMPOSITE = `#version 300 es
+precision highp float;
+uniform sampler2D uScene;
+uniform sampler2D uBloom0;
+uniform sampler2D uBloom1;
+uniform sampler2D uBloom2;
+uniform sampler2D uBloom3;
+uniform vec2 uView;
+uniform float uDecode;
+uniform float uGlow;
+uniform float uBloom;
+uniform float uPresence;
+uniform float uOpacity;
+uniform float uFade;
+uniform float uLightMode;
+uniform vec3 uTopColor;
+uniform float uTopGlow;
+out vec4 outColor;
+
+float smootherstep01(float t) {
+  t = clamp(t, 0.0, 1.0);
+  return t * t * t * (t * (t * 6.0 - 15.0) + 10.0);
+}
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / uView;
+  vec3 light = texelFetch(uScene, ivec2(gl_FragCoord.xy), 0).rgb;
+  if (uBloom > 0.0) {
+    vec3 halo = texture(uBloom0, uv).rgb * 0.42;
+    halo += texture(uBloom1, uv).rgb * 0.3;
+    halo += texture(uBloom2, uv).rgb * 0.18;
+    halo += texture(uBloom3, uv).rgb * 0.1;
+    light += halo * uBloom * (uLightMode > 0.5 ? 0.2 : 1.0);
+  }
+  light *= uDecode * uGlow * uPresence;
+
+  if (uLightMode < 0.5 && uTopGlow > 0.0) {
+    float aspect = uView.x / uView.y;
+    vec2 q = vec2((uv.x - 0.5) * aspect, 1.04 - uv.y);
+    float spread = 0.34 * max(aspect, 0.75);
+    float core = exp(-q.x * q.x / (spread * spread) - q.y * q.y / 0.06);
+    float halo = exp(-q.x * q.x / (3.6 * spread * spread) - q.y * q.y / 0.18);
+    light += uTopColor * uTopGlow * (core * 0.85 + halo * 0.3) * uPresence;
+  }
+
+  vec3 lit = max(light, 0.0);
+  vec3 mapped = sqrt(1.0 - exp(-1.3 * lit * lit / (lit + 0.025)));
+  float peak = max(mapped.r, max(mapped.g, mapped.b));
+
+  float mask = uOpacity;
+  float edge = uFade * 0.5;
+  if (edge > 0.0) {
+    mask *= smootherstep01(uv.x / edge) * smootherstep01((1.0 - uv.x) / edge);
+    mask *= smootherstep01(uv.y / edge) * smootherstep01((1.0 - uv.y) / edge);
+  }
+  float grain = (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0;
+
+  if (uLightMode > 0.5) {
+    float coverage = clamp(smoothstep(0.0, 0.5, peak) * mask * 0.94 + grain, 0.0, 1.0);
+    vec3 chroma = sqrt(clamp(lit / max(max(lit.r, max(lit.g, lit.b)), 1e-6), 0.0, 1.0));
+    chroma = pow(chroma, vec3(1.35));
+    chroma /= max(max(chroma.r, max(chroma.g, chroma.b)), 1e-4);
+    float saturation = 1.0 - min(chroma.r, min(chroma.g, chroma.b));
+    chroma = mix(vec3(0.3), chroma, smoothstep(0.08, 0.35, saturation));
+    outColor = vec4(chroma * coverage, coverage);
+  } else {
+    vec3 color = clamp(mapped + grain, 0.0, 1.0) * mask;
+    outColor = vec4(color, max(color.r, max(color.g, color.b)));
+  }
+}`;
+
+const INTRO_SECONDS = 2.6;
+const WARP_SPEED = 9;
+const TAU = Math.PI * 2;
+
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+const compile = (gl, type, source) => {
+  const shader = gl.createShader(type);
+  if (!shader) return null;
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return shader;
+  gl.deleteShader(shader);
+  return null;
+};
+
+const link = (gl, fragmentSource) => {
+  const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
+  const fragment = compile(gl, gl.FRAGMENT_SHADER, fragmentSource);
+  const program = gl.createProgram();
+  if (!vertex || !fragment || !program) return null;
+  gl.attachShader(program, vertex);
+  gl.attachShader(program, fragment);
+  gl.bindAttribLocation(program, 0, 'aPosition');
+  gl.linkProgram(program);
+  gl.deleteShader(vertex);
+  gl.deleteShader(fragment);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    gl.deleteProgram(program);
+    return null;
+  }
+  const uniforms = {};
+  const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < count; i++) {
+    const info = gl.getActiveUniform(program, i);
+    if (info) uniforms[info.name.replace(/\[0\]$/, '')] = gl.getUniformLocation(program, info.name);
+  }
+  return { program, uniforms };
+};
+
+const mount = (container, canvas, options, onRestored) => {
+  const normalize = ({
+    colors = ['#ffffff'],
+    backgroundColor = '#94a3b8',
+    speed = 0.3,
+    streakCount = 2,
+    streakWidth = 0.8,
+    streakLength = 1,
+    glow = 1,
+    density = 0.6,
+    twinkle = 0.3,
+    zoom = 3,
+    backgroundGlow = 0.1,
+    headGlow = 0.6,
+    depth = 0.5,
+    bloom = 0.35,
+    opacity = 1,
+    mouseInteraction = true,
+    mouseStrength = 0.4,
+    mouseRadius = 0.45,
+    mouseDampening = 0.15,
+    lens = 0.5,
+    holdToWarp = true,
+    intro = true,
+    fade = 0,
+    lightMode = false,
+    paused = false,
+    dpr
+  } = {}) => ({
+    colors: (Array.isArray(colors) && colors.length ? colors : ['#ffffff']).slice(0, MAX_COLORS).map(String),
+    backgroundColor: String(backgroundColor),
+    speed,
+    streakCount: Math.round(clamp(streakCount, 1, 16)),
+    streakWidth: Math.max(0.05, streakWidth),
+    streakLength: Math.max(0.05, streakLength),
+    glow: Math.max(0, glow),
+    density,
+    twinkle: clamp(twinkle, 0, 1),
+    zoom: Math.max(0.1, zoom),
+    backgroundGlow: Math.max(0, backgroundGlow),
+    headGlow: clamp(headGlow, 0, 1),
+    depth: Math.max(0, depth),
+    bloom: Math.max(0, bloom),
+    opacity: clamp(opacity, 0, 1),
+    mouseInteraction,
+    mouseStrength: Math.max(0, mouseStrength),
+    mouseRadius: Math.max(0.01, mouseRadius),
+    mouseDampening: Math.max(0, mouseDampening),
+    lens: clamp(lens, 0, 1),
+    holdToWarp,
+    intro,
+    fade: clamp(fade, 0, 1),
+    lightMode,
+    paused,
+    dpr
+  });
+  const settingsRef = { current: normalize(options || {}), raw: Object.assign({}, options) };
+  const wakeRef = { current: null };
+    const gl = canvas?.getContext('webgl2', {
+      alpha: true,
+      premultipliedAlpha: true,
+      antialias: false,
+      depth: false,
+      stencil: false,
+      powerPreference: 'high-performance'
+    });
+    if (!container || !canvas || !gl) return null;
+
+    const floatTargets = !!gl.getExtension('EXT_color_buffer_float');
+    const streakProgram = link(gl, STREAKS);
+    const downProgram = link(gl, DOWNSAMPLE);
+    const blurProgram = link(gl, BLUR);
+    const compositeProgram = link(gl, COMPOSITE);
+    if (!streakProgram || !downProgram || !blurProgram || !compositeProgram) return null;
+
+    const onContextLost = event => {
+      event.preventDefault();
+    };
+    const onContextRestored = () => { if (onRestored) onRestored(); };
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
+
+    const buffer = gl.createBuffer();
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+
+    const format = floatTargets ? gl.RGBA16F : gl.RGBA8;
+    const encode = floatTargets ? 1 : 0.25;
+    const createTarget = () => ({ texture: null, framebuffer: gl.createFramebuffer(), width: 0, height: 0 });
+    const scene = createTarget();
+    const levels = Array.from({ length: BLOOM_LEVELS }, () => [createTarget(), createTarget()]);
+
+    const allocate = (target, width, height) => {
+      if (target.texture && target.width === width && target.height === height) return;
+      if (target.texture) gl.deleteTexture(target.texture);
+      target.texture = gl.createTexture();
+      target.width = width;
+      target.height = height;
+      gl.bindTexture(gl.TEXTURE_2D, target.texture);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, format, width, height);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target.framebuffer);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target.texture, 0);
+    };
+
+    const pass = (target, program) => {
+      gl.bindFramebuffer(gl.FRAMEBUFFER, target ? target.framebuffer : null);
+      gl.viewport(0, 0, target ? target.width : canvas.width, target ? target.height : canvas.height);
+      gl.useProgram(program.program);
+      return program.uniforms;
+    };
+
+    const bind = (unit, texture) => {
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+    };
+
+    const probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const colorCache = new Map();
+    const toRgb = value => {
+      if (colorCache.has(value)) return colorCache.get(value);
+      let rgb = [1, 1, 1];
+      if (probe) {
+        probe.clearRect(0, 0, 1, 1);
+        probe.fillStyle = '#ffffff';
+        probe.fillStyle = value;
+        probe.fillRect(0, 0, 1, 1);
+        const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
+        rgb = [r / 255, g / 255, b / 255];
+      }
+      colorCache.set(value, rgb);
+      return rgb;
+    };
+    const toLinear = value => toRgb(value).map(channel => channel * channel);
+
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const palette = new Float32Array(MAX_COLORS * 3);
+    const pointer = { x: 0, y: 0, inside: false, held: false };
+    const state = {
+      travel: 0,
+      intro: settingsRef.current.intro && !reduce ? 0 : 1,
+      mouseX: 0,
+      mouseY: 0,
+      lensX: 0,
+      lensY: 0,
+      touch: 0,
+      warp: 0
+    };
+    let raf = 0;
+    let last = 0;
+    let visible = true;
+
+    const render = () => {
+      const s = settingsRef.current;
+      const width = canvas.width;
+      const height = canvas.height;
+      const cssWidth = Math.max(1, container.clientWidth);
+      const cssHeight = Math.max(1, container.clientHeight);
+      gl.bindVertexArray(vao);
+      allocate(scene, width, height);
+      levels.forEach((pair, index) => {
+        const levelWidth = Math.max(1, Math.round(cssWidth / 2 ** (index + 1)));
+        const levelHeight = Math.max(1, Math.round(cssHeight / 2 ** (index + 1)));
+        allocate(pair[0], levelWidth, levelHeight);
+        allocate(pair[1], levelWidth, levelHeight);
+      });
+
+      const intro = state.intro;
+      const presence = Math.min(1, intro * 2.2);
+      const stretch = 1 + 5 * Math.pow(1 - intro, 2) + 2.5 * state.warp;
+      const rings = Math.max(1, Math.floor(TAU * Math.max(s.density, 0.05) + 0.5));
+      const period = TAU / rings;
+      const clock = 9 + state.travel;
+
+      const list = s.colors.map(toLinear);
+      palette.fill(0);
+      for (let i = 0; i < MAX_COLORS; i++) palette.set(list[Math.min(i, list.length - 1)], i * 3);
+
+      const toScreenX = value => (2 * value - width) / width;
+      const toScreenY = value => (2 * value - height) / width;
+
+      const r = pass(scene, streakProgram);
+      gl.uniform2f(r.uView, width, height);
+      gl.uniform1f(r.uZoom, s.zoom);
+      gl.uniform1f(r.uPhase, clock % (16 * period));
+      gl.uniform1f(r.uTwinkleClock, clock % TAU);
+      gl.uniform1f(r.uRings, rings);
+      gl.uniform3fv(r.uColors, palette);
+      gl.uniform1i(r.uColorCount, list.length);
+      gl.uniform1i(r.uStreakCount, s.streakCount);
+      gl.uniform1i(r.uColumns, s.streakWidth > 1 ? 2 : 1);
+      gl.uniform1f(r.uWidth, 5e-4 * s.streakWidth);
+      gl.uniform1f(r.uTail, 19 / (s.streakLength * stretch));
+      gl.uniform1f(r.uTwinkle, s.twinkle);
+      gl.uniform1f(r.uHead, s.headGlow);
+      gl.uniform1f(r.uDepth, s.depth);
+      gl.uniform4f(
+        r.uMouse,
+        toScreenX(state.mouseX),
+        toScreenY(state.mouseY),
+        s.mouseInteraction ? s.mouseStrength * state.touch : 0,
+        s.mouseRadius
+      );
+      gl.uniform3f(
+        r.uLens,
+        toScreenX(state.lensX),
+        toScreenY(state.lensY),
+        s.mouseInteraction ? 0.5 * s.lens * state.touch : 0
+      );
+      gl.uniform1f(r.uLightMode, s.lightMode ? 1 : 0);
+      gl.uniform1f(r.uEncode, encode);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+      if (s.bloom > 0) {
+        let source = scene;
+        levels.forEach(([front, back]) => {
+          const d = pass(front, downProgram);
+          bind(0, source.texture);
+          gl.uniform1i(d.uSource, 0);
+          gl.uniform2f(d.uTarget, front.width, front.height);
+          gl.uniform2f(d.uTexel, 1 / source.width, 1 / source.height);
+          gl.uniform1f(d.uLimit, 4 * encode);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+          let b = pass(back, blurProgram);
+          bind(0, front.texture);
+          gl.uniform1i(b.uSource, 0);
+          gl.uniform2f(b.uTarget, back.width, back.height);
+          gl.uniform2f(b.uStep, 1 / front.width, 0);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+          b = pass(front, blurProgram);
+          bind(0, back.texture);
+          gl.uniform1i(b.uSource, 0);
+          gl.uniform2f(b.uTarget, front.width, front.height);
+          gl.uniform2f(b.uStep, 0, 1 / back.height);
+          gl.drawArrays(gl.TRIANGLES, 0, 3);
+          source = front;
+        });
+      }
+
+      const c = pass(null, compositeProgram);
+      bind(0, scene.texture);
+      gl.uniform1i(c.uScene, 0);
+      levels.forEach(([front], index) => {
+        bind(index + 1, front.texture);
+        gl.uniform1i(c[`uBloom${index}`], index + 1);
+      });
+      gl.uniform2f(c.uView, width, height);
+      gl.uniform1f(c.uDecode, 1 / encode);
+      gl.uniform1f(c.uGlow, s.glow);
+      gl.uniform1f(c.uBloom, s.bloom);
+      gl.uniform1f(c.uPresence, presence);
+      gl.uniform1f(c.uOpacity, s.opacity);
+      gl.uniform1f(c.uFade, s.fade);
+      gl.uniform1f(c.uLightMode, s.lightMode ? 1 : 0);
+      gl.uniform3fv(c.uTopColor, toLinear(s.backgroundColor));
+      gl.uniform1f(c.uTopGlow, s.backgroundGlow);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      for (let unit = BLOOM_LEVELS; unit >= 0; unit--) bind(unit, null);
+    };
+
+    const frame = now => {
+      raf = 0;
+      if (!visible || document.hidden) return;
+      const s = settingsRef.current;
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+      last = now;
+      if (!s.intro || reduce) state.intro = 1;
+      else if (state.intro < 1) state.intro = Math.min(1, state.intro + dt / INTRO_SECONDS);
+
+      const holding = s.holdToWarp && pointer.held && pointer.inside && !reduce;
+      state.warp += ((holding ? 1 : 0) - state.warp) * (1 - Math.exp(-dt * (holding ? 2.2 : 1.6)));
+      const rush = WARP_SPEED * Math.pow(1 - state.intro, 2) + 6 * state.warp;
+      const running = !s.paused && !reduce;
+      if (running) state.travel += dt * 0.1 * s.speed * (1 + rush);
+
+      const ratio = canvas.width / Math.max(1, container.clientWidth);
+      const targetX = pointer.x * ratio;
+      const targetY = (container.clientHeight - pointer.y) * ratio;
+      const engaged = s.mouseInteraction && pointer.inside && !reduce;
+      if (engaged && state.touch < 0.01) {
+        state.mouseX = targetX;
+        state.mouseY = targetY;
+        state.lensX = targetX;
+        state.lensY = targetY;
+      }
+      const follow = s.mouseDampening > 0 ? 1 - Math.exp(-dt / s.mouseDampening) : 1;
+      state.mouseX += (targetX - state.mouseX) * follow;
+      state.mouseY += (targetY - state.mouseY) * follow;
+      const lensFollow = 1 - Math.exp(-dt * 6);
+      state.lensX += (targetX - state.lensX) * lensFollow;
+      state.lensY += (targetY - state.lensY) * lensFollow;
+      state.touch += ((engaged ? 1 : 0) - state.touch) * (1 - Math.exp(-dt * (engaged ? 4 : 2)));
+
+      render();
+
+      const settling = state.intro < 1 || state.warp > 0.001 || Math.abs((engaged ? 1 : 0) - state.touch) > 0.002;
+      if ((running && s.speed !== 0) || settling) raf = requestAnimationFrame(frame);
+      else last = 0;
+    };
+
+    const wake = () => {
+      if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+    };
+
+    const resize = () => {
+      const s = settingsRef.current;
+      const width = Math.max(1, container.clientWidth);
+      const height = Math.max(1, container.clientHeight);
+      const ratio = Math.min(s.dpr || window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(width * ratio));
+      canvas.height = Math.max(1, Math.round(height * ratio));
+      render();
+      wake();
+    };
+
+    const locate = event => {
+      const rect = container.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      return { x, y, inside: x >= 0 && y >= 0 && x <= rect.width && y <= rect.height };
+    };
+
+    const onPointerMove = event => {
+      const point = locate(event);
+      pointer.x = point.x;
+      pointer.y = point.y;
+      pointer.inside = point.inside;
+      wake();
+    };
+
+    const onPointerDown = event => {
+      const point = locate(event);
+      if (!point.inside) return;
+      pointer.x = point.x;
+      pointer.y = point.y;
+      pointer.inside = true;
+      pointer.held = true;
+      wake();
+    };
+
+    const onPointerUp = () => {
+      pointer.held = false;
+      wake();
+    };
+
+    const onPointerLeave = () => {
+      pointer.inside = false;
+      pointer.held = false;
+      wake();
+    };
+
+    const onVisibility = () => {
+      last = 0;
+      wake();
+    };
+
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(container);
+    const intersection = new IntersectionObserver(entries => {
+      visible = entries.some(entry => entry.isIntersecting);
+      if (visible) {
+        last = 0;
+        wake();
+      }
+    });
+    intersection.observe(container);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+    window.addEventListener('pointerup', onPointerUp, { passive: true });
+    window.addEventListener('pointercancel', onPointerUp, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onPointerLeave);
+    document.addEventListener('visibilitychange', onVisibility);
+    resize();
+
+    let lastDpr = settingsRef.current.dpr;
+    wakeRef.current = () => {
+      const s = settingsRef.current;
+      if (s.dpr !== lastDpr) {
+        lastDpr = s.dpr;
+        resize();
+        return;
+      }
+      if (!raf) render();
+      wake();
+    };
+
+    const destroy = () => {
+      cancelAnimationFrame(raf);
+      wakeRef.current = null;
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
+      resizeObserver.disconnect();
+      intersection.disconnect();
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+      document.documentElement.removeEventListener('pointerleave', onPointerLeave);
+      document.removeEventListener('visibilitychange', onVisibility);
+      [scene, ...levels.flat()].forEach(target => {
+        if (target.texture) gl.deleteTexture(target.texture);
+        gl.deleteFramebuffer(target.framebuffer);
+      });
+      [streakProgram, downProgram, blurProgram, compositeProgram].forEach(item => gl.deleteProgram(item.program));
+      gl.deleteBuffer(buffer);
+      gl.deleteVertexArray(vao);
+      if (!canvas.isConnected && !gl.isContextLost()) gl.getExtension('WEBGL_lose_context')?.loseContext();
+    };
+    return {
+      update: next => { settingsRef.raw = Object.assign({}, settingsRef.raw, next); settingsRef.current = normalize(settingsRef.raw); if (wakeRef.current) wakeRef.current(); },
+      destroy
+    };
+};
+return { mount };
+})();
+
+var THEME_KEY = 'ruvia.theme';
+function inr(r) { var s = String(Math.round(Math.abs(r))), l = s.slice(-3), rest = s.slice(0, -3); if (rest) l = rest.replace(/\B(?=(\d{2})+(?!\d))/g, ',') + ',' + l; return (r < 0 ? '−' : '') + '₹' + l; }
+// Lightfall settings, from the art direction brief, checked against real WebGL2 renders.
+var LF_DARK = { colors: ['#FFFFFF', '#B49AF8'], backgroundColor: '#5825D1', speed: 0.24, streakCount: 2, streakWidth: 0.65, streakLength: 1.25, density: 0.55, glow: 0.8, twinkle: 0.12, backgroundGlow: 0.07, headGlow: 0.55, depth: 0.65, bloom: 0.25, zoom: 3, opacity: 0.85, mouseInteraction: true, mouseStrength: 0.25, mouseRadius: 0.4, mouseDampening: 0.2, lens: 0.35, holdToWarp: false, intro: true, fade: 0.15, lightMode: false };
+var LF_LIGHT = { colors: ['#5825D1'], backgroundColor: '#FFFFFF', speed: 0.22, streakCount: 2, streakWidth: 0.65, streakLength: 1.25, density: 0.5, glow: 0.55, twinkle: 0.1, backgroundGlow: 0, headGlow: 0.3, depth: 0.65, bloom: 0.1, zoom: 3, opacity: 0.55, mouseInteraction: true, mouseStrength: 0.2, mouseRadius: 0.4, mouseDampening: 0.2, lens: 0.3, holdToWarp: false, intro: true, fade: 0.2, lightMode: true };
+var PB_WEEK = [[60, 0, 40], [80, 0, 40], [40, 150, 0], [90, 0, 40], [60, 0, 80], [120, 200, 60], [70, 0, 0]];
+var PB_COL = ['#5825D1', '#FF952E', '#2C8C99'];
+var CAT_COL = { 'Food and snacks': '#5825D1', 'Entertainment': '#FF952E', 'Travel': '#2C8C99' };
+var MF = 'Pocket money arrives. A snack here, a bus fare there, a game top-up at night. By the end of the week, the money is gone and nobody can say where.';
+var SEED = [{ label: 'Game top-up', amt: -150, cat: 'Entertainment' }, { label: 'Bus fare', amt: -60, cat: 'Travel' }, { label: 'Snacks after class', amt: -100, cat: 'Food and snacks' }, { label: 'Pocket money', amt: 500, cat: 'Income' }];
+var STEPS = [['01', 'Record.', 'Add what comes in and what goes out. Amount, category, done.', 'RECORD'], ['02', 'Understand.', 'See which categories take the biggest share, with the maths shown.', 'UNDERSTAND'], ['03', 'Save.', 'Set a target and a date. RUVIA works out the amount for each day.', 'SAVE']];
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { theme: 'system', sysDark: true, menu: false, step: 0, auto: false, autoUsed: false, paused: false, demo: SEED.slice(), days: 0, sv: { cur: 2450, tgt: 5000, days: 25 }, lfFail: false };
+  }
+  componentDidMount() {
+    var self = this;
+    var theme = 'system';
+    try { theme = localStorage.getItem(THEME_KEY) || 'system'; } catch (e) {}
+    var sysDark = true;
+    try { this.mq = window.matchMedia('(prefers-color-scheme: dark)'); sysDark = this.mq.matches; this.mqH = function (e) { self.setState({ sysDark: e.matches }); }; this.mq.addEventListener('change', this.mqH); } catch (e) {}
+    this.reduced = false; try { this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    this.storageH = function (e) { if (e.key === THEME_KEY) self.setState({ theme: e.newValue || 'system' }); };
+    window.addEventListener('storage', this.storageH);
+    var dark = theme === 'dark' || (theme === 'system' && sysDark);
+    // Lightfall: one WebGL2 background for the whole page, mounted once; theme changes update it in place.
+    var mountLF = function () {
+      try { return (self.el_lf && self.el_lfCanvas) ? LF.mount(self.el_lf, self.el_lfCanvas, self.lfOptions(dark), function () { if (self.lf) self.lf.destroy(); self.lf = mountLF(); }) : null; } catch (e) { return null; }
+    };
+    this.lf = mountLF();
+    this.setState({ theme: theme, sysDark: sysDark, lfFail: !this.lf, days: this.reduced ? 7 : 0 });
+    this.scrollH = function () { if (self.sq) return; self.sq = requestAnimationFrame(function () { self.sq = 0; self.onScroll(); }); };
+    window.addEventListener('scroll', this.scrollH, { passive: true });
+    if (!this.reduced && this.el_mf) Array.prototype.forEach.call(this.el_mf.querySelectorAll('.w'), function (w) { w.style.opacity = '.16'; });
+    if ('IntersectionObserver' in window && this.el_how) {
+      this.howIO = new IntersectionObserver(function (en) { if (en[0].isIntersecting && !self.state.autoUsed) { self.setState({ auto: true, autoUsed: true }); self.howIO.disconnect(); } }, { threshold: 0.35 });
+      this.howIO.observe(this.el_how);
+    }
+    this.onScroll();
+    this.intro();
+    this._ps = this.state;
+  }
+  componentWillUnmount() {
+    window.removeEventListener('scroll', this.scrollH); window.removeEventListener('storage', this.storageH);
+    try { this.mq.removeEventListener('change', this.mqH); } catch (e) {}
+    if (this.howIO) this.howIO.disconnect();
+    if (this.lf) this.lf.destroy();
+    if (this.gctx) this.gctx.revert();
+  }
+  componentDidUpdate() {
+    var ps = this._ps || this.state; this._ps = this.state;
+    var d = this.isDark(this.state);
+    if (this.lf && d !== this.isDark(ps)) this.lf.update(this.lfOptions(d)); // no intro replay
+  }
+  isDark(s) { return s.theme === 'dark' || (s.theme === 'system' && s.sysDark); }
+  lfOptions(dark) { var o = Object.assign({}, dark ? LF_DARK : LF_LIGHT); o.dpr = window.innerWidth < 760 ? 1 : 1.5; return o; }
+  // One restrained entrance, run once on load. Content is never held back for the background.
+  intro() {
+    var g = window.gsap, self = this; if (!g || this.reduced) return;
+    this.gctx = g.context(function () {
+      if (self.el_nav) g.from(self.el_nav, { y: -12, opacity: 0, duration: .6, ease: 'power2.out' });
+      if (self.el_h1) g.from(self.el_h1.querySelectorAll('.in'), { yPercent: 108, duration: 1.05, ease: 'power4.out', stagger: .11, delay: .12 });
+      if (self.el_sub) g.from(self.el_sub, { y: 14, opacity: 0, duration: .8, ease: 'power2.out', delay: .5 });
+      if (self.el_act) g.from(self.el_act, { y: 14, opacity: 0, duration: .8, ease: 'power2.out', delay: .65 });
+    });
+  }
+  // Reconciler manifesto scrub, plus the week filling in as you read.
+  onScroll() {
+    var mf = this.el_mf, vh = window.innerHeight;
+    if (mf && !this.reduced) {
+      var r = mf.getBoundingClientRect(), p = Math.min(1, Math.max(0, (vh * .85 - r.top) / (vh * .55 + r.height)));
+      var ws = mf.querySelectorAll('.w'), n = ws.length;
+      Array.prototype.forEach.call(ws, function (w, i) { var t = (p * 1.15 * n - i) / 4; w.style.opacity = (.16 + .84 * Math.min(1, Math.max(0, t))).toFixed(2); });
+    }
+    if (this.el_wk && !this.reduced) {
+      var wr = this.el_wk.getBoundingClientRect(), q = Math.min(1, Math.max(0, (vh * .95 - wr.top) / (vh * .5)));
+      var days = Math.min(7, Math.ceil(q * 7));
+      if (days !== this.state.days) this.setState({ days: days });
+    }
+  }
+  renderVals() {
+    var self = this, S = this.state, dark = this.isDark(S);
+    if (!this._refs) { this._refs = {}; ['nav', 'lf', 'lfCanvas', 'h1', 'sub', 'act', 'mf', 'wk', 'how'].forEach(function (k) { self._refs[k] = function (el) { self['el_' + k] = el; }; }); }
+    // C: the week
+    var total = 0, food = 0;
+    var days = PB_WEEK.map(function (d, i) { var on = i < S.days; if (on) { d.forEach(function (v) { total += v; }); food += d[0]; } return { cls: 'day' + (on ? '' : ' off'), parts: d.map(function (v, j) { return { h: Math.round(v * 0.36), c: PB_COL[j] }; }).filter(function (p) { return p.h > 0; }) }; });
+    var pb = { days: days, totalText: inr(total), caption: S.days >= 7 ? 'One week. Food alone: ' + inr(food) + '.' : 'Spent so far this week', aria: 'Fictional spending over ' + S.days + ' of 7 days, total ' + inr(total) };
+    // D: interactive demo (every entry counts; the list shows the latest 6)
+    var stop = function () { if (self.state.auto) self.setState({ auto: false }); };
+    var add = function (label, amt, cat) { return function () { self.setState({ auto: false, demo: [{ label: label, amt: amt, cat: cat }].concat(self.state.demo) }); }; };
+    var inc = 0, out = 0, cats = {};
+    S.demo.forEach(function (d) { if (d.amt > 0) inc += d.amt; else { out -= d.amt; cats[d.cat] = (cats[d.cat] || 0) - d.amt; } });
+    var bal = inc - out, pct = Math.max(0, Math.min(100, Math.floor(Math.max(0, bal) / 1000 * 100))), rem = Math.max(0, 1000 - Math.max(0, bal));
+    var catList = Object.keys(cats).sort(function (a, b) { return cats[b] - cats[a]; });
+    var top = catList[0];
+    var dm = {
+      acts: [['Pocket money', 500, 'Income'], ['Snacks after class', -100, 'Food and snacks'], ['Bus fare', -60, 'Travel'], ['Game top-up', -150, 'Entertainment']].map(function (a) { return { label: a[0], amt: (a[1] > 0 ? '+' : '−') + inr(Math.abs(a[1])).replace('−', ''), color: a[1] > 0 ? 'var(--inc)' : 'var(--ink)', go: add(a[0], a[1], a[2]) }; }),
+      rows: S.demo.slice(0, 6).map(function (d) { return { label: d.label, amt: (d.amt > 0 ? '+' : '−') + inr(Math.abs(d.amt)).replace('−', ''), color: d.amt > 0 ? 'var(--inc)' : 'var(--ink)' }; }),
+      empty: !S.demo.length, more: S.demo.length > 6, moreText: (S.demo.length - 6) + ' earlier entr' + (S.demo.length - 6 === 1 ? 'y' : 'ies') + ' not listed, still counted',
+      countText: 'FICTIONAL · NOT SAVED',
+      balText: inr(bal), inText: inr(inc), outText: inr(out), pct: pct, pctText: pct + '%', endCls: rem === 0 ? 'on' : '',
+      noSpend: out === 0, hasSpend: out > 0,
+      cats: catList.map(function (c) { return { name: c, pct: (cats[c] / out * 100).toFixed(1), pctText: Math.round(cats[c] / out * 100) + '%', color: CAT_COL[c] || '#9A93A8' }; }),
+      shareCalc: top ? top + ': ' + inr(cats[top]) + ' ÷ ' + inr(out) + ' × 100 = ' + Math.round(cats[top] / out * 100) + '%' : '',
+      insight: rem === 0 ? 'Goal reached. Progress stops at 100%.' : '(' + inr(1000) + ' − ' + inr(Math.max(0, bal)) + ') ÷ 20 days = ' + inr(Math.ceil(rem / 20)) + ' a day, rounded up'
+    };
+    var steps = STEPS.map(function (s, i) { return { n: s[0], title: s[1], text: s[2], sel: S.step === i ? 'true' : 'false', pick: function () { self.setState({ step: i, auto: false }); } }; });
+    // E: savings sliders
+    var sv = S.sv, remain = Math.max(0, sv.tgt - sv.cur), daily = Math.ceil(remain / sv.days);
+    var SV = { cur: sv.cur, tgt: sv.tgt, days: sv.days, curText: inr(sv.cur), tgtText: inr(sv.tgt), daysText: sv.days + (sv.days === 1 ? ' day' : ' days'),
+      dailyText: remain === 0 ? 'Done' : inr(daily), pct: Math.min(100, sv.cur / sv.tgt * 100).toFixed(1), endCls: remain === 0 ? 'on' : '',
+      formula: remain === 0 ? 'Saved ≥ target. Nothing more needed.' : '(' + inr(sv.tgt) + ' − ' + inr(sv.cur) + ') ÷ ' + sv.days + ' days = ' + inr(daily) + ', rounded up' };
+    var setSV = function (k) { return function (e) { var o = Object.assign({}, self.state.sv); o[k] = +e.target.value; self.setState({ sv: o }); }; };
+    return {
+      refs: this._refs, rootCls: 'rx' + (dark ? ' dark' : ''), isDark: dark, isLight: !dark,
+      lfCls: 'hero-lf' + (S.lfFail ? ' fb' : ''),
+      themeLabel: dark ? 'Switch to light theme' : 'Switch to dark theme',
+      themeIcon: dark ? 'M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5' : 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
+      toggleTheme: function () { var n = dark ? 'light' : 'dark'; try { localStorage.setItem(THEME_KEY, n); } catch (e) {} self.setState({ theme: n }); },
+      menuOpen: S.menu, menuOpenStr: S.menu ? 'true' : 'false', menuIcon: S.menu ? 'M6 6l12 12M18 6L6 18' : 'M4 8h16M4 16h16',
+      toggleMenu: function () { self.setState({ menu: !self.state.menu }); }, closeMenu: function () { self.setState({ menu: false }); },
+      mfWords: MF.split(' ').map(function (w) { return { t: w }; }), pb: pb,
+      steps: steps, dm: dm, how: { s1: S.step === 0, s2: S.step === 1, s3: S.step === 2, label: STEPS[S.step][3] },
+      flowCls: 'flow' + (S.auto && !this.reduced ? ' auto' : '') + (S.paused ? ' paused' : ''),
+      flowPause: function () { self.setState({ paused: true }); }, flowResume: function () { self.setState({ paused: false }); },
+      flowNext: function (e) { if (e && e.animationName && e.animationName.indexOf('prog') < 0) return; if (self.state.auto) self.setState({ step: (self.state.step + 1) % 3 }); },
+      stopAuto: stop, resetDemo: function () { self.setState({ demo: SEED.slice(), auto: false }); }, demoChanged: S.demo !== SEED && JSON.stringify(S.demo) !== JSON.stringify(SEED),
+      sv: SV, svCur: setSV('cur'), svTgt: setSV('tgt'), svDays: setSV('days')
+    };
+  }
+}
+
+</script>
+</body>
+</html>

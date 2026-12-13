@@ -1,0 +1,5 @@
+{
+  "//": "Scopes the untouched V2.1 reference tests to CommonJS. Added by RUVIA-001 because a parent package.json declares type=module.",
+  "type": "commonjs",
+  "private": true
+}
