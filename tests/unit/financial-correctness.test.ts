@@ -176,8 +176,8 @@ describe('Edge cases', () => {
     ];
     for (const [f, field, msg] of cases) {
       const r = addTransaction({ txs: [], goal: null }, f, T, 'x', 1);
-      expect(r.ok).toBe(false);
-      expect(r.errors?.[field as keyof typeof r.errors]).toBe(msg);
+      if (r.ok) throw new Error('accepted: ' + JSON.stringify(f));
+      expect(r.errors[field as keyof typeof r.errors]).toBe(msg);
     }
     expect(addTransaction({ txs: [], goal: null }, form('expense', '₹1,000.5', 'Travel'), T, 'x', 1).tx?.amountPaise).toBe(100050);
     expect(emptyForm(T)).toEqual({ type: 'expense', amount: '', category: '', date: T, note: '' });

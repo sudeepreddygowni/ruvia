@@ -1,0 +1,93 @@
+// Settings (/app/settings): V2.1 SETTINGS section. Appearance uses the shared ThemeProvider; the data tools
+// (sample data, CSV export, JSON backup, restore, delete all) go through useLedger(). Delete all writes an
+// empty ledger to ruvia.v1 only; the theme and anything else in browser storage stay.
+import { useState, type ChangeEvent } from 'react';
+import { FullLogo } from '../../components/brand/Brand';
+import { SegmentedControl } from '../../components/ui/Form';
+import { useLedger } from '../../hooks/useLedger';
+import { useTheme } from '../../hooks/useTheme';
+import { toCSVExport } from '../../lib/import/csv';
+import { validateBackup, type BackupValidation } from '../../lib/storage/backup';
+import type { ThemePref } from '../../lib/storage/theme';
+import { PageHeader } from './PageHeader';
+import { restoreConfirm } from './viewModels';
+import { useWorkspaceUI } from './workspaceUi';
+
+const THEME_OPTIONS: { value: ThemePref; label: string }[] = [
+  { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'system', label: 'System' },
+];
+const dataUri = (mime: string, s: string) => 'data:' + mime + ';charset=utf-8,' + encodeURIComponent(s);
+
+/** Reads a chosen backup file and checks all of it before anything can be restored. */
+async function readBackup(file: File): Promise<BackupValidation> {
+  let text: string;
+  try { text = await file.text(); } catch { return { error: 'the file couldn’t be read.' }; }
+  let obj: unknown = null;
+  try { obj = JSON.parse(text); } catch { /* handled below */ }
+  if (!obj) return { error: 'This file isn’t valid JSON.' };
+  const version = (obj as { version?: unknown }).version;
+  if (version !== undefined && version !== 1) return { error: 'This backup was made by a different RUVIA version (' + String(version) + ').' };
+  return validateBackup(obj);
+}
+
+export function SettingsScreen() {
+  const { pref, setPref } = useTheme();
+  const ledger = useLedger();
+  const ui = useWorkspaceUI();
+  const [restoreMsg, setRestoreMsg] = useState('Replaces current records with a validated RUVIA backup.');
+  const n = ledger.derived.sampleCount;
+  const backup = JSON.stringify({ app: 'RUVIA', version: 1, exportedAt: new Date().toISOString(), transactions: ledger.txs, goal: ledger.goal }, null, 2);
+
+  const onRestore = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const v = await readBackup(file);
+    if (v.error !== undefined) { setRestoreMsg('Restore failed: ' + v.error + ' Nothing was changed.'); return; }
+    ui.confirm(restoreConfirm(ledger.txs.length, v.txs.length, file.name, v.bad), () => {
+      const r = ledger.restoreBackup(v.txs, v.goal);
+      ui.closeModal();
+      ui.notify('Backup restored: ' + v.txs.length + ' records.', r);
+      setRestoreMsg('Last restore: ' + file.name);
+    });
+  };
+
+  return (
+    <>
+      <PageHeader title="Settings" sub="Appearance, sample data and your saved records." />
+      <div className="set">
+        <section className="card" aria-labelledby="s1">
+          <div className="ch"><h2 id="s1">Appearance</h2></div>
+          <SegmentedControl name="theme" label="Theme" value={pref} options={THEME_OPTIONS} onChange={setPref} />
+          <p className="mono mut" style={{ marginTop: '10px' }}>Saved in this browser and shared with the RUVIA landing page.</p>
+        </section>
+        <section className="card" aria-labelledby="s2">
+          <div className="ch"><h2 id="s2">Sample data</h2></div>
+          <div className="sr"><div><b>Load fictional records</b><p>13 labelled sample transactions and a sample goal, dated relative to today. Your own records are kept.</p></div><button className="btn g" onClick={ui.loadSample}>Load</button></div>
+          <div className="sr"><div><b>Remove sample records</b><p>{n ? n + ' sample records loaded.' : 'No sample records loaded.'}</p></div><button className="btn s" onClick={ui.askResetSample} disabled={n === 0}>Remove</button></div>
+        </section>
+        <section className="card" aria-labelledby="s3">
+          <div className="ch"><h2 id="s3">Your data</h2></div>
+          <div className="sr"><div><b>Export as CSV</b><p>Open it in any spreadsheet app.</p></div><a className="btn s" href={dataUri('text/csv', toCSVExport(ledger.txs))} download="ruvia-transactions.csv">Export CSV</a></div>
+          <div className="sr"><div><b>Download a backup</b><p>All records and your goal in one file.</p></div><a className="btn s" href={dataUri('application/json', backup)} download="ruvia-backup.json">Download</a></div>
+          <div className="sr"><div><b>Restore a backup</b><p>{restoreMsg}</p></div><label className="btn s" style={{ cursor: 'pointer' }}>Choose file<input type="file" accept=".json,application/json" onChange={onRestore} className="sr-only" /></label></div>
+          <div className="sr"><div><b>Delete all data</b><p>Removes every transaction and your goal from this browser.</p></div><button className="btn bad" onClick={ui.askDeleteAll}>Delete all</button></div>
+        </section>
+        <section className="card" aria-labelledby="s4">
+          <div className="ch"><h2 id="s4">Privacy</h2></div>
+          <ul className="plist"><li>Records are stored only in this browser on this device.</li><li>No account, password or personal details are needed.</li><li>RUVIA doesn't connect to banks, UPI or payment apps.</li><li>Clearing browser data may remove saved records. Download a backup first.</li><li>Private windows may not keep data after they close.</li><li>Browser storage isn't encrypted and isn't a permanent backup.</li></ul>
+        </section>
+        <section className="card" aria-labelledby="s5" style={{ gridColumn: '1 / -1' }}>
+          <div className="ch"><h2 id="s5">About</h2><span className="mono mut">IAIB Screening Edition · v0.2.0</span></div>
+          <div style={{ display: 'flex', gap: '24px', flexWrap: 'wrap', alignItems: 'flex-start' }}>
+            <div className="plate"><FullLogo width={103} height={96} /></div>
+            <div style={{ flex: '1 1 320px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              <p style={{ maxWidth: '70ch' }}>RUVIA (Rupee + Via) is a student-first pocket money and savings tracker built for the MoneyWise problem statement at the Ignite AI Buildathon 2026. It records what you enter and explains it. It isn't a bank, doesn't move money and doesn't give financial advice.</p>
+              <p className="mono mut" style={{ maxWidth: '80ch' }}>Built with: GSAP 3.15.1 · Hanken Grotesk and JetBrains Mono (Google Fonts, SIL Open Font License 1.1) · interface patterns adapted from the participant's Client Feedback Reconciler · code generated with Claude (Anthropic) under the participant's direction.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}

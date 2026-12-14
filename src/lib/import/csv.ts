@@ -107,3 +107,20 @@ export function toCSV(txs: Transaction[]): string {
   sortTx(txs).forEach((t) => { lines.push([t.date, t.type, t.category, (t.amountPaise / 100).toFixed(2), t.note || ''].map(esc).join(',')); });
   return lines.join('\n');
 }
+
+/**
+ * CSV for "Export CSV" in Settings. Same columns and order as toCSV(), with two safety changes for files
+ * opened in spreadsheet apps: a cell that starts with = + - @ tab or carriage return gets a leading
+ * apostrophe, so it is shown as text instead of being run as a formula; and carriage returns are quoted
+ * like newlines. Only the exported file changes; the saved record keeps the note exactly as typed.
+ */
+export function toCSVExport(txs: Transaction[]): string {
+  const cell = (v: unknown) => {
+    let s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const lines = ['date,type,category,amount,note'];
+  sortTx(txs).forEach((t) => { lines.push([t.date, t.type, t.category, (t.amountPaise / 100).toFixed(2), t.note || ''].map(cell).join(',')); });
+  return lines.join('\n');
+}
