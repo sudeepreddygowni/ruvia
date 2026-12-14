@@ -1,0 +1,259 @@
+[
+  {
+    "state": "landing",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".ln:nth-child(1) > .in",
+      ".ln:nth-child(2) > .in",
+      ".sub",
+      ".act > .btn.l[href$=\"app\"]",
+      ".act > .mut.mono"
+    ]
+  },
+  {
+    "state": "overview (empty)",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".hide-m.btn[type=\"button\"]",
+      ".block",
+      "b[data-testid=\"balance\"] > span:nth-child(1)",
+      "b[data-testid=\"income\"] > span:nth-child(1)",
+      "div:nth-child(2) > .sub"
+    ]
+  },
+  {
+    "state": "transactions (empty)",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".hide-m.btn[type=\"button\"]",
+      ".block",
+      ".ph > .acts > .g.btn",
+      ".ph > .acts > .btn:nth-child(2)",
+      ".empty > .acts > .btn:nth-child(1)"
+    ]
+  },
+  {
+    "state": "add dialog (validation errors)",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".hide-m.btn[type=\"button\"]",
+      ".block",
+      ".qa > .btn:nth-child(1)",
+      ".qa > .g.btn",
+      ".s"
+    ]
+  },
+  {
+    "state": "add dialog (filled)",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".hide-m.btn[type=\"button\"]",
+      ".block",
+      "b[data-testid=\"balance\"] > span:nth-child(1)",
+      "b[data-testid=\"income\"] > span:nth-child(1)",
+      "div:nth-child(2) > .sub"
+    ]
+  },
+  {
+    "state": "overview (sample data)",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".hide-m.btn[type=\"button\"]",
+      ".block",
+      ".qa > .btn:nth-child(1)",
+      ".g",
+      ".donut-c > small:nth-child(1)"
+    ]
+  },
+  {
+    "state": "transactions",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".hide-m.btn[type=\"button\"]",
+      ".block",
+      ".g",
+      ".btn:nth-child(2)",
+      "#f-q"
+    ]
+  },
+  {
+    "state": "savings studio",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".hide-m.btn[type=\"button\"]",
+      ".block",
+      ".g",
+      ".acts > .s.btn",
+      "text[x=\"20.0\"]"
+    ]
+  },
+  {
+    "state": "insights",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".btn.hide-m[type=\"button\"]",
+      ".block",
+      ".s"
+    ]
+  },
+  {
+    "state": "settings",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".hide-m.btn[type=\"button\"]",
+      ".block",
+      ".g",
+      "section[aria-labelledby=\"s2\"] > .sr:nth-child(3) > .s.btn",
+      "a[download=\"ruvia-transactions.csv\"]"
+    ]
+  },
+  {
+    "state": "transactions (active filters)",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".hide-m.btn[type=\"button\"]",
+      ".block",
+      ".g",
+      ".btn:nth-child(2)",
+      ".s"
+    ]
+  },
+  {
+    "state": "detail drawer",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".hide-m.btn[type=\"button\"]",
+      ".block",
+      ".acts > .g.btn",
+      ".acts > .btn:nth-child(2)",
+      "div:nth-child(4) > .btn:nth-child(1)"
+    ]
+  },
+  {
+    "state": "edit dialog",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".hide-m.btn[type=\"button\"]",
+      ".block",
+      ".acts > .g.btn",
+      ".acts > .btn:nth-child(2)",
+      ".amtrow > span[aria-hidden=\"true\"]"
+    ]
+  },
+  {
+    "state": "delete confirmation",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".hide-m.btn[type=\"button\"]",
+      ".block",
+      ".acts > .g.btn",
+      ".acts > .btn:nth-child(2)",
+      ".g.btn[type=\"button\"]"
+    ]
+  },
+  {
+    "state": "toast with Undo",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".hide-m.btn[type=\"button\"]",
+      ".block",
+      ".g",
+      ".btn:nth-child(2)"
+    ]
+  },
+  {
+    "state": "goal dialog",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".hide-m.btn[type=\"button\"]",
+      ".block",
+      ".acts > .g.btn",
+      ".acts > .s.btn",
+      "text[x=\"20.0\"]"
+    ]
+  },
+  {
+    "state": "capture (start)",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".hide-m.btn[type=\"button\"]",
+      ".block",
+      "label",
+      ".g",
+      ".s"
+    ]
+  },
+  {
+    "state": "capture (import review)",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".hide-m.btn[type=\"button\"]",
+      ".block",
+      "label",
+      ".in > .g.btn",
+      "a[download=\"ruvia-example.csv\"]"
+    ]
+  },
+  {
+    "state": "help dialog",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".hide-m.btn[type=\"button\"]",
+      ".block",
+      ".bal > small",
+      "b[data-testid=\"balance\"] > span[aria-hidden=\"true\"]",
+      ".sm > div:nth-child(2) > small"
+    ]
+  },
+  {
+    "state": "storage recovery (corrupt data)",
+    "rule": "color-contrast",
+    "impact": "serious",
+    "help": "Elements must meet minimum color contrast ratio thresholds",
+    "targets": [
+      ".hide-m.btn[type=\"button\"]",
+      ".block",
+      "a[download=\"ruvia-unreadable-data.txt\"]",
+      ".bad.btn",
+      ".qa > .btn:nth-child(1)"
+    ]
+  }
+]

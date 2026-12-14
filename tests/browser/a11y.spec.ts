@@ -83,6 +83,7 @@ for (const theme of ['light', 'dark'] as const) {
     await startAt(page, '/app');
     await audit(page, 'overview (empty)', findings);
     await page.goto('/app/transactions');
+    await expect(page.locator('main#rv-main h1')).toHaveText('Transactions');
     await audit(page, 'transactions (empty)', findings);
 
     await page.goto('/app');
@@ -100,6 +101,7 @@ for (const theme of ['light', 'dark'] as const) {
     await audit(page, 'overview (sample data)', findings);
     for (const [path, name] of [['/app/transactions', 'transactions'], ['/app/savings', 'savings studio'], ['/app/insights', 'insights'], ['/app/settings', 'settings']]) {
       await page.goto(path);
+      await expect(page.locator('main#rv-main h1')).toBeVisible(); // the lazy route chunk has rendered
       await audit(page, name, findings);
     }
     await page.goto('/app/transactions');
@@ -111,6 +113,7 @@ for (const theme of ['light', 'dark'] as const) {
     const dr = await openRecord(page, 'Pizza night share');
     await audit(page, 'detail drawer', findings);
     await dr.getByRole('button', { name: 'Edit' }).click();
+    await expect(page.getByRole('dialog', { name: 'Edit transaction' })).toBeVisible();
     await audit(page, 'edit dialog', findings);
     await page.keyboard.press('Escape');
     const dr2 = await openRecord(page, 'Pizza night share');
@@ -123,10 +126,12 @@ for (const theme of ['light', 'dark'] as const) {
 
     await page.goto('/app/savings');
     await page.getByRole('button', { name: 'Edit goal' }).click();
+    await expect(page.getByRole('dialog', { name: 'Edit savings goal' })).toBeVisible();
     await audit(page, 'goal dialog', findings);
     await page.keyboard.press('Escape');
 
     await page.goto('/app/capture');
+    await expect(page.getByRole('button', { name: 'Load the sample statement' })).toBeVisible();
     await audit(page, 'capture (start)', findings);
     await page.getByRole('button', { name: 'Load the sample statement' }).click();
     await audit(page, 'capture (import review)', findings);

@@ -1,0 +1,98 @@
+[Redaction note: absolute machine paths replaced with <project>/<home>.]
+RUVIA-003 final regression — 2026-12-14 19:18 IST — commit 0017857 (working tree: 14 changed files)
+node v26.13.1, npm 11.20.0
+
+===== npm run typecheck
+> ruvia@0.3.0 typecheck
+> tsc -b
+exit: 0
+
+===== npm run lint
+> ruvia@0.3.0 lint
+> eslint .
+exit: 0
+
+===== npm test
+> ruvia@0.3.0 test
+> vitest run
+ RUN  v5.1.2 <project>
+ Test Files  8 passed (8)
+      Tests  89 passed (89)
+   Start at  19:18:13
+   Duration  9.62s (tests 92%, environment 5%, import 2%, transform 1%)
+exit: 0
+
+===== npm run test:reference
+> ruvia@0.3.0 test:reference
+> node reference/approved-v2.1/ruvia-v2-source/tests/finance-engine.test.js && node reference/approved-v2.1/ruvia-v2-source/tests/journey.test.js
+ok sample sums
+ok journey
+ok goal edges
+ok validation
+ok weekly
+ok format
+ok filter
+ok csv import
+ok backup
+9 passed
+PASS empty ledger state
+PASS add ₹500 income
+PASS validation keeps form
+PASS add ₹100 food expense
+PASS edit expense to ₹150
+PASS search + category/date filter
+PASS delete with confirm + undo
+PASS goal + daily requirement
+PASS simulator does not touch ledger
+PASS sample data figures
+PASS csv import
+PASS persist across reload
+PASS corrupt data detected
+PASS storage unavailable never fakes save
+PASS theme toggle persists
+15 journey steps passed
+exit: 0
+
+===== npm run build
+> ruvia@0.3.0 build
+> tsc -b && vite build
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 168 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                             2.05 kB │ gzip:   1.01 kB
+dist/assets/index-CcLuHGPK.css             46.17 kB │ gzip:   8.09 kB
+dist/assets/workspaceUi-4_cqBBXp.js        18.73 kB │ gzip:   7.48 kB
+dist/assets/WorkspaceLayout-DsHlHsn0.js    19.63 kB │ gzip:   6.24 kB
+dist/assets/LandingPage-DDu4Fpst.js        40.03 kB │ gzip:  13.66 kB
+dist/assets/WorkspaceScreens-6Pft0s60.js   44.34 kB │ gzip:  10.69 kB
+dist/assets/index-Bj9aXMZv.js             413.82 kB │ gzip: 137.20 kB
+✓ built in 161ms
+exit: 0
+
+===== node scripts/extract-css.mjs --check
+ok src/styles/landing.css
+ok src/styles/workspace.css
+exit: 0
+
+===== npm run test:e2e
+> ruvia@0.3.0 test:e2e
+> playwright test
+Running 88 tests using 2 workers
+[WebServer] 7:19:58 PM [vite] (client) [console.warn] No `HydrateFallback` element provided to render during initial hydration
+[WebServer] 7:20:03 PM [vite] (client) [console.warn] No `HydrateFallback` element provided to render during initial hydration
+[WebServer] 7:20:05 PM [vite] (client) [console.warn] No `HydrateFallback` element provided to render during initial hydration
+  88 passed (2.0m)
+exit: 0
+
+===== npm run test:cross
+> ruvia@0.3.0 test:cross
+> playwright test --config playwright.cross.config.ts
+Running 73 tests using 2 workers
+  73 passed (1.8m)
+exit: 0
+
+===== npm audit
+found 0 vulnerabilities
+exit: 0

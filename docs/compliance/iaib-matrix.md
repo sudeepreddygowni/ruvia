@@ -1,13 +1,14 @@
 # IAIB compliance matrix (MoneyWise, F1–F6)
 
-Status at the end of **RUVIA-002 (Phase 2)**, 14 Dec 2026. Two columns are kept apart on purpose:
+Status at the end of **RUVIA-003 (release hardening)**, 14 Dec 2026. F1–F6 are unchanged since Phase 2. Two columns are kept apart on purpose:
 
 - **V2.1 prototype**: the approved design-runtime prototype in `reference/approved-v2.1/`. Evidence is its own
   handoff board and its logic-level tests (engine unit tests + the Node journey harness with a stubbed runtime).
 - **Standalone app**: the React app in this repository. "Verified" means a Playwright test drove the production
   build in Google Chrome through visible controls and checked the result (`tests/browser/iaib-f1-f6.spec.ts`), at
   1440×900 (desktop) and 390×844 (phone). It is evidence for these checks on this machine, not a competition
-  judgement.
+  judgement. RUVIA-003 also runs the same F1–F6 suite in Playwright's WebKit engine (`npm run test:cross`); that is
+  the engine behind Safari, not the Safari app, and no physical phone has been tested.
 
 ## Authoritative F1–F6 definitions (MoneyWise problem statement)
 
@@ -39,7 +40,8 @@ Confirmed by the project owner in the RUVIA-002 brief. Screens are mapped to fea
 | No backend database; browser-only storage | Met: static build, no server code; only `localStorage` keys `ruvia.v1`, `ruvia.theme`; CSV and backup files are read in the browser, never uploaded | `landing.spec.ts` (no off-origin requests), `workspace-data.spec.ts` |
 | Fictional data only, no real personal details | Met in the repository: sample and demo data are fictional | Source review |
 | No secret API keys | Met: none exist | Source review |
-| Laptop and mobile | Met for landing and workspace: F1–F6 at 1440×900 and 390×844; workspace screens have no horizontal overflow at 320, 390 and 768 px; phone bottom bar stays at the screen edge | `iaib-f1-f6.spec.ts`, `workspace-data.spec.ts` (phone and tablet layout), screenshots |
+| Laptop and mobile | Met for landing and workspace in the tested engines: F1–F6 at 1440×900 and 390×844 (Chrome and WebKit); every screen, empty and populated, without sideways scrolling or clipped ₹ amounts at 320×568, 390×844, 430×932, 768×1024, 1024×768, 1280×720, 1440×900 and 844×390 landscape (Chrome and WebKit); compatibility checks on an emulated iPhone 15 (WebKit) and Pixel 7 (Chrome). Physical phones and the Safari app: owner manual test pending | `iaib-f1-f6.spec.ts`, `viewports.spec.ts`, `compat.spec.ts`, `workspace-data.spec.ts`, screenshots |
+| Accessibility | Automated: axe-core (WCAG 2.0–2.2 A/AA + best practice) reports no violations on 20 states in light and dark (Chrome and WebKit); keyboard-only journeys pass. Screen readers: not yet tested (owner checklist). This is not a WCAG conformance claim | `a11y.spec.ts`, `keyboard.spec.ts`, `docs/engineering/ruvia-003-report.md` §4 |
 | General educational information only | Met: approved disclaimer text kept (FAQ, footer) | Landing page |
 | "This week" = last 7 calendar days incl. today | Met in the engine (`weekly`: today − 6 … today) | Engine tests "weekly" |
 
@@ -47,3 +49,4 @@ Confirmed by the project owner in the RUVIA-002 brief. Screens are mapped to fea
 
 - 13 Dec 2026 — Phase 1: matrix created. Standalone F1–F6: none working (by design of Phase 1).
 - 14 Dec 2026 — Phase 2: F1–F6 working in the standalone app and verified in Chrome on desktop and phone viewports (production build). See `docs/engineering/ruvia-002-report.md`.
+- 14 Dec 2026 — RUVIA-003: no feature changes. F1–F6 re-verified in Chrome and Playwright WebKit after the accessibility, browser and performance fixes. See `docs/engineering/ruvia-003-report.md`.

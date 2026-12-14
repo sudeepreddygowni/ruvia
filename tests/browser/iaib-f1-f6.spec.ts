@@ -204,6 +204,7 @@ for (const vp of VIEWPORTS) {
 
       await page.getByRole('button', { name: 'Set a goal' }).click();
       const dlg = page.getByRole('dialog', { name: 'New savings goal' });
+      await expect(dlg.locator(':focus')).toHaveCount(1); // initial focus (after 30 ms) has settled; filling sooner can race it (RUVIA-003, seen once in WebKit)
       await dlg.getByLabel('What are you saving for?').fill('Wireless headphones');
       await dlg.getByLabel('Target amount (₹)').fill('5000');
       await dlg.getByLabel('Target date').fill(day(-1));
@@ -226,6 +227,7 @@ for (const vp of VIEWPORTS) {
       await addScenarioA(page);
       await page.getByRole('button', { name: 'Set a goal' }).click();
       const g = page.getByRole('dialog', { name: 'New savings goal' });
+      await expect(g.locator(':focus')).toHaveCount(1); // initial focus (after 30 ms) has settled; filling sooner can race it (RUVIA-003, seen once in WebKit)
       await g.getByLabel('What are you saving for?').fill('Wireless headphones');
       await g.getByLabel('Target amount (₹)').fill('5000');
       await g.getByLabel('Target date').fill(day(25));
@@ -254,6 +256,7 @@ for (const vp of VIEWPORTS) {
       await goTo(page, 'Savings Studio');
       await page.getByRole('button', { name: 'Edit goal' }).click();
       const ge = page.getByRole('dialog', { name: 'Edit savings goal' });
+      await expect(ge.locator(':focus')).toHaveCount(1); // initial focus (after 30 ms) has settled; filling sooner can race it (RUVIA-003, seen once in WebKit)
       await ge.getByLabel('Target date').fill(day(50));
       await ge.getByRole('button', { name: 'Save goal' }).click();
       await expect(page.getByRole('status').filter({ hasText: 'Goal updated.' })).toBeVisible();

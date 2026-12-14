@@ -9,6 +9,7 @@ const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1440) <= 760;
 
 test('platform features the approved CSS relies on are supported', async ({ page }) => {
   await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible(); // landing route chunk rendered (html:has(.rx) needs .rx)
   const s = await page.evaluate(() => ({
     has: CSS.supports('selector(:has(a))'),
     container: CSS.supports('container-type: inline-size'),

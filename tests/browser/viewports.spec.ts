@@ -117,6 +117,7 @@ test('smallest screen (320×568): add, edit and goal journeys with long notes an
   await page.goto('/app/savings');
   await page.getByRole('button', { name: 'Create a savings goal' }).click();
   const g = page.getByRole('dialog', { name: 'New savings goal' });
+  await expect(g.locator(':focus')).toHaveCount(1); // initial focus (after 30 ms) has settled; filling sooner can race it (RUVIA-003, seen once in WebKit)
   await g.getByLabel('What are you saving for?').fill('Laptop for college coursework and projects');
   await g.getByLabel('Target amount (₹)').fill('1000000');
   await g.getByLabel('Target date').fill('2027-06-30');
