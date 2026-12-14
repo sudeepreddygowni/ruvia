@@ -186,3 +186,19 @@ test.describe('landing page', () => {
     expect(errors).toEqual([]);
   });
 });
+
+// RUVIA-002: the product showcase shows the real workspace capture for the current theme (was a development
+// placeholder in Phase 1). The images are genuine captures from tests/browser/ruvia-002.capture.ts.
+test('product showcase shows the real workspace capture for each theme', async ({ page }) => {
+  for (const theme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme: theme });
+    await page.goto('/#product');
+    const img = page.locator('#product figure img');
+    await expect(img).toHaveAttribute('src', `/images/workspace-${theme}.png`);
+    await img.scrollIntoViewIfNeeded();
+    const size = await img.evaluate(async (i: HTMLImageElement) => { await i.decode(); return [i.naturalWidth, i.naturalHeight]; });
+    expect(size).toEqual([2852, 1840]);
+    await expect(img).toHaveAttribute('alt', /available balance ₹2,450, money received ₹4,500, money spent ₹2,050.*49%/);
+    await expect(page.locator('#product')).not.toContainText(/PLACEHOLDER/i);
+  }
+});
