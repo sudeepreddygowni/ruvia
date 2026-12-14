@@ -1,7 +1,6 @@
 // Toast, empty state and error state on the approved .toast / .empty / .banner classes.
-import { gsap } from 'gsap';
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
-import { prefersReducedMotion } from '../../hooks/useReducedMotion';
+import { prefersReducedMotion, riseIn } from '../../hooks/useReducedMotion';
 import { Icon } from './Icon';
 
 export interface ToastMessage {
@@ -24,7 +23,7 @@ export function Toast({ toast, onDismiss, duration }: ToastProps) {
   useEffect(() => { dismiss.current = onDismiss; });
   useLayoutEffect(() => {
     if (!ref.current || prefersReducedMotion()) return;
-    const tw = gsap.fromTo(ref.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.22, ease: 'power2.out' });
+    const tw = riseIn(ref.current, 12, 0.22);
     return () => { tw.kill(); };
   }, [toast.id]);
   useEffect(() => {

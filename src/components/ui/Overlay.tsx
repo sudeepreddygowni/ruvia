@@ -1,9 +1,8 @@
 // Dialog and drawer on the approved .scrim / .dlg / .dr classes, with the V2.1 behaviour:
 // GSAP entrance, focus moves inside on open and returns on close, Escape closes, Tab is kept inside.
 // They render in place (no portal) so they stay inside the .rv design scope.
-import { gsap } from 'gsap';
 import { useEffect, useId, useLayoutEffect, useRef, type FormEvent, type KeyboardEvent, type ReactNode } from 'react';
-import { prefersReducedMotion } from '../../hooks/useReducedMotion';
+import { prefersReducedMotion, riseIn } from '../../hooks/useReducedMotion';
 import { IconButton } from './Button';
 
 function useModalBehaviour(onClose: () => void, initialFocus?: string) {
@@ -14,8 +13,8 @@ function useModalBehaviour(onClose: () => void, initialFocus?: string) {
   useLayoutEffect(() => {
     const el = ref.current;
     const back = document.activeElement as HTMLElement | null;
-    let tween: gsap.core.Tween | null = null;
-    if (el && !prefersReducedMotion()) tween = gsap.fromTo(el, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.26, ease: 'power2.out' });
+    let tween: ReturnType<typeof riseIn> | null = null;
+    if (el && !prefersReducedMotion()) tween = riseIn(el, 16, 0.26);
     const t = window.setTimeout(() => {
       const target = (initialFocus && el?.querySelector<HTMLElement>(initialFocus)) || el?.querySelector<HTMLElement>('input,button,select');
       target?.focus();

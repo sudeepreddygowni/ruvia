@@ -32,9 +32,12 @@ test('5. sidebar navigation reaches every workspace route and marks the current 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(s.h1);
     await expect(side.getByRole('button', { name: s.nav, exact: true })).toHaveAttribute('aria-current', 'page');
   }
-  // Unfinished screens say so instead of showing figures.
+  // RUVIA-002: the Phase 1 placeholder check ("IN DEVELOPMENT · RUVIA-002") is obsolete because the screens
+  // are now real. Replaced by: no placeholder text anywhere, and an empty ledger shows the working empty state.
   await page.goto('/app/transactions');
-  await expect(page.getByText('IN DEVELOPMENT · RUVIA-002')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'No transactions yet' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Load sample data' })).toBeVisible();
+  for (const s of SCREENS) { await page.goto(s.path); await expect(page.locator('body')).not.toContainText(/IN DEVELOPMENT|Engineering shell|not migrated/); }
   // The logo returns to the landing page.
   await page.getByRole('link', { name: 'RUVIA home' }).click();
   await expect(page).toHaveURL(/\/$/);
@@ -80,7 +83,7 @@ test('unknown routes offer a way back', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your overview');
 });
 
-test('shell controls: help dialog, add-transaction notice, sidebar collapse', async ({ page }) => {
+test('shell controls: help dialog, add-transaction form, sidebar collapse', async ({ page }) => {
   await page.goto('/app');
   await page.getByRole('banner').getByRole('button', { name: 'Help' }).click();
   const dlg = page.getByRole('dialog', { name: 'How RUVIA works' });
@@ -90,11 +93,15 @@ test('shell controls: help dialog, add-transaction notice, sidebar collapse', as
   await expect(dlg).toBeHidden();
   await expect(page.getByRole('banner').getByRole('button', { name: 'Help' })).toBeFocused(); // focus returns
 
+  // RUVIA-002: the dialog is now the real form (was a "not migrated yet" notice in Phase 1).
   await page.getByRole('banner').getByRole('button', { name: 'Add transaction' }).click();
   const add = page.getByRole('dialog', { name: 'Add transaction' });
-  await expect(add).toContainText('not migrated yet');
+  await expect(add.getByLabel('Amount')).toBeFocused();
+  await expect(add.getByRole('radio', { name: 'Money out' })).toBeChecked();
+  await expect(add.getByRole('button', { name: 'Save transaction' })).toHaveAttribute('type', 'submit');
   await add.getByRole('button', { name: 'Close' }).first().click();
   await expect(add).toBeHidden();
+  await expect(page.getByRole('banner').getByRole('button', { name: 'Add transaction' })).toBeFocused();
 
   const side = page.locator('.rv-side');
   await page.getByRole('button', { name: 'Collapse sidebar' }).click();
