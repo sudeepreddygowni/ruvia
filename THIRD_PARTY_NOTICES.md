@@ -99,8 +99,14 @@ jsdom 31.3.0 (MIT), @playwright/test 1.66.0 (Apache-2.0), ESLint 10.17.0 (MIT), 
 typescript-eslint 8.75.0 (MIT), eslint-plugin-react-hooks 7.1.1 (MIT), eslint-plugin-react-refresh 0.5.8 (MIT),
 globals 17.15.0 (MIT), @types/react, @types/react-dom, @types/node (MIT).
 
-Licence summary of the whole lockfile (213 packages, development tools included), read from
-`package-lock.json`: MIT 179, Apache-2.0 20, MPL-2.0 12, ISC 11, BSD-2-Clause 7, BSD-3-Clause 3,
+Added in RUVIA-003: @axe-core/playwright 4.14.1 (MPL-2.0) and its engine axe-core 4.14.1 (MPL-2.0,
+© Deque Systems, Inc.), used only by `tests/browser/a11y.spec.ts`. They are unmodified npm packages, are not
+bundled into the website and are not redistributed by RUVIA. The Playwright WebKit and Firefox browser builds
+used by `npm run test:cross` are downloaded by Playwright into the local cache and are not part of the repository.
+
+Licence summary of the whole lockfile (241 package entries after RUVIA-003, development tools included; the
+earlier figure "213" did not match its own per-licence counts, which add up to 239), read from
+`package-lock.json`: MIT 179, Apache-2.0 20, MPL-2.0 14, ISC 11, BSD-2-Clause 7, BSD-3-Clause 3,
 BlueOak-1.0.0 3, OFL-1.1 2, CC-BY-4.0 1, GSAP standard licence 1. The MPL-2.0 and CC-BY-4.0 packages are
 development-only dependencies of the build and test tools and are not part of the website bundle.
 `npm install` reported 0 known vulnerabilities.

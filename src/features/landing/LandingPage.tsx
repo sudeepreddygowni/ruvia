@@ -38,9 +38,9 @@ export function LandingPage() {
 
   return (
     <div className={'rx' + (dark ? ' dark' : '')}>
-      <a href="#main" className="sr-only">Skip to content</a>
+      <a href="#main" className="sr-only skip">Skip to content</a>
       <PublicNavigation navRef={navRef} />
-      <main id="main">
+      <main id="main" tabIndex={-1}>
         <LightfallHero h1Ref={h1Ref} subRef={subRef} actRef={actRef} />
         <ProductShowcase />
         <ProblemManifesto />

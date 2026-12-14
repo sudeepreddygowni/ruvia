@@ -69,6 +69,21 @@ describe('feedback', () => {
     expect(dismiss).toHaveBeenCalledOnce();
   });
 
+  test('RUVIA-003: undo toast takes focus when focus was lost, and stays open while the user is inside it', () => {
+    vi.useFakeTimers();
+    const dismiss = vi.fn();
+    render(<Toast toast={{ id: 2, msg: 'Transaction deleted.', undo: () => {} }} onDismiss={dismiss} />);
+    act(() => { vi.advanceTimersByTime(0); });
+    const [undoBtn, close] = host.querySelectorAll<HTMLButtonElement>('.toast button');
+    expect(document.activeElement).toBe(undoBtn); // focus was on <body>, so it moves to Undo
+    act(() => { close.focus(); }); // the user moves within the message (e.g. Tab)
+    act(() => { vi.advanceTimersByTime(20000); });
+    expect(dismiss).not.toHaveBeenCalled(); // WCAG 2.2.1: not removed while being used
+    act(() => { close.blur(); });
+    act(() => { vi.advanceTimersByTime(6000); });
+    expect(dismiss).toHaveBeenCalledOnce();
+  });
+
   test('warning toast uses the warn style and stays 9 s', () => {
     vi.useFakeTimers();
     const dismiss = vi.fn();
