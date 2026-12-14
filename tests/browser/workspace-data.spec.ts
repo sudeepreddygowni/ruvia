@@ -242,7 +242,8 @@ for (const path of ['/app', '/app/settings', '/app/transactions']) {
     const dlg = page.getByRole('dialog', { name: 'Add transaction' });
     await expect(dlg.getByLabel('Amount')).toBeFocused();
     await page.waitForTimeout(500); // entrance finished
-    expect(await dlg.evaluate((el) => { const r = el.getBoundingClientRect(); return Math.round(r.top + r.height / 2 - innerHeight / 2); })).toBe(0);
+    // Distance between the dialog's centre and the window's centre, at most half a pixel, as the earlier Math.round(…) === 0 allowed (WebKit rounds to -0).
+    expect(Math.abs(await dlg.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2 - innerHeight / 2; }))).toBeLessThanOrEqual(0.5);
     await expect(dlg.getByRole('button', { name: 'Save transaction' })).toBeInViewport({ ratio: 1 });
   });
 }

@@ -1,0 +1,27 @@
+import { defineConfig, devices } from '@playwright/test';
+
+// RUVIA-003 cross-browser run (`npm run test:cross`): the IAIB F1–F6 suite, the workspace data/recovery suite and
+// the browser-compatibility checks, on Playwright's Firefox and WebKit builds plus an emulated iPhone (WebKit) and
+// Android phone (Chrome). The main config (`npm run test:e2e`) already covers Google Chrome on the desktop.
+//
+// These are browser *engines* under Playwright, not the installed Safari app or physical phones: Playwright WebKit
+// is close to Safari's engine but is not Safari, and device emulation is not a real device.
+export default defineConfig({
+  testDir: 'tests/browser',
+  testMatch: ['iaib-f1-f6.spec.ts', 'workspace-data.spec.ts', 'compat.spec.ts'],
+  fullyParallel: false,
+  workers: 2,
+  retries: 0,
+  reporter: [['list']],
+  use: { baseURL: 'http://localhost:4173', trace: 'retain-on-failure' },
+  projects: [
+    // Playwright's Firefox build (162, v1586) exits at launch on macOS 27.0.1 ("Could not find profile folder"),
+    // with or without a sandbox, and no Firefox app is installed on the development Mac. Opt in with
+    // RUVIA_FIREFOX=1 on a machine where it starts.
+    ...(process.env.RUVIA_FIREFOX ? [{ name: 'firefox', use: { browserName: 'firefox' as const, viewport: { width: 1440, height: 900 } } }] : []),
+    { name: 'webkit', use: { browserName: 'webkit', viewport: { width: 1440, height: 900 } } },
+    { name: 'iphone-webkit', use: { ...devices['iPhone 15'] }, testMatch: ['compat.spec.ts'] },
+    { name: 'android-chrome', use: { ...devices['Pixel 7'], channel: 'chrome' }, testMatch: ['compat.spec.ts'] },
+  ],
+  webServer: { command: 'npm run build && npm run preview -- --port 4173 --strictPort', port: 4173, reuseExistingServer: false, timeout: 180_000 },
+});

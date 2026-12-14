@@ -1,7 +1,7 @@
 // IAIB mandatory features F1–F6, verified in a real browser against the production build, on a desktop
 // (1440×900) and a phone (390×844) viewport. Every step uses visible controls; nothing writes to storage
 // directly. "Today" is fixed at 14 Dec 2026, 10:00 local time.
-import { chromium, expect, test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -73,17 +73,20 @@ for (const vp of VIEWPORTS) {
       expect(saved.transactions).toHaveLength(4);
     });
 
-    test('F2 · records survive closing and reopening the browser', async ({ baseURL }) => {
+    test('F2 · records survive closing and reopening the browser', async ({ baseURL, browserName, playwright }, info) => {
+      // Same engine as the project under test (Chrome, Firefox or WebKit); the Chrome project uses the installed Chrome.
+      const engine = playwright[browserName];
+      const channel = info.project.use.channel;
       const dir = mkdtempSync(join(tmpdir(), 'ruvia-f2-'));
       try {
-        let ctx = await chromium.launchPersistentContext(dir, { channel: 'chrome', viewport: vp.viewport, baseURL });
+        let ctx = await engine.launchPersistentContext(dir, { channel, viewport: vp.viewport, baseURL });
         let page = ctx.pages()[0] || await ctx.newPage();
         await startAt(page);
         await addTx(page, { type: 'income', amount: '250', category: 'Rewards', date: day(-1), note: 'Quiz prize' });
         await addTx(page, { type: 'expense', amount: '60', category: 'Food and snacks', note: 'Samosa' });
         await ctx.close(); // the whole browser closes
 
-        ctx = await chromium.launchPersistentContext(dir, { channel: 'chrome', viewport: vp.viewport, baseURL });
+        ctx = await engine.launchPersistentContext(dir, { channel, viewport: vp.viewport, baseURL });
         page = ctx.pages()[0] || await ctx.newPage();
         await startAt(page, '/app/transactions');
         expect(await historyTitles(page)).toEqual(['Samosa', 'Quiz prize']);

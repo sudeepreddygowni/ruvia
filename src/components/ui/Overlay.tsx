@@ -5,6 +5,21 @@ import { useEffect, useId, useLayoutEffect, useRef, type FormEvent, type Keyboar
 import { prefersReducedMotion, riseIn } from '../../hooks/useReducedMotion';
 import { IconButton } from './Button';
 
+// Safari/WebKit (macOS and iOS) does not focus a button when it is clicked or tapped, so on opening a dialog
+// document.activeElement is <body> and focus could not return to the control that opened it. Remember the last
+// control pressed with a pointer and use it when nothing else has focus (RUVIA-003, found by the WebKit run).
+let lastPressed: HTMLElement | null = null;
+if (typeof document !== 'undefined') {
+  document.addEventListener('pointerdown', (e) => {
+    lastPressed = (e.target as Element | null)?.closest?.<HTMLElement>('button,a[href],input,select,summary,[tabindex]') ?? null;
+  }, true);
+}
+function openerElement(): HTMLElement | null {
+  const a = document.activeElement as HTMLElement | null;
+  if (a && a !== document.body) return a;
+  return lastPressed?.isConnected ? lastPressed : null;
+}
+
 function useModalBehaviour(onClose: () => void, initialFocus?: string) {
   const ref = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -12,7 +27,7 @@ function useModalBehaviour(onClose: () => void, initialFocus?: string) {
 
   useLayoutEffect(() => {
     const el = ref.current;
-    const back = document.activeElement as HTMLElement | null;
+    const back = openerElement();
     let tween: ReturnType<typeof riseIn> | null = null;
     if (el && !prefersReducedMotion()) tween = riseIn(el, 16, 0.26);
     const t = window.setTimeout(() => {

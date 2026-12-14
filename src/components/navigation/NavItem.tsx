@@ -9,7 +9,8 @@ interface NavItemProps {
   label: string;
   icon: IconName;
   active: boolean;
-  /** Bottom-bar variant: short label under the icon. */
+  /** Bottom-bar variant: short label under the icon. The accessible name starts with that visible word and adds
+   *  the full screen name (e.g. "Goals, Savings Studio"), so voice-control users can say what they see (WCAG 2.5.3). */
   short?: string;
 }
 
@@ -17,7 +18,7 @@ export function NavItem({ to, label, icon, active, short }: NavItemProps) {
   const navigate = useNavigate();
   if (short !== undefined) {
     return (
-      <button className={active ? 'on' : ''} onClick={() => navigate(to)} aria-current={active ? 'page' : undefined} aria-label={label}>
+      <button className={active ? 'on' : ''} onClick={() => navigate(to)} aria-current={active ? 'page' : undefined} aria-label={short === label ? label : `${short}, ${label}`}>
         <Icon name={icon} size={20} /><span>{short}</span>
       </button>
     );
