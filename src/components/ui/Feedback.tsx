@@ -48,7 +48,11 @@ export function Toast({ toast, onDismiss, duration }: ToastProps) {
       if (!box?.contains(document.activeElement)) return;
       queueMicrotask(() => {
         const a = document.activeElement;
-        if (!a || a === document.body) document.getElementById('rv-main')?.focus({ preventScroll: true });
+        const main = document.getElementById('rv-main');
+        if ((a && a !== document.body) || !main) return;
+        main.setAttribute('tabindex', '-1'); // focusable only for this move (see SkipLink.tsx for why)
+        main.addEventListener('blur', () => main.removeAttribute('tabindex'), { once: true });
+        main.focus({ preventScroll: true });
       });
     };
   }, [toast.id]);

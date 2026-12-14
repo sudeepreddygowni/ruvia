@@ -106,3 +106,26 @@ describe('theme storage', () => {
     expect(resolveDark('dark', false)).toBe(true);
   });
 });
+
+// RUVIA-003 security review: the exported CSV never lets a spreadsheet run a note as a formula.
+describe('CSV export formula protection', () => {
+  const tx = (note: string, i: number) => ({ id: 't' + i, date: '2026-12-0' + (i + 1), type: 'expense' as const, category: 'Food and snacks', amountPaise: 1000 + i, note, created: 1 + i });
+  test('cells starting with = + - @ tab or CR are prefixed with an apostrophe; quotes and line breaks are quoted', async () => {
+    const { toCSVExport } = await import('../../src/lib/import/csv.ts');
+    const notes = ['=1+1', '+SUM(A1)', '-2', '@cmd', '\tx', '\rx', 'say "hi", ok', 'line\nbreak', 'plain'];
+    const rows = toCSVExport(notes.map(tx)).split('\n');
+    expect(rows[0]).toBe('date,type,category,amount,note');
+    const body = toCSVExport(notes.map(tx));
+    expect(body).toContain(",'=1+1");
+    expect(body).toContain(",'+SUM(A1)");
+    expect(body).toContain(",'-2");
+    expect(body).toContain(",'@cmd");
+    expect(body).toContain(",'\tx");
+    expect(body).toContain(',"\'\rx"');
+    expect(body).toContain(',"say ""hi"", ok"');
+    expect(body).toContain(',"line\nbreak"');
+    expect(body).toMatch(/,plain$/m);
+    // No exported cell starts with a formula trigger.
+    for (const line of rows.slice(1)) for (const cell of line.split(',')) expect(cell).not.toMatch(/^[=+@]/);
+  });
+});

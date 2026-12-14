@@ -25,6 +25,7 @@ async function focusVisible(page: Page) {
 test('landing: skip link, theme switch and Open RUVIA by keyboard', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible(); // the landing route chunk has rendered
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: 'Skip to content' });
   await expect(skip).toBeFocused();
@@ -52,6 +53,9 @@ for (const vp of [{ name: 'desktop', width: 1440, height: 900 }, { name: 'phone'
     await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.locator('main#rv-main')).toBeFocused();
+    await page.keyboard.press('Tab'); // leaving it makes <main> non-focusable again (Safari focuses tabindex ancestors on tap)
+    await expect(page.locator('main#rv-main')).not.toHaveAttribute('tabindex');
+    await page.keyboard.press('Shift+Tab');
 
     // Add a transaction: dialog, amount, category with arrow keys, note, Enter.
     const add = page.getByRole('button', { name: 'Add transaction', exact: true }).filter({ visible: true }).first();

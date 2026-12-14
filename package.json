@@ -18,7 +18,8 @@
     "test:reference": "node reference/approved-v2.1/ruvia-v2-source/tests/finance-engine.test.js && node reference/approved-v2.1/ruvia-v2-source/tests/journey.test.js",
     "test:e2e": "playwright test",
     "screenshots": "playwright test --config playwright.screenshots.config.ts",
-    "test:cross": "playwright test --config playwright.cross.config.ts"
+    "test:cross": "playwright test --config playwright.cross.config.ts",
+    "images": "node scripts/optimise-images.mjs"
   },
   "dependencies": {
     "@fontsource/hanken-grotesk": "5.3.1",

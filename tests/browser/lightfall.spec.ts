@@ -83,3 +83,112 @@ test('canvas never blocks pointer input or text selection', async ({ page }) => 
   await page.keyboard.press('Tab');
   expect(await page.evaluate(() => document.activeElement?.closest('.top, .rx') !== null)).toBe(true);
 });
+
+// ---- RUVIA-003 lifecycle checks -------------------------------------------------------------------------
+
+test('rapid route changes leave exactly one canvas and one render loop', async ({ page }) => {
+  await page.goto('/');
+  test.skip((await webglRenderer(page)) === 'no WebGL2', 'No WebGL2');
+  for (let i = 0; i < 6; i++) {
+    await page.getByRole('link', { name: 'Open RUVIA' }).first().click();
+    await expect(page).toHaveURL(/\/app$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+  }
+  await expect(page.locator('.hero-lf')).toHaveAttribute('data-lightfall', 'webgl2');
+  await expect(page.locator('canvas')).toHaveCount(1);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(3000);
+  const m = await drawsPerFrame(page);
+  expect(m.perFrame).toBeGreaterThan(10);
+  expect(m.perFrame).toBeLessThan(18);
+});
+
+test('resize: the canvas follows the hero size and keeps one loop', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  test.skip((await webglRenderer(page)) === 'no WebGL2', 'No WebGL2');
+  const size = () => page.locator('.hero-lf').evaluate((box) => {
+    const c = box.querySelector('canvas')!;
+    return { css: [box.clientWidth, box.clientHeight], px: [c.width, c.height], ratio: c.width / box.clientWidth };
+  });
+  const a = await size();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(300);
+  const b = await size();
+  expect(b.css[0]).toBe(390);
+  expect(b.px[0]).toBe(Math.round(390 * b.ratio));
+  expect(b.px[1]).toBe(Math.round(b.css[1] * b.ratio));
+  expect(b.px[0]).toBeLessThan(a.px[0]);
+  await page.setViewportSize({ width: 844, height: 390 }); // landscape
+  await page.waitForTimeout(300);
+  expect((await size()).css[0]).toBe(844);
+  await page.waitForTimeout(800);
+  const m = await drawsPerFrame(page);
+  expect(m.perFrame).toBeGreaterThan(10);
+  expect(m.perFrame).toBeLessThan(18);
+});
+
+test('WebGL context loss stops drawing without errors; restore brings back one loop on the same canvas', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/');
+  test.skip((await webglRenderer(page)) === 'no WebGL2', 'No WebGL2');
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => {
+    const c = document.querySelector<HTMLCanvasElement>('.hero-lf canvas')!;
+    const ext = c.getContext('webgl2')!.getExtension('WEBGL_lose_context')!;
+    (window as unknown as { __lose: WEBGL_lose_context; __c: Element }).__lose = ext;
+    (window as unknown as { __c: Element }).__c = c;
+    ext.loseContext();
+  });
+  await page.waitForTimeout(300);
+  expect((await drawsPerFrame(page, 800)).perFrame).toBeLessThan(18); // never two loops
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible(); // the page itself is unaffected
+  await page.evaluate(() => (window as unknown as { __lose: WEBGL_lose_context }).__lose.restoreContext());
+  await expect(page.locator('.hero-lf')).toHaveAttribute('data-lightfall', 'webgl2');
+  await page.waitForTimeout(3000);
+  expect(await page.evaluate(() => (window as unknown as { __c: Element }).__c === document.querySelector('.hero-lf canvas'))).toBe(true);
+  await expect(page.locator('canvas')).toHaveCount(1);
+  const m = await drawsPerFrame(page);
+  expect(m.perFrame).toBeGreaterThan(10);
+  expect(m.perFrame).toBeLessThan(18);
+  expect(errors).toEqual([]);
+});
+
+test('hidden tab: no drawing while document.hidden, resumes when visible (simulated visibilitychange)', async ({ page }) => {
+  await page.goto('/');
+  test.skip((await webglRenderer(page)) === 'no WebGL2', 'No WebGL2');
+  await page.waitForTimeout(1500);
+  // Headless Chrome cannot background a tab, so this overrides document.hidden and fires the real event.
+  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+  await page.waitForTimeout(200);
+  expect((await drawsPerFrame(page, 800)).draws).toBe(0);
+  await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); });
+  await page.waitForTimeout(300);
+  expect((await drawsPerFrame(page)).perFrame).toBeGreaterThan(10);
+});
+
+test('reduced motion: Lightfall draws a still frame and runs no animation loop', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  test.skip((await webglRenderer(page)) === 'no WebGL2', 'No WebGL2');
+  await expect(page.locator('.hero-lf')).toHaveAttribute('data-lightfall', 'webgl2');
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => (window as unknown as { __draws: number }).__draws)).toBeGreaterThan(0); // a frame was drawn
+  expect((await drawsPerFrame(page, 1000)).draws).toBe(0); // but nothing keeps redrawing
+});
+
+test('opening the workspace directly never downloads the landing chunk or starts WebGL', async ({ page }) => {
+  const scripts: string[] = [];
+  page.on('request', (r) => { if (r.resourceType() === 'script') scripts.push(new URL(r.url()).pathname); });
+  await page.goto('/app/transactions');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Transactions');
+  await page.goto('/app');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your overview');
+  await page.waitForLoadState('networkidle');
+  expect(scripts.some((s) => /WorkspaceScreens-/.test(s))).toBe(true); // the workspace chunk did load (lazy route)
+  expect(scripts.filter((s) => /LandingPage-/.test(s))).toEqual([]);
+  expect(await page.evaluate(() => (window as unknown as { __gl2: number }).__gl2)).toBe(0);
+  await expect(page.locator('canvas')).toHaveCount(0);
+});

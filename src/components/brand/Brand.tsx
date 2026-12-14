@@ -8,6 +8,8 @@ export function BrandSymbol({ width = 40, height = 32 }: { width?: number; heigh
   return <img src={SYMBOL_SRC} alt="RUVIA" width={width} height={height} />;
 }
 
+// RUVIA-003: the full logo appears only in the landing footer and in Settings, so it loads when it nears the
+// viewport instead of competing with the hero for bandwidth (149 kB). The file itself is unchanged.
 export function FullLogo({ width, height }: { width: number; height: number }) {
-  return <img src={FULL_LOGO_SRC} alt="RUVIA logo" width={width} height={height} />;
+  return <img src={FULL_LOGO_SRC} alt="RUVIA logo" width={width} height={height} loading="lazy" decoding="async" />;
 }

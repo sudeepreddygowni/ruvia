@@ -5,8 +5,13 @@
 //   landing:   Hanken Grotesk 400/500/600, JetBrains Mono 400/500
 //   workspace: Hanken Grotesk 400/500/600/700, JetBrains Mono 400/500
 // Fontsource republishes the same Google Fonts files under the SIL Open Font License 1.1.
-// Only the latin and latin-ext subsets are kept (latin-ext carries the rupee sign U+20B9), with the
-// same unicode-range values Google Fonts uses, so a browser only downloads the files a page needs.
+// Only the latin and latin-ext subsets are kept, with the unicode-range values Google Fonts uses, so a browser
+// only downloads the files a page needs.
+//
+// RUVIA-003: neither family has a rupee sign (U+20B9) in any subset (checked in Chrome: tests/browser/fonts.spec.ts),
+// so ₹ is always drawn by the system font. The latin-ext range nevertheless includes U+20B9, which made every
+// page that shows an amount download the latin-ext files (about 35 kB) for nothing. U+20B9 is removed from the
+// latin-ext ranges below; nothing renders differently (verified pixel-identical before/after).
 //
 // Run after `npm install`: node scripts/copy-fonts.mjs
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -36,7 +41,11 @@ for (const f of families) {
     for (const sub of subsets) {
       const block = weightCss.match(new RegExp(`/\\* ${f.pkg}-${sub}-${w}-normal \\*/[\\s\\S]*?\\}`));
       if (!block) throw new Error(`Missing ${f.pkg} ${sub} ${w}`);
-      const range = block[0].match(/unicode-range:\s*([^;]+);/)[1];
+      let range = block[0].match(/unicode-range:\s*([^;]+);/)[1];
+      if (sub === 'latin-ext') {
+        if (!range.includes('U+20AD-20C0')) throw new Error(`Unexpected latin-ext range for ${f.pkg}: ${range}`);
+        range = range.replace('U+20AD-20C0', 'U+20AD-20B8,U+20BA-20C0'); // no U+20B9 glyph in these fonts
+      }
       const file = `${f.pkg}-${sub}-${w}-normal.woff2`;
       copyFileSync(join(pkgDir, 'files', file), join(outDir, file));
       css += `@font-face{font-family:'${f.family}';font-style:normal;font-display:swap;font-weight:${w};src:url(/fonts/${file}) format('woff2');unicode-range:${range}}\n`;

@@ -1,0 +1,3 @@
+# RUVIA is a static site with no private pages on the server (all records stay in the browser).
+User-agent: *
+Allow: /

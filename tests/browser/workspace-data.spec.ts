@@ -199,6 +199,7 @@ test.describe('phone and tablet layout', () => {
         expect(await horizontalOverflow(page), path).toBeLessThanOrEqual(0);
       }
       await page.goto('/app/transactions');
+      await expect(page.getByTestId('tx-count')).toHaveText('13 records, newest first'); // route chunk rendered (RUVIA-003 lazy routes)
       if (vp.width <= 760) {
         // Long page: the bar stays pinned while scrolling, and the last record can be scrolled clear of it.
         await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

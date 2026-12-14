@@ -1,14 +1,15 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// RUVIA-003 cross-browser run (`npm run test:cross`): the IAIB F1–F6 suite, the workspace data/recovery suite and
-// the browser-compatibility checks, on Playwright's Firefox and WebKit builds plus an emulated iPhone (WebKit) and
-// Android phone (Chrome). The main config (`npm run test:e2e`) already covers Google Chrome on the desktop.
+// RUVIA-003 cross-browser run (`npm run test:cross`): the IAIB F1–F6 suite, the workspace data/recovery suite, the
+// browser-compatibility checks, the axe audit (both themes), the Lightfall lifecycle checks and the viewport sweep
+// on Playwright's WebKit (and Firefox where it starts), plus the compatibility checks on an emulated iPhone (WebKit)
+// and Android phone (Chrome). The main config (`npm run test:e2e`) covers Google Chrome on the desktop.
 //
 // These are browser *engines* under Playwright, not the installed Safari app or physical phones: Playwright WebKit
 // is close to Safari's engine but is not Safari, and device emulation is not a real device.
 export default defineConfig({
   testDir: 'tests/browser',
-  testMatch: ['iaib-f1-f6.spec.ts', 'workspace-data.spec.ts', 'compat.spec.ts'],
+  testMatch: ['iaib-f1-f6.spec.ts', 'workspace-data.spec.ts', 'compat.spec.ts', 'a11y.spec.ts', 'lightfall.spec.ts', 'viewports.spec.ts'],
   fullyParallel: false,
   workers: 2,
   retries: 0,

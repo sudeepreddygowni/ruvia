@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { BrandSymbol } from '../components/brand/Brand';
 import { NavItem } from '../components/navigation/NavItem';
+import { SkipLink } from '../components/navigation/SkipLink';
 import { Button, IconButton } from '../components/ui/Button';
 import { Icon } from '../components/ui/Icon';
 import type { IconName } from '../components/ui/icons';
@@ -58,7 +59,7 @@ function WorkspaceShell() {
   return (
     <>
       {/* RUVIA-003: skip link (WCAG 2.4.1); hidden until it receives keyboard focus. */}
-      <a href="#rv-main" className="sr-only skip" onClick={(e) => { e.preventDefault(); document.getElementById('rv-main')?.focus(); }}>Skip to content</a>
+      <SkipLink target="rv-main" />
       <header className="rv-head">
         <Link className="rv-logo" to="/" aria-label="Ruvia · Workspace, RUVIA home"><BrandSymbol /><span className="mono hide-m">Ruvia · Workspace</span></Link>
         {ledger.derived.sampleCount > 0 && <span className="chip sample hide-m" title="Fictional sample records are loaded">SAMPLE DATA</span>}
@@ -87,7 +88,7 @@ function WorkspaceShell() {
         </aside>
 
         <div className="rv-main">
-          <main className="content" id="rv-main" tabIndex={-1}><StorageBanners /><Outlet /></main>
+          <main className="content" id="rv-main"><StorageBanners /><Outlet /></main>
           <nav className="bnav" aria-label="Main">
             {NAV_MAIN.slice(0, 2).map((n) => <NavItem key={n.to} to={n.to} label={n.label} short={n.short} icon={n.icon} active={path === n.to} />)}
             <button className="add" onClick={ui.openAdd} aria-label="Add transaction"><Icon name="plus" size={20} /><span>Add</span></button>

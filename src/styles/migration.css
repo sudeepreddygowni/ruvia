@@ -32,6 +32,6 @@
 /* RUVIA-003 · Skip links (WCAG 2.4.1, 2.4.7). The approved landing page had a "Skip to content" link that stayed
    clipped even when focused, so keyboard users could not see where focus was; the workspace had none. Both are
    invisible until they receive keyboard focus, then appear at the top left in the approved ink/paper colours.
-   main elements get tabindex="-1" so focus really moves there; they show no outline when focused this way. */
+   The skip link makes <main> focusable only while moving focus there (SkipLink.tsx); it shows no outline then. */
 :where(.rx, .rv) .skip:focus-visible{position:fixed;left:12px;top:12px;z-index:200;width:auto;height:auto;clip:auto;overflow:visible;white-space:nowrap;padding:10px 14px;background:var(--ink);color:var(--bg);font:500 14px "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;outline:2px solid var(--brand);outline-offset:2px}
 :where(.rx, .rv) main[tabindex="-1"]:focus{outline:none}

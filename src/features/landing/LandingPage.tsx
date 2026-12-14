@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { useLayoutEffect, useRef } from 'react';
+import { SkipLink } from '../../components/navigation/SkipLink';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { prefersReducedMotion } from '../../hooks/useReducedMotion';
 import { useTheme } from '../../hooks/useTheme';
@@ -38,9 +39,9 @@ export function LandingPage() {
 
   return (
     <div className={'rx' + (dark ? ' dark' : '')}>
-      <a href="#main" className="sr-only skip">Skip to content</a>
+      <SkipLink target="main" />
       <PublicNavigation navRef={navRef} />
-      <main id="main" tabIndex={-1}>
+      <main id="main">
         <LightfallHero h1Ref={h1Ref} subRef={subRef} actRef={actRef} />
         <ProductShowcase />
         <ProblemManifesto />

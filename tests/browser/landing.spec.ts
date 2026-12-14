@@ -20,6 +20,7 @@ test.describe('landing page', () => {
 
   test('3. the actual RUVIA logo files load (symbol in the nav, full logo in the footer)', async ({ page }) => {
     await page.goto('/');
+    await page.locator('.foot .plate img').scrollIntoViewIfNeeded(); // RUVIA-003: the footer logo loads lazily
     const sizes = await page.evaluate(async () => {
       const imgs = [document.querySelector<HTMLImageElement>('.top .logo img')!, document.querySelector<HTMLImageElement>('.foot .plate img')!];
       await Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.onload = r; i.onerror = r; }))));
@@ -194,10 +195,19 @@ test('product showcase shows the real workspace capture for each theme', async (
     await page.emulateMedia({ colorScheme: theme });
     await page.goto('/#product');
     const img = page.locator('#product figure img');
-    await expect(img).toHaveAttribute('src', `/images/workspace-${theme}.png`);
+    await expect(img).toHaveAttribute('src', `/images/workspace-${theme}.png`); // the original capture stays as the fallback
+    // RUVIA-003: the browser loads a WebP copy of the same capture, full or half size depending on the screen.
+    await expect(page.locator('#product picture source')).toHaveAttribute('srcset', `/images/workspace-${theme}.1426.webp 1426w, /images/workspace-${theme}.webp 2852w`);
+    await expect(img).toHaveAttribute('loading', 'lazy');
     await img.scrollIntoViewIfNeeded();
-    const size = await img.evaluate(async (i: HTMLImageElement) => { await i.decode(); return [i.naturalWidth, i.naturalHeight]; });
-    expect(size).toEqual([2852, 1840]);
+    // Pixel size of the file itself (naturalWidth is divided by the srcset density, so it reports CSS pixels).
+    const got = await img.evaluate(async (i: HTMLImageElement) => {
+      await i.decode();
+      const bmp = await createImageBitmap(await (await fetch(i.currentSrc)).blob());
+      return { src: new URL(i.currentSrc).pathname, size: [bmp.width, bmp.height] };
+    });
+    expect(got.src).toMatch(new RegExp(`^/images/workspace-${theme}(\\.1426)?\\.webp$`));
+    expect(got.size).toEqual(got.src.includes('.1426.') ? [1426, 920] : [2852, 1840]);
     await expect(img).toHaveAttribute('alt', /available balance ₹2,450, money received ₹4,500, money spent ₹2,050.*49%/);
     await expect(page.locator('#product')).not.toContainText(/PLACEHOLDER/i);
   }
