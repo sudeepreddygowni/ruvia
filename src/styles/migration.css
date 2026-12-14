@@ -11,3 +11,14 @@
 @container rv (max-width: 760px){
   :where(.rv) .rv-main > .content{flex:1 0 auto}
 }
+
+/* RUVIA-003 · Dialogs on phones with browser toolbars and on-screen keyboards. The approved sheet limits its height
+   with vh (92vh on phones, 88vh on desktop). On iOS Safari and Android Chrome, vh is measured with the toolbars
+   hidden, so a tall form (Add transaction) could reach above the visible screen, hiding its title and Close button.
+   dvh follows the space actually visible; browsers without dvh keep the approved vh value. With
+   interactive-widget=resizes-content (index.html), Android Chrome also shrinks that space when the keyboard opens,
+   so the sheet stays above the keyboard and scrolls inside. Same values, same look. */
+:where(.rv) .dlg{max-height:88vh;max-height:88dvh}
+@container rv (max-width: 760px){
+  :where(.rv) .dlg{max-height:92vh;max-height:92dvh}
+}

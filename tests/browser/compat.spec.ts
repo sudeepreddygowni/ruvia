@@ -68,6 +68,13 @@ test('phone sheet and desktop dialog fit inside the visible viewport', async ({ 
   expect(box.bottom).toBeLessThanOrEqual(box.vh + 0.5);
   if (isPhone(page)) expect(Math.round(box.bottom)).toBe(box.vh); // bottom sheet
   await expect(page.getByRole('dialog', { name: 'Add transaction' }).getByRole('button', { name: 'Close' })).toBeInViewport();
+  // The height limit follows the visible viewport (dvh), so toolbars and the Android keyboard cannot push the sheet's
+  // top off screen. Emulators have no toolbars, so the rule itself is checked; a real phone is on the owner checklist.
+  const rules = await page.evaluate(() => [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } })
+    .flatMap((r) => (r instanceof CSSContainerRule ? [...r.cssRules] : [r])).map((r) => r.cssText).filter((t) => t.includes('.dlg') && t.includes('dvh')));
+  expect(rules.join(' ')).toMatch(/max-height: 88dvh/);
+  expect(rules.join(' ')).toMatch(/max-height: 92dvh/);
+  expect(await page.locator('meta[name=viewport]').getAttribute('content')).toContain('interactive-widget=resizes-content');
 });
 
 test('CSV export and JSON backup download as files; the backup restores', async ({ page }) => {
