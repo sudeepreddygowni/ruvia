@@ -1,0 +1,208 @@
+[
+  {
+    "state": "overview (empty)",
+    "rule": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+      "a"
+    ]
+  },
+  {
+    "state": "transactions (empty)",
+    "rule": "heading-order",
+    "impact": "moderate",
+    "help": "Heading levels should only increase by one",
+    "targets": [
+      "h3"
+    ]
+  },
+  {
+    "state": "transactions (empty)",
+    "rule": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+      "a"
+    ]
+  },
+  {
+    "state": "add dialog (validation errors)",
+    "rule": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+      "a"
+    ]
+  },
+  {
+    "state": "add dialog (filled)",
+    "rule": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+      "a"
+    ]
+  },
+  {
+    "state": "overview (sample data)",
+    "rule": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+      "a",
+      "li:nth-child(1) > button",
+      "li:nth-child(2) > button",
+      "li:nth-child(3) > button",
+      "li:nth-child(4) > button"
+    ]
+  },
+  {
+    "state": "transactions",
+    "rule": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+      "a"
+    ]
+  },
+  {
+    "state": "savings studio",
+    "rule": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+      "a"
+    ]
+  },
+  {
+    "state": "insights",
+    "rule": "heading-order",
+    "impact": "moderate",
+    "help": "Heading levels should only increase by one",
+    "targets": [
+      "section[aria-labelledby=\"i1\"] > h3"
+    ]
+  },
+  {
+    "state": "insights",
+    "rule": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+      "a"
+    ]
+  },
+  {
+    "state": "settings",
+    "rule": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+      ".rv-logo"
+    ]
+  },
+  {
+    "state": "transactions (active filters)",
+    "rule": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+      "a"
+    ]
+  },
+  {
+    "state": "detail drawer",
+    "rule": "aria-allowed-role",
+    "impact": "minor",
+    "help": "ARIA role should be appropriate for the element",
+    "targets": [
+      ".dr"
+    ]
+  },
+  {
+    "state": "detail drawer",
+    "rule": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+      "a"
+    ]
+  },
+  {
+    "state": "edit dialog",
+    "rule": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+      "a"
+    ]
+  },
+  {
+    "state": "delete confirmation",
+    "rule": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+      "a"
+    ]
+  },
+  {
+    "state": "toast with Undo",
+    "rule": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+      "a"
+    ]
+  },
+  {
+    "state": "goal dialog",
+    "rule": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+      "a"
+    ]
+  },
+  {
+    "state": "capture (start)",
+    "rule": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+      ".rv-logo"
+    ]
+  },
+  {
+    "state": "capture (import review)",
+    "rule": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+      ".rv-logo"
+    ]
+  },
+  {
+    "state": "help dialog",
+    "rule": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+      "a",
+      "li:nth-child(1) > button",
+      "li:nth-child(2) > button",
+      "li:nth-child(3) > button",
+      "li:nth-child(4) > button"
+    ]
+  },
+  {
+    "state": "storage recovery (corrupt data)",
+    "rule": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "targets": [
+      ".rv-logo"
+    ]
+  }
+]

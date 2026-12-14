@@ -6,10 +6,15 @@ import type { GoalView, TxView } from './viewModels';
 
 /** One record as a row button (.row): opens the detail drawer. */
 export function TxRow({ t, onOpen, withSample }: { t: TxView; onOpen: () => void; withSample?: boolean }) {
+  const sample = withSample && t.sample;
+  // RUVIA-003 (WCAG 2.5.3 Label in Name): the name follows the visible text in order (title, SAMPLE, category, date,
+  // amount) and then says which way the money went. Previously it skipped the category and the SAMPLE tag.
+  const label = `${t.title}${sample ? ', sample' : ''}, ${t.category}, ${t.dateText}, ${t.amtText} (${t.typeText.toLowerCase()})`;
   return (
-    <button className={t.rowCls} onClick={onOpen} aria-label={t.aria}>
-      <span className={t.iconCls}><Icon name={t.icon} size={16} round /></span>
-      <span style={{ minWidth: 0 }}><span className="d">{t.title}{withSample && t.sample && <span className="smp">SAMPLE</span>}</span><span className="m">{t.category} · {t.dateText}</span></span>
+    <button className={t.rowCls} onClick={onOpen} aria-label={label}>
+      <span className={t.iconCls}><Icon name={t.icon} size={16} round /></span>{' '}
+      {/* U+200B keeps the title and the SAMPLE tag as separate words for assistive tech without adding visible space. */}
+      <span style={{ minWidth: 0 }}><span className="d">{t.title}{sample && <>{'\u200B'}<span className="smp">SAMPLE</span></>}</span>{' '}<span className="m">{t.category} · {t.dateText}</span></span>{' '}
       <span className={t.amtCls}>{t.amtText}</span>
     </button>
   );

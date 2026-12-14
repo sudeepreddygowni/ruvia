@@ -130,7 +130,7 @@ export function categoryView(sum: Summary, hot: string | null) {
   const share = (paise: number) => pctOf(paise, sum.expense);
   const cats: CatView[] = sum.cats.map((c) => ({
     name: c.name, color: c.color, amtText: inr(c.paise), pctText: Math.round(share(c.paise)) + '%', pctBar: share(c.paise).toFixed(1),
-    cls: hot === c.name ? 'hot' : '', aria: c.name + ': ' + inr(c.paise) + ', ' + Math.round(share(c.paise)) + '% of spending. Show transactions.',
+    cls: hot === c.name ? 'hot' : '', aria: c.name + ' ' + inr(c.paise) + ' ' + Math.round(share(c.paise)) + '% of spending. Show transactions.', // RUVIA-003: visible text first (WCAG 2.5.3)
   }));
   const segs: SegView[] = sum.cats.map((c) => {
     const len = share(c.paise) / 100 * C, gap = sum.cats.length > 1 ? 2.5 : 0, l = Math.max(0.01, len - gap);

@@ -22,7 +22,7 @@ export function InsightsScreen() {
       <div className="ins">
         <section className="card" aria-labelledby="i1" data-testid="insight-share">
           <span className="tag t-brand" id="i1">SPENDING PATTERN</span>
-          <h3>{ins.shareLead}</h3>
+          <h2>{ins.shareLead}</h2>
           {sum.expense > 0 && (
             <>
               <div className="bars">{cats.map((c) => <div className="bar" key={c.name}><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span><span className="tr"><span className="fl" style={{ width: c.pctBar + '%', background: c.color }}></span></span><span className="num mono" style={{ textAlign: 'right' }}>{c.pctText}</span></div>)}</div>
@@ -33,18 +33,18 @@ export function InsightsScreen() {
         </section>
         <section className="card" aria-labelledby="i2">
           <span className="tag t-brand" id="i2">SAVINGS PROGRESS</span>
-          <h3>{ins.goalLead}</h3>
+          <h2>{ins.goalLead}</h2>
           {hasGoal && <div className="ask"><span className="qs">Calculation</span><code>{ins.goalCalc}</code></div>}
           {!hasGoal && <div><button className="btn" onClick={ui.openGoalNew}>Set a goal</button></div>}
         </section>
         <section className="card" aria-labelledby="i3" data-testid="insight-daily">
           <span className="tag t-amb" id="i3">DAILY REQUIREMENT · DATE-BASED</span>
-          <h3>{ins.dailyLead}</h3>
+          <h2>{ins.dailyLead}</h2>
           {ins.dailyCalcShow && <div className="ask"><span className="qs">Calculation · today is {fmtDate(ledger.today)}</span><code>{ins.dailyCalc}</code></div>}
         </section>
         <section className="card" aria-labelledby="i4">
           <span className="tag t-brand" id="i4">WEEKLY COMPARISON</span>
-          <h3>{ins.weekLead}</h3>
+          <h2>{ins.weekLead}</h2>
           <div className="wk"><div><span className="mono mut">LAST 7 DAYS · {ins.curRange}</span><div className="num" style={{ fontSize: '22px', fontWeight: 500 }}>{ins.curText}</div></div><div><span className="mono mut">7 DAYS BEFORE · {ins.prevRange}</span><div className="num" style={{ fontSize: '22px', fontWeight: 500 }}>{ins.prevText}</div></div></div>
           <div className="ask"><span className="qs">Calculation</span><code>{ins.weekCalc}</code></div>
         </section>

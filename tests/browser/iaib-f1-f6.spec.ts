@@ -190,7 +190,7 @@ for (const vp of VIEWPORTS) {
       await goTo(page, 'Overview');
       expect(await figures(page)).toEqual({ balance: '₹2,450', income: '₹4,500', expense: '₹2,050' });
       // A category chosen on Overview opens a filtered history.
-      await page.locator('.legend').getByRole('button', { name: /^Travel:/ }).click();
+      await page.locator('.legend').getByRole('button', { name: /^Travel ₹/ }).click();
       await expect(page.getByRole('heading', { level: 1 })).toHaveText('Transactions');
       await expect(count).toHaveText('Showing 2 of 13 records');
     });

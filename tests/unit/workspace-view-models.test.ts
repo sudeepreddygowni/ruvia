@@ -95,7 +95,12 @@ describe('workspace view models match V2.1 renderVals()', () => {
       for (const hot of [null, sum.cats[0]?.name ?? null]) {
         const o = hot ? original({ txs: ds.txs, goal: ds.goal, hoverCat: hot }).v : v;
         const cv = categoryView(sum, hot);
-        expect(cv.cats).toEqual(strip(o.cats));
+        // RUVIA-003 (documented difference): the legend button's accessible name now starts with its visible text
+        // (WCAG 2.5.3 Label in Name). V2.1 "Food and snacks: ₹820, 40% of spending. Show transactions." becomes
+        // "Food and snacks ₹820 40% of spending. Show transactions."; the words and numbers are otherwise identical.
+        const v3aria = (a: string) => a.replace(/^(.*?): (₹[0-9,.]+), (\d+% of spending\. Show transactions\.)$/, '$1 $2 $3');
+        expect(cv.cats).toEqual(strip(o.cats).map((c: { aria: string }) => ({ ...c, aria: v3aria(c.aria) })));
+        for (const c of cv.cats) expect(c.aria.startsWith(`${c.name} ${c.amtText} ${c.pctText}`)).toBe(true);
         expect(cv.segs.map(({ name, ...s }) => { void name; return s; })).toEqual(strip(o.segs));
         expect(cv.center).toEqual(o.center);
         expect(cv.chartSummary).toBe(o.chartSummary);

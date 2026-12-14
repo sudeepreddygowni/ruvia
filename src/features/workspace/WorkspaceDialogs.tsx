@@ -58,7 +58,7 @@ export function TxDialog({ editingId, initial }: { editingId: string | null; ini
       <div className={'fld' + (errors.amount ? ' bad' : '')}>
         <label htmlFor="tx-amt">Amount</label>
         <div className="amtrow"><span aria-hidden="true">₹</span><input id="tx-amt" type="text" inputMode="decimal" autoComplete="off" placeholder="0.00" value={form.amount}
-          onChange={(e) => set({ amount: e.target.value }, 'amount')} aria-invalid={errors.amount ? 'true' : 'false'} aria-describedby="tx-amt-err" /></div>
+          onChange={(e) => set({ amount: e.target.value }, 'amount')} aria-invalid={errors.amount ? 'true' : 'false'} aria-describedby={errors.amount ? 'tx-amt-err' : undefined} /></div>
         {errors.amount && <span className="err" id="tx-amt-err">{errors.amount}</span>}
       </div>
       <fieldset className={'fld' + (errors.category ? ' bad' : '')} style={{ margin: 0, padding: 0 }} aria-describedby={errors.category ? 'tx-cat-err' : undefined}>
@@ -77,7 +77,7 @@ export function TxDialog({ editingId, initial }: { editingId: string | null; ini
         <div className={'fld' + (errors.date ? ' bad' : '')}>
           <label htmlFor="tx-date">Date</label>
           <input id="tx-date" type="date" max={ledger.today} value={form.date} onChange={(e) => set({ date: e.target.value }, 'date')}
-            aria-invalid={errors.date ? 'true' : 'false'} aria-describedby="tx-date-err" />
+            aria-invalid={errors.date ? 'true' : 'false'} aria-describedby={errors.date ? 'tx-date-err' : undefined} />
           {errors.date && <span className="err" id="tx-date-err">{errors.date}</span>}
         </div>
         <div className="fld">

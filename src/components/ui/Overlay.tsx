@@ -109,13 +109,13 @@ export function Drawer({ title, onClose, children, closeLabel = 'Close details' 
   return (
     <>
       <div className="scrim" onClick={onClose} />
-      <aside className="dr" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={ref} onKeyDown={onKeyDown}>
+      <div className="dr" role="dialog" aria-modal="true" aria-labelledby={titleId} ref={ref} onKeyDown={onKeyDown}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h2 id={titleId}>{title}</h2>
           <IconButton icon="x" label={closeLabel} size={16} onClick={onClose} />
         </div>
         {children}
-      </aside>
+      </div>
     </>
   );
 }

@@ -120,7 +120,7 @@ test('pointer and touch: chart legend, bottom navigation and drawer', async ({ p
   await page.getByRole('button', { name: 'Load sample data' }).first().click();
   await expect(page.getByTestId('balance').locator('.sr-only')).toHaveText('₹2,450');
   const tap = (l: ReturnType<Page['locator']>) => (hasTouch ? l.tap() : l.click());
-  await tap(page.locator('.legend').getByRole('button', { name: /^Entertainment:/ }));
+  await tap(page.locator('.legend').getByRole('button', { name: /^Entertainment ₹/ }));
   await expect(page.getByTestId('tx-count')).toHaveText('Showing 2 of 13 records');
   if (isPhone(page)) {
     const nav = page.getByRole('navigation', { name: 'Main' });

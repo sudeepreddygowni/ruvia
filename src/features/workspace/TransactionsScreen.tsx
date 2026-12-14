@@ -50,14 +50,14 @@ export function TransactionsScreen() {
           {fv.active && <button className="btn s" onClick={ui.clearFilters}>Clear filters</button>}
         </div>
         {fv.chips.length > 0 && (
-          <div className="frow2" aria-label="Active filters">
+          <div className="frow2" role="group" aria-label="Active filters">
             {fv.chips.map((c) => <button key={c.aria} className="chip" onClick={() => ui.setFilter(c.clear)} aria-label={c.aria + ': ' + c.label}>{c.label}<Icon name="x" size={12} strokeWidth={2} square={false} /></button>)}
           </div>
         )}
       </section>
       <p className="mono mut" style={{ marginTop: '-12px' }}>Filters change this list only. Overview totals always include every record.</p>
-      {noTx && <div className="empty"><h3>No transactions yet</h3><p>An empty ledger is a starting point, not an error. Add what you received or spent today.</p><div className="acts"><button className="btn" onClick={ui.openAdd}>Add transaction</button><button className="btn g" onClick={() => ui.go('/app/capture')}>Import a CSV</button><button className="btn s" onClick={ui.loadSample}>Load sample data</button></div></div>}
-      {fv.none && <div className="empty"><h3>{fv.noneTitle}</h3><p>{fv.noneMsg}</p><div className="acts"><button className="btn g" onClick={ui.clearFilters}>Clear filters</button></div></div>}
+      {noTx && <div className="empty"><h2>No transactions yet</h2><p>An empty ledger is a starting point, not an error. Add what you received or spent today.</p><div className="acts"><button className="btn" onClick={ui.openAdd}>Add transaction</button><button className="btn g" onClick={() => ui.go('/app/capture')}>Import a CSV</button><button className="btn s" onClick={ui.loadSample}>Load sample data</button></div></div>}
+      {fv.none && <div className="empty"><h2>{fv.noneTitle}</h2><p>{fv.noneMsg}</p><div className="acts"><button className="btn g" onClick={ui.clearFilters}>Clear filters</button></div></div>}
       {fv.some && (
         <>
           <div className="t-wrap scroll-x">

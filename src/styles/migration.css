@@ -22,3 +22,9 @@
 @container rv (max-width: 760px){
   :where(.rv) .dlg{max-height:92vh;max-height:92dvh}
 }
+
+/* RUVIA-003 · Heading levels (axe heading-order). The Insights finding titles and the empty Transactions message were
+   h3 directly under the page h1. They are now h2; these rules give them exactly the approved h3 styles
+   (.ins h3 / .empty h3 in workspace.css), so nothing changes visually. "Money basics" (.ch h2) is not matched. */
+:where(.rv) .ins .card > h2{font-size:22px;font-weight:500;letter-spacing:-.025em;line-height:1.25}
+:where(.rv) .empty > h2{color:var(--ink);font-size:18px;font-weight:500;letter-spacing:-.02em}

@@ -1,0 +1,842 @@
+[
+  {
+    "state": "landing",
+    "target": ".ln:nth-child(1) > .in",
+    "text": "Make every rupee",
+    "ratio": 18.76,
+    "minRatio": 18.6,
+    "need": 3
+  },
+  {
+    "state": "landing",
+    "target": ".ln:nth-child(2) > .in",
+    "text": "meaningful.",
+    "ratio": 18.76,
+    "minRatio": 18.6,
+    "need": 3
+  },
+  {
+    "state": "landing",
+    "target": ".sub",
+    "text": "Track your money. Understand y",
+    "ratio": 6.69,
+    "minRatio": 6.19,
+    "need": 4.5
+  },
+  {
+    "state": "landing",
+    "target": ".act > .btn.l[href$=\"app\"]",
+    "text": "Open RUVIA",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "landing",
+    "target": ".act > .mut.mono",
+    "text": "No account required.",
+    "ratio": 6.69,
+    "minRatio": 4.32,
+    "need": 4.5
+  },
+  {
+    "state": "landing",
+    "target": ".wrap > .btn.l[href$=\"app\"]",
+    "text": "Open RUVIA",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "overview (empty)",
+    "target": ".hide-m.btn[type=\"button\"]",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "overview (empty)",
+    "target": ".block",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "overview (empty)",
+    "target": ".qa > .btn:nth-child(1)",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "overview (empty)",
+    "target": ".qa > .g.btn",
+    "text": "Import statement",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "overview (empty)",
+    "target": ".s",
+    "text": "Load sample data",
+    "ratio": 18.76,
+    "minRatio": 13.86,
+    "need": 4.5
+  },
+  {
+    "state": "overview (empty)",
+    "target": "section[aria-labelledby=\"h-goal\"] > .empty > .acts > .btn",
+    "text": "Set a goal",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "overview (empty)",
+    "target": "section[aria-labelledby=\"h-rec\"] > .empty > .acts > .btn:nth-child(1)",
+    "text": "Add your first transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "overview (empty)",
+    "target": ".acts > .g.btn",
+    "text": "Load sample data",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "transactions (empty)",
+    "target": ".hide-m.btn[type=\"button\"]",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "transactions (empty)",
+    "target": ".block",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "transactions (empty)",
+    "target": ".ph > .acts > .g.btn",
+    "text": "Import",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "transactions (empty)",
+    "target": ".ph > .acts > .btn:nth-child(2)",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "transactions (empty)",
+    "target": ".empty > .acts > .btn:nth-child(1)",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "transactions (empty)",
+    "target": ".empty > .acts > .g.btn",
+    "text": "Import a CSV",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "transactions (empty)",
+    "target": ".s",
+    "text": "Load sample data",
+    "ratio": 18.76,
+    "minRatio": 13.86,
+    "need": 4.5
+  },
+  {
+    "state": "add dialog (validation errors)",
+    "target": ".amtrow > span",
+    "text": "₹",
+    "ratio": 6.83,
+    "minRatio": 5.55,
+    "need": 3
+  },
+  {
+    "state": "add dialog (validation errors)",
+    "target": ".g.btn[type=\"button\"]",
+    "text": "Cancel",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "add dialog (validation errors)",
+    "target": "button[type=\"submit\"]",
+    "text": "Save transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "add dialog (filled)",
+    "target": ".amtrow > span",
+    "text": "₹",
+    "ratio": 6.83,
+    "minRatio": 5.35,
+    "need": 3
+  },
+  {
+    "state": "add dialog (filled)",
+    "target": ".g.btn[type=\"button\"]",
+    "text": "Cancel",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "add dialog (filled)",
+    "target": "button[type=\"submit\"]",
+    "text": "Save transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "overview (sample data)",
+    "target": ".hide-m.btn[type=\"button\"]",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "overview (sample data)",
+    "target": ".block",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "overview (sample data)",
+    "target": ".qa > .btn:nth-child(1)",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "overview (sample data)",
+    "target": ".g",
+    "text": "Import statement",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "transactions",
+    "target": ".hide-m.btn[type=\"button\"]",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "transactions",
+    "target": ".block",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "transactions",
+    "target": ".g",
+    "text": "Import",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "transactions",
+    "target": ".btn:nth-child(2)",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "transactions",
+    "target": "#f-q",
+    "text": "",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "transactions",
+    "target": "#f-cat",
+    "text": "All categoriesPocket moneyGift",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "transactions",
+    "target": "#f-range",
+    "text": "All timeTodayLast 7 daysThis m",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "transactions",
+    "target": ".chip:nth-child(1)",
+    "text": "All",
+    "ratio": 17.1,
+    "minRatio": 17.1,
+    "need": 4.5
+  },
+  {
+    "state": "transactions",
+    "target": ".frow2 > .chip:nth-child(2)",
+    "text": "Money in",
+    "ratio": 18.76,
+    "minRatio": 13.86,
+    "need": 4.5
+  },
+  {
+    "state": "transactions",
+    "target": ".chip:nth-child(3)",
+    "text": "Money out",
+    "ratio": 18.76,
+    "minRatio": 13.86,
+    "need": 4.5
+  },
+  {
+    "state": "transactions",
+    "target": "b",
+    "text": "13 records, newest first",
+    "ratio": 18.76,
+    "minRatio": 6.17,
+    "need": 4.5
+  },
+  {
+    "state": "savings studio",
+    "target": ".hide-m.btn[type=\"button\"]",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "savings studio",
+    "target": ".block",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "savings studio",
+    "target": ".g",
+    "text": "Edit goal",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "savings studio",
+    "target": ".acts > .s.btn",
+    "text": "Remove goal",
+    "ratio": 18.76,
+    "minRatio": 13.86,
+    "need": 4.5
+  },
+  {
+    "state": "savings studio",
+    "target": "text[x=\"20.0\"]",
+    "text": "START",
+    "ratio": 18.76,
+    "minRatio": 5.05,
+    "need": 4.5
+  },
+  {
+    "state": "savings studio",
+    "target": "text[x=\"159.3\"]",
+    "text": "25%",
+    "ratio": 18.76,
+    "minRatio": 5.25,
+    "need": 4.5
+  },
+  {
+    "state": "savings studio",
+    "target": "text[x=\"297.4\"]",
+    "text": "50%",
+    "ratio": 18.76,
+    "minRatio": 5.46,
+    "need": 4.5
+  },
+  {
+    "state": "savings studio",
+    "target": "text[x=\"441.5\"]",
+    "text": "75%",
+    "ratio": 18.76,
+    "minRatio": 5.32,
+    "need": 4.5
+  },
+  {
+    "state": "savings studio",
+    "target": "text[x=\"580.0\"]",
+    "text": "100%",
+    "ratio": 18.76,
+    "minRatio": 5.18,
+    "need": 4.5
+  },
+  {
+    "state": "savings studio",
+    "target": ".s.btn:nth-child(1)",
+    "text": "Use required ₹102/day",
+    "ratio": 18.76,
+    "minRatio": 13.86,
+    "need": 4.5
+  },
+  {
+    "state": "savings studio",
+    "target": "div:nth-child(7) > .s.btn:nth-child(2)",
+    "text": "Reset",
+    "ratio": 18.76,
+    "minRatio": 13.86,
+    "need": 4.5
+  },
+  {
+    "state": "insights",
+    "target": ".btn.hide-m[type=\"button\"]",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "insights",
+    "target": ".block",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "insights",
+    "target": ".s",
+    "text": "Inspect food and snacks record",
+    "ratio": 18.76,
+    "minRatio": 13.86,
+    "need": 4.5
+  },
+  {
+    "state": "settings",
+    "target": ".hide-m.btn[type=\"button\"]",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "settings",
+    "target": ".block",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "settings",
+    "target": ".g",
+    "text": "Load",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "settings",
+    "target": "section[aria-labelledby=\"s2\"] > .sr:nth-child(3) > .s.btn",
+    "text": "Remove",
+    "ratio": 18.76,
+    "minRatio": 13.86,
+    "need": 4.5
+  },
+  {
+    "state": "settings",
+    "target": "a[download=\"ruvia-transactions.csv\"]",
+    "text": "Export CSV",
+    "ratio": 18.76,
+    "minRatio": 13.86,
+    "need": 4.5
+  },
+  {
+    "state": "settings",
+    "target": "a[download=\"ruvia-backup.json\"]",
+    "text": "Download",
+    "ratio": 18.76,
+    "minRatio": 13.86,
+    "need": 4.5
+  },
+  {
+    "state": "settings",
+    "target": ".sr:nth-child(4) > label",
+    "text": "Choose file",
+    "ratio": 18.76,
+    "minRatio": 13.86,
+    "need": 4.5
+  },
+  {
+    "state": "settings",
+    "target": ".bad",
+    "text": "Delete all",
+    "ratio": 6.57,
+    "minRatio": 6.57,
+    "need": 4.5
+  },
+  {
+    "state": "transactions (active filters)",
+    "target": ".hide-m.btn[type=\"button\"]",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "transactions (active filters)",
+    "target": ".block",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "transactions (active filters)",
+    "target": ".g",
+    "text": "Import",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "transactions (active filters)",
+    "target": ".btn:nth-child(2)",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "transactions (active filters)",
+    "target": ".s",
+    "text": "Clear filters",
+    "ratio": 18.76,
+    "minRatio": 13.86,
+    "need": 4.5
+  },
+  {
+    "state": "detail drawer",
+    "target": "div:nth-child(4) > .btn:nth-child(1)",
+    "text": "Edit",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "detail drawer",
+    "target": "div:nth-child(4) > .g.btn",
+    "text": "Delete",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "edit dialog",
+    "target": ".amtrow > span[aria-hidden=\"true\"]",
+    "text": "₹",
+    "ratio": 6.83,
+    "minRatio": 5.35,
+    "need": 3
+  },
+  {
+    "state": "edit dialog",
+    "target": ".g.btn[type=\"button\"]",
+    "text": "Cancel",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "edit dialog",
+    "target": "button[type=\"submit\"]",
+    "text": "Save changes",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "delete confirmation",
+    "target": ".g.btn[type=\"button\"]",
+    "text": "Cancel",
+    "ratio": 18.76,
+    "minRatio": 8.41,
+    "need": 4.5
+  },
+  {
+    "state": "delete confirmation",
+    "target": ".bad",
+    "text": "Delete",
+    "ratio": 6.57,
+    "minRatio": 6.11,
+    "need": 4.5
+  },
+  {
+    "state": "toast with Undo",
+    "target": ".hide-m.btn[type=\"button\"]",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "toast with Undo",
+    "target": ".block",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "toast with Undo",
+    "target": ".g",
+    "text": "Import",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "toast with Undo",
+    "target": ".btn:nth-child(2)",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "goal dialog",
+    "target": ".g.btn[type=\"button\"]",
+    "text": "Cancel",
+    "ratio": 18.76,
+    "minRatio": 14.36,
+    "need": 4.5
+  },
+  {
+    "state": "goal dialog",
+    "target": "button[type=\"submit\"]",
+    "text": "Save goal",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "capture (start)",
+    "target": ".hide-m.btn[type=\"button\"]",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "capture (start)",
+    "target": ".block",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "capture (start)",
+    "target": "label",
+    "text": "Choose CSV file",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "capture (start)",
+    "target": ".g",
+    "text": "Load the sample statement",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "capture (start)",
+    "target": ".s",
+    "text": "Download example CSV",
+    "ratio": 18.76,
+    "minRatio": 13.86,
+    "need": 4.5
+  },
+  {
+    "state": "capture (import review)",
+    "target": ".hide-m.btn[type=\"button\"]",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "capture (import review)",
+    "target": ".block",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "capture (import review)",
+    "target": "label",
+    "text": "Choose CSV file",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "capture (import review)",
+    "target": ".in > .g.btn",
+    "text": "Load the sample statement",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "capture (import review)",
+    "target": "a[download=\"ruvia-example.csv\"]",
+    "text": "Download example CSV",
+    "ratio": 18.76,
+    "minRatio": 13.86,
+    "need": 4.5
+  },
+  {
+    "state": "capture (import review)",
+    "target": ".out > div:nth-child(1) > .s.btn",
+    "text": "Clear",
+    "ratio": 17.1,
+    "minRatio": 12.7,
+    "need": 4.5
+  },
+  {
+    "state": "capture (import review)",
+    "target": "div:nth-child(4) > .g.btn",
+    "text": "Cancel",
+    "ratio": 17.1,
+    "minRatio": 17.1,
+    "need": 4.5
+  },
+  {
+    "state": "capture (import review)",
+    "target": "div:nth-child(4) > .btn:nth-child(2)",
+    "text": "Import 5 transactions",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "help dialog",
+    "target": ".g.btn[type=\"button\"]",
+    "text": "Load sample data",
+    "ratio": 18.76,
+    "minRatio": 6.16,
+    "need": 4.5
+  },
+  {
+    "state": "help dialog",
+    "target": ".btn[type=\"button\"]:nth-child(2)",
+    "text": "Got it",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "storage recovery (corrupt data)",
+    "target": ".hide-m.btn[type=\"button\"]",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "storage recovery (corrupt data)",
+    "target": ".block",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "storage recovery (corrupt data)",
+    "target": ".qa > .btn:nth-child(1)",
+    "text": "Add transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "storage recovery (corrupt data)",
+    "target": ".qa > .g.btn",
+    "text": "Import statement",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  },
+  {
+    "state": "storage recovery (corrupt data)",
+    "target": ".qa > .s.btn",
+    "text": "Load sample data",
+    "ratio": 18.76,
+    "minRatio": 13.86,
+    "need": 4.5
+  },
+  {
+    "state": "storage recovery (corrupt data)",
+    "target": "section[aria-labelledby=\"h-goal\"] > .empty > .acts > .btn",
+    "text": "Set a goal",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "storage recovery (corrupt data)",
+    "target": "section[aria-labelledby=\"h-rec\"] > .empty > .acts > .btn:nth-child(1)",
+    "text": "Add your first transaction",
+    "ratio": 8.08,
+    "minRatio": 8.08,
+    "need": 4.5
+  },
+  {
+    "state": "storage recovery (corrupt data)",
+    "target": ".acts > .g.btn",
+    "text": "Load sample data",
+    "ratio": 18.76,
+    "minRatio": 18.76,
+    "need": 4.5
+  }
+]

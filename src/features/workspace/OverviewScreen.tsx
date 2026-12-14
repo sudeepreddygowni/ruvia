@@ -67,7 +67,7 @@ export function OverviewScreen() {
                 <ul className="legend">
                   {cv.cats.map((c) => (
                     <li key={c.name}><button className={c.cls} onMouseEnter={() => setHot(c.name)} onMouseLeave={unhover} onFocus={() => setHot(c.name)} onBlur={unhover} onClick={() => ui.goCategory(c.name)} aria-label={c.aria}>
-                      <span className="sw" style={{ background: c.color }}></span><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span><span className="num" style={{ fontWeight: 600 }}>{c.amtText}</span><span className="num pct">{c.pctText}</span>
+                      <span className="sw" style={{ background: c.color }}></span><span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>{' '}<span className="num" style={{ fontWeight: 600 }}>{c.amtText}</span>{' '}<span className="num pct">{c.pctText}</span>
                     </button></li>
                   ))}
                 </ul>
