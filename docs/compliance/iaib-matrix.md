@@ -9,6 +9,19 @@ Status at the end of **RUVIA-001 (Phase 1)**. Two columns are kept apart on purp
 
 "Engine ready" means the calculation exists in `src/lib/` as a tested TypeScript port, but no screen uses it yet.
 
+## Authoritative F1–F6 definitions (MoneyWise problem statement)
+
+Confirmed by the project owner in the RUVIA-002 brief. Screens are mapped to features by these definitions only.
+
+| ID | Feature | Must include | Served by (standalone app) | Does not count |
+|---|---|---|---|---|
+| F1 | Add an entry | Validated form: date, money in or out, category, positive INR amount, optional note | Global "Add transaction" dialog (header, sidebar, phone bottom bar, Overview, Transactions) | — |
+| F2 | Saved history | All transactions newest first, kept in browser storage, still there after refresh and after closing and reopening the browser | Transactions screen (+ Overview recent list), `ruvia.v1` | — |
+| F3 | Edit and delete | Any saved entry can be corrected or removed; every dependent calculation updates at once | Transaction detail drawer and row actions → edit dialog, delete confirm with undo | Editing the savings goal |
+| F4 | Filter or search | Working search plus category and date-range filters | Transactions filter bar (search, type, category, date range, custom range, chips) | CSV import (Capture) |
+| F5 | Goal and dashboard | Total received, total spent, available balance, spending-by-category chart, savings target amount, target date, progress bar | Overview (summary, chart, goal card) and Savings Studio | — |
+| F6 | Smart alerts | ≥ 2 data-driven messages, ≥ 1 using dates; daily savings needed for the goal; spending share of a category | Overview "Smart alerts" and Insights (with calculations) | Settings |
+
 | Feature | Requirement | V2.1 prototype | Standalone app (Phase 1) | Desktop verified (standalone) | Mobile verified (standalone) | Pending work |
 |---|---|---|---|---|---|---|
 | **F1** Add a validated entry | Date, money in/out, category, positive INR amount, optional note | Working (logic tests; viewer render) | **Not working.** Engine ready: `validateTx`, `parseAmount` (9 + parity tests). "Add transaction" opens a dialog that says it is not migrated | No | No | Phase 2: add/edit dialog wired to the ledger |

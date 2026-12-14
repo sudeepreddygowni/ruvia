@@ -1,0 +1,71 @@
+=== npm run typecheck
+
+> ruvia@0.3.0 typecheck
+> tsc -b
+
+exit=0
+=== npm run lint
+
+> ruvia@0.3.0 lint
+> eslint .
+
+exit=0
+=== npm run test
+> ruvia@0.3.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <home>/Documents/RUVIA
+
+
+ Test Files  6 passed (6)
+      Tests  45 passed (45)
+   Start at  07:42:57
+   Duration  9.52s (tests 93%, environment 5%, import 1%, transform 1%)
+
+exit=0
+=== npm run test:reference
+PASS edit expense to ₹150
+PASS search + category/date filter
+PASS delete with confirm + undo
+PASS goal + daily requirement
+PASS simulator does not touch ledger
+PASS sample data figures
+PASS csv import
+PASS persist across reload
+PASS corrupt data detected
+PASS storage unavailable never fakes save
+PASS theme toggle persists
+15 journey steps passed
+exit=0
+=== npm run test:e2e
+  ✓  17 tests/browser/landing.spec.ts:173:3 › landing page › 15. without WebGL2 the static fallback shows and the page stays usable (371ms)
+  ✓  14 tests/browser/lightfall.spec.ts:57:1 › route change stops the loop and frees the canvas; returning mounts one fresh renderer (7.8s)
+  ✓  19 tests/browser/lightfall.spec.ts:74:1 › canvas never blocks pointer input or text selection (321ms)
+  ✓  20 tests/browser/workspace.spec.ts:13:1 › 4. every Open RUVIA action opens the workspace (no login or onboarding) (3.1s)
+  ✓  18 tests/browser/strict-mode.spec.ts:8:1 › dev server (Strict Mode): one Lightfall loop and a completed intro (5.3s)
+  ✓  21 tests/browser/workspace.spec.ts:26:1 › 5. sidebar navigation reaches every workspace route and marks the current one (757ms)
+  ✓  22 tests/browser/workspace.spec.ts:44:1 › 6. browser back and forward (447ms)
+  ✓  23 tests/browser/workspace.spec.ts:62:1 › direct links and refresh resolve every route (510ms)
+  ✓  24 tests/browser/workspace.spec.ts:72:1 › unknown routes offer a way back (326ms)
+  ✓  25 tests/browser/workspace.spec.ts:83:1 › shell controls: help dialog, add-transaction notice, sidebar collapse (1.5s)
+
+  25 passed (34.4s)
+exit=0
+=== npm run build
+> tsc -b && vite build
+
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 145 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.62 kB │ gzip:   0.78 kB
+dist/assets/index-Cg0pXbmz.css   45.47 kB │ gzip:   7.99 kB
+dist/assets/index-Cesd1b8j.js   445.73 kB │ gzip: 146.44 kB │ map: 2,169.76 kB
+
+✓ built in 124ms
+exit=0
+=== extract-css --check
+ok src/styles/landing.css
+ok src/styles/workspace.css

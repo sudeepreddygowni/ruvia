@@ -84,16 +84,21 @@ the Claude Design preview does not appear in the standalone app; use Settings �
 
 ## 5. Screens to build (V2.1 `workspace-template.html` sections)
 
-| Route | V2.1 content | IAIB |
+| Route | V2.1 content | IAIB features served (corrected in RUVIA-002) |
 |---|---|---|
-| `/app` | Balance/in/out counters (GSAP count-up, `paintCounters`), goal banner, alerts (spending share etc.), recent list, weekly bars | F1, F3, F5 |
-| `/app/transactions` | Search, type/category/range filters + chips, custom range check, list, detail drawer, edit/delete with undo | F1, F2 |
-| `/app/savings` | Goal form, progress, Savings Studio path (`GPATH` Bézier sampler), daily/cut simulator | F3 |
-| `/app/insights` | Category breakdown with hover, weekly chart, alert basis text | F5 |
-| `/app/capture` | CSV import: file checks (≤ 1 MB, `.csv`), preview, per-row revalidation, duplicates, confirm; example CSV | F4 |
-| `/app/settings` | Appearance (done), sample data add/remove, export CSV, backup, restore, clear data, corrupt-data recovery | F6 |
-| Header "Add transaction" | Transaction form dialog (replace the current "not migrated yet" notice) | F1 |
+| Header / bottom bar "Add transaction" | Transaction form dialog (replaces the "not migrated yet" notice) | **F1** add an entry |
+| `/app` | Balance/in/out counters, spending-by-category chart, goal card with progress, smart alerts, recent list | **F5** dashboard and goal, **F6** smart alerts, F2 (recent list) |
+| `/app/transactions` | Saved history newest first, search, type/category/date filters + chips, detail drawer, edit, delete with undo | **F2** saved history, **F3** edit and delete, **F4** filter or search |
+| `/app/savings` | Goal target amount and date, progress, Savings Studio path, what-if simulator | **F5** goal (target, date, progress) |
+| `/app/insights` | Category share, goal gap, daily requirement (date-based), weekly comparison, with calculations | **F6** smart alerts (explained) |
+| `/app/capture` | CSV import with preview, fixes, duplicates | Optional enhancement (does **not** satisfy F4) |
+| `/app/settings` | Appearance, sample data, export, backup, restore, delete all, recovery | Supporting tools (does **not** satisfy F6) |
 | Help dialog | Restore the "Load sample data" button with its V2.1 confirm text | — |
+
+> Correction (RUVIA-002): the first version of this table linked F1 to Overview/Transactions, F3 to Savings,
+> F4 to Capture and F6 to Settings. That was wrong. The authoritative mapping is the MoneyWise problem
+> statement as summarised in `docs/compliance/iaib-matrix.md`: F3 is transaction edit/delete (not goal
+> editing), F4 is search and filters on the history (not CSV import), F6 is data-driven alerts (not Settings).
 
 `workspace-logic.js` is **not yet ported**: `renderVals()` (lines ~231–500) builds each screen's view model, and
 `GPATH`, `paintCounters`, alert rules, chip labels and confirm texts live there. Port these into pure functions

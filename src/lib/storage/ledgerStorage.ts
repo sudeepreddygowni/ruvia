@@ -12,7 +12,7 @@
 //
 // Browser storage is per origin. Data saved in the Claude Design preview does not appear on localhost or a
 // deployed URL automatically; moving it needs Settings > Download a backup, then Restore on the new origin.
-// Phase 1 defines and tests this contract; the workspace screens start using it in Phase 2.
+// The workspace reads and writes through LedgerStore (src/lib/ledger/ledgerStore.ts), which uses this module.
 import type { Goal, LedgerFile, Transaction } from '../../types/ledger';
 import { validateBackup } from './backup';
 
@@ -46,10 +46,15 @@ export function ledgerFile(txs: Transaction[], goal: Goal | null, now: Date = ne
   return { app: 'RUVIA', version: 1, savedAt: now.toISOString(), transactions: txs, goal };
 }
 
+/** The exact text stored under `ruvia.v1` (the same JSON.stringify call V2.1 made). */
+export function serializeLedger(txs: Transaction[], goal: Goal | null, now: Date = new Date()): string {
+  return JSON.stringify(ledgerFile(txs, goal, now));
+}
+
 /** Writes the ledger. Returns false (never throws) when storage is missing, blocked or full. */
 export function persistLedger(txs: Transaction[], goal: Goal | null, storage: StorageLike | null = browserStorage()): boolean {
   if (!storage) return false;
-  try { storage.setItem(LEDGER_KEY, JSON.stringify(ledgerFile(txs, goal))); return true; } catch { return false; }
+  try { storage.setItem(LEDGER_KEY, serializeLedger(txs, goal)); return true; } catch { return false; }
 }
 
 /** Sample records are labelled source "sample" so they can be removed without touching the user's own records. */
