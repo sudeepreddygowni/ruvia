@@ -1,0 +1,144 @@
+[Redaction note: absolute machine paths replaced with <project>/<home>.]
+RUVIA-003 baseline — 2026-12-14 08:49 IST — commit 9428e53
+node v26.13.1, npm 11.20.0
+
+===== npm run typecheck
+> ruvia@0.3.0 typecheck
+> tsc -b
+exit: 0
+
+===== npm run lint
+> ruvia@0.3.0 lint
+> eslint .
+exit: 0
+
+===== npm test
+> ruvia@0.3.0 test
+> vitest run
+ RUN  v5.1.2 <project>
+ Test Files  8 passed (8)
+      Tests  87 passed (87)
+   Start at  08:49:09
+   Duration  9.57s (tests 93%, environment 4%, import 2%, transform 1%)
+exit: 0
+
+===== npm run test:reference
+> ruvia@0.3.0 test:reference
+> node reference/approved-v2.1/ruvia-v2-source/tests/finance-engine.test.js && node reference/approved-v2.1/ruvia-v2-source/tests/journey.test.js
+ok sample sums
+ok journey
+ok goal edges
+ok validation
+ok weekly
+ok format
+ok filter
+ok csv import
+ok backup
+9 passed
+PASS empty ledger state
+PASS add ₹500 income
+PASS validation keeps form
+PASS add ₹100 food expense
+PASS edit expense to ₹150
+PASS search + category/date filter
+PASS delete with confirm + undo
+PASS goal + daily requirement
+PASS simulator does not touch ledger
+PASS sample data figures
+PASS csv import
+PASS persist across reload
+PASS corrupt data detected
+PASS storage unavailable never fakes save
+PASS theme toggle persists
+15 journey steps passed
+exit: 0
+
+===== npm run test:e2e
+> ruvia@0.3.0 test:e2e
+> playwright test
+Running 59 tests using 2 workers
+  ✓   1 tests/browser/landing.spec.ts:6:3 › landing page › 1–2. loads with the approved headline and no console errors (1.1s)
+  ✓   3 tests/browser/landing.spec.ts:21:3 › landing page › 3. the actual RUVIA logo files load (symbol in the nav, full logo in the footer) (311ms)
+  ✓   2 tests/browser/iaib-f1-f6.spec.ts:14:5 › IAIB F1–F6 · desktop › F1 · add income and expense with a validated entry (1.5s)
+  ✓   5 tests/browser/iaib-f1-f6.spec.ts:26:5 › IAIB F1–F6 · desktop › F1 · invalid entries are rejected, values kept, nothing saved (902ms)
+  ✓   4 tests/browser/landing.spec.ts:33:3 › landing page › no production request depends on the design runtime or a CDN (1.4s)
+  ✓   6 tests/browser/iaib-f1-f6.spec.ts:58:5 › IAIB F1–F6 · desktop › F2 · history newest first, kept after refresh (2.1s)
+  ✓   7 tests/browser/landing.spec.ts:46:3 › landing page › 7–9. light and dark themes switch in place and persist after refresh (3.1s)
+  ✓   9 tests/browser/landing.spec.ts:70:3 › landing page › theme chosen in the workspace applies to the landing page (568ms)
+  ✓   8 tests/browser/iaib-f1-f6.spec.ts:76:5 › IAIB F1–F6 · desktop › F2 · records survive closing and reopening the browser (2.7s)
+  ✓  10 tests/browser/landing.spec.ts:84:3 › landing page › 10. Record / Understand / Save demo arithmetic (2.6s)
+  ✓  12 tests/browser/landing.spec.ts:111:3 › landing page › 11. savings sliders update the displayed values (323ms)
+  ✓  13 tests/browser/landing.spec.ts:125:3 › landing page › 12. FAQ expands and collapses (1.8s)
+  ✓  11 tests/browser/iaib-f1-f6.spec.ts:98:5 › IAIB F1–F6 · desktop › F3 · edit and delete a record, totals and chart follow, undo restores it (6.0s)
+  ✓  15 tests/browser/iaib-f1-f6.spec.ts:146:5 › IAIB F1–F6 · desktop › F4 · search, category, type and date filters, clear, empty result (800ms)
+  ✓  14 tests/browser/landing.spec.ts:138:5 › landing page › 13. no horizontal overflow at 390×844 (3.0s)
+  ✓  16 tests/browser/iaib-f1-f6.spec.ts:195:5 › IAIB F1–F6 · desktop › F5 · dashboard totals, category chart and a dated goal with progress (3.0s)
+  ✓  17 tests/browser/landing.spec.ts:138:5 › landing page › 13. no horizontal overflow at 320×568 (3.0s)
+  ✓  19 tests/browser/landing.spec.ts:138:5 › landing page › 13. no horizontal overflow at 768×1024 (1.9s)
+  ✓  20 tests/browser/landing.spec.ts:157:3 › landing page › 14. reduced motion: no intro animation, content fully visible and usable (510ms)
+  ✓  21 tests/browser/landing.spec.ts:173:3 › landing page › 15. without WebGL2 the static fallback shows and the page stays usable (465ms)
+  ✓  22 tests/browser/landing.spec.ts:192:1 › product showcase shows the real workspace capture for each theme (1.2s)
+  ✓  18 tests/browser/iaib-f1-f6.spec.ts:221:5 › IAIB F1–F6 · desktop › F6 · smart alerts follow transactions and the goal date (5.0s)
+  ✓  24 tests/browser/iaib-f1-f6.spec.ts:14:5 › IAIB F1–F6 · mobile › F1 · add income and expense with a validated entry (1.1s)
+  ✓  25 tests/browser/iaib-f1-f6.spec.ts:26:5 › IAIB F1–F6 · mobile › F1 · invalid entries are rejected, values kept, nothing saved (823ms)
+  ✓  26 tests/browser/iaib-f1-f6.spec.ts:58:5 › IAIB F1–F6 · mobile › F2 · history newest first, kept after refresh (2.1s)
+  ✓  23 tests/browser/lightfall.spec.ts:8:1 › renders with real WebGL2 and exactly one render loop (4.7s)
+  ✓  27 tests/browser/iaib-f1-f6.spec.ts:76:5 › IAIB F1–F6 · mobile › F2 · records survive closing and reopening the browser (2.5s)
+  ✓  28 tests/browser/lightfall.spec.ts:32:1 › theme switch updates the same renderer without remounting (3.1s)
+  ✓  29 tests/browser/iaib-f1-f6.spec.ts:98:5 › IAIB F1–F6 · mobile › F3 · edit and delete a record, totals and chart follow, undo restores it (5.9s)
+  ✓  31 tests/browser/iaib-f1-f6.spec.ts:146:5 › IAIB F1–F6 · mobile › F4 · search, category, type and date filters, clear, empty result (742ms)
+  ✓  30 tests/browser/lightfall.spec.ts:45:1 › pauses when the hero is off screen and resumes when it returns (6.0s)
+  ✓  32 tests/browser/iaib-f1-f6.spec.ts:195:5 › IAIB F1–F6 · mobile › F5 · dashboard totals, category chart and a dated goal with progress (3.1s)
+  ✓  33 tests/browser/lightfall.spec.ts:57:1 › route change stops the loop and frees the canvas; returning mounts one fresh renderer (7.4s)
+  ✓  35 tests/browser/lightfall.spec.ts:74:1 › canvas never blocks pointer input or text selection (297ms)
+  ✓  34 tests/browser/iaib-f1-f6.spec.ts:221:5 › IAIB F1–F6 · mobile › F6 · smart alerts follow transactions and the goal date (4.8s)
+  ✓  37 tests/browser/workspace-data.spec.ts:15:3 › Capture (CSV import) › sample statement: checks, fixes, duplicates and confirmed import (595ms)
+  ✓  38 tests/browser/workspace-data.spec.ts:40:3 › Capture (CSV import) › files are checked; notes are shown as plain text (422ms)
+  ✓  39 tests/browser/workspace-data.spec.ts:59:3 › Settings data tools › sample data loads once, removal keeps own records (1.1s)
+  ✓  40 tests/browser/workspace-data.spec.ts:77:3 › Settings data tools › export CSV guards formulas; backup, invalid restore, restore with confirmation, delete all (1.8s)
+  ✓  41 tests/browser/workspace-data.spec.ts:116:3 › Settings data tools › Help dialog loads the same sample data (345ms)
+  ✓  36 tests/browser/strict-mode.spec.ts:8:1 › dev server (Strict Mode): one Lightfall loop and a completed intro (5.4s)
+  ✓  42 tests/browser/workspace-data.spec.ts:126:3 › Storage recovery › corrupt saved data is kept until Start fresh (1.1s)
+  ✓  44 tests/browser/workspace-data.spec.ts:141:3 › Storage recovery › a refused write is reported and never shown as saved (699ms)
+  ✓  45 tests/browser/workspace-data.spec.ts:154:3 › Storage recovery › blocked storage: the workspace still works for the visit and says so (678ms)
+  ✓  43 tests/browser/strict-mode.spec.ts:27:1 › dev server (Strict Mode): one add saves one record and the workspace stays consistent (1.8s)
+  ✓  46 tests/browser/workspace-data.spec.ts:163:1 › date-based values move on at midnight without a reload (745ms)
+  ✓  48 tests/browser/workspace-data.spec.ts:182:5 › phone and tablet layout › bottom bar, overflow and reachability at 320px (920ms)
+  ✓  49 tests/browser/workspace-data.spec.ts:182:5 › phone and tablet layout › bottom bar, overflow and reachability at 390px (802ms)
+  ✓  50 tests/browser/workspace-data.spec.ts:182:5 › phone and tablet layout › bottom bar, overflow and reachability at 768px (650ms)
+  ✓  47 tests/browser/workspace.spec.ts:13:1 › 4. every Open RUVIA action opens the workspace (no login or onboarding) (3.3s)
+  ✓  51 tests/browser/workspace-data.spec.ts:220:1 › the landing demo never changes saved records (1.5s)
+  ✓  52 tests/browser/workspace.spec.ts:26:1 › 5. sidebar navigation reaches every workspace route and marks the current one (1.6s)
+  ✓  53 tests/browser/workspace-data.spec.ts:238:3 › desktop dialog ends centred with its actions on screen (/app) (925ms)
+  ✓  54 tests/browser/workspace.spec.ts:47:1 › 6. browser back and forward (644ms)
+  ✓  56 tests/browser/workspace.spec.ts:65:1 › direct links and refresh resolve every route (713ms)
+  ✓  55 tests/browser/workspace-data.spec.ts:238:3 › desktop dialog ends centred with its actions on screen (/app/settings) (1.0s)
+  ✓  57 tests/browser/workspace.spec.ts:75:1 › unknown routes offer a way back (444ms)
+  ✓  58 tests/browser/workspace-data.spec.ts:238:3 › desktop dialog ends centred with its actions on screen (/app/transactions) (888ms)
+  ✓  59 tests/browser/workspace.spec.ts:86:1 › shell controls: help dialog, add-transaction form, sidebar collapse (1.6s)
+  59 passed (1.1m)
+exit: 0
+
+===== npm run build
+> ruvia@0.3.0 build
+> tsc -b && vite build
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 166 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.62 kB │ gzip:   0.78 kB
+dist/assets/index-Dz_4ji23.css   45.40 kB │ gzip:   7.96 kB
+dist/assets/index-BdZky674.js   531.30 kB │ gzip: 170.19 kB │ map: 2,420.98 kB
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 146ms
+exit: 0
+
+===== node scripts/extract-css.mjs --check
+ok src/styles/landing.css
+ok src/styles/workspace.css
+exit: 0

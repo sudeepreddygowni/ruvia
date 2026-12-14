@@ -87,8 +87,9 @@ address, do not appear here automatically: use Settings → Download a backup, t
 - Verified in Google Chrome on macOS only (desktop and emulated phone viewports). Safari, Firefox and physical
   phones are not yet tested.
 - The full logo has a white background, so it always sits on a white plate; dark-mode navigation uses the symbol.
-- Lightfall is MIT + Commons Clause, not plain MIT. Whether a public source repository is compatible with it is an
-  open question for the owner (see `THIRD_PARTY_NOTICES.md`).
+- Lightfall is MIT + Commons Clause, not plain MIT. The React Bits maintainer has said publicly that adapted
+  components may stay in a public website repository if they are not redistributed on their own (see
+  `THIRD_PARTY_NOTICES.md`). It must never be published as a separate package.
 - Not production software: an educational prototype with no accounts, sync or server-side backup.
 
 ## Educational disclaimer

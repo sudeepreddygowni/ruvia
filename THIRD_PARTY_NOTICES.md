@@ -2,7 +2,7 @@
 
 RUVIA is an educational project for the Ignite AI Buildathon 2026 (MoneyWise track). This file lists the
 third-party software, fonts and adapted code that RUVIA includes or is built with. Versions are those pinned in
-`package-lock.json` at the end of RUVIA-002 (no dependency was added or changed in RUVIA-002).
+`package-lock.json`; see "Development tools" for packages added in RUVIA-003.
 
 ## Shipped in the website
 
@@ -18,38 +18,48 @@ third-party software, fonts and adapted code that RUVIA includes or is built wit
 
 ### Lightfall
 
-- Source: github.com/DavidHDev/react-bits, `src/content/Backgrounds/Lightfall/Lightfall.jsx` @ `c58b18c`
-  (https://reactbits.dev/backgrounds/lightfall).
-- Adapted code: `src/components/backgrounds/lightfall/lightfall-engine.js`. Shaders, render pipeline and lifecycle
-  are unchanged from the upstream component; the React wrapper was replaced by `LF.mount()` during prototyping
-  (V2.1), and RUVIA-001 added one line (`export { LF }`). The React integration is
-  `src/components/backgrounds/lightfall/Lightfall.tsx`.
-- Full licence text: `src/components/backgrounds/lightfall/LICENSE.md` (kept with the code, as the licence requires).
-- The licence allows use **as part of an application, website or product**, and forbids selling, sublicensing or
-  redistributing the component itself, alone or as a ported version. RUVIA uses it only inside this website and
-  must not publish the port as a separate package. **Before the repository is made public (Phase 6), confirm
-  that publishing the website's source, which contains the ported file, is compatible with the Commons Clause.**
-- The footer credits Lightfall, React Bits and David Haz on the page.
+| Item | Detail |
+|---|---|
+| Component | **Lightfall** (React Bits background), upstream default export `Lightfall` |
+| Upstream file | `src/content/Backgrounds/Lightfall/Lightfall.jsx` in github.com/DavidHDev/react-bits |
+| Upstream commit | `c58b18c` (6 Dec 2026). Licence at that commit: github.com/DavidHDev/react-bits/blob/c58b18c/LICENSE.md |
+| Copyright | © 2026 David Haz |
+| Licence | **MIT + Commons Clause License Condition v1.0**, not plain MIT. Full text kept with the code: `src/components/backgrounds/lightfall/LICENSE.md` |
+| RUVIA files | `src/components/backgrounds/lightfall/lightfall-engine.js` (adapted engine), `Lightfall.tsx` (React lifecycle wrapper), `LICENSE.md` |
+| Adaptation | Shaders, render pipeline, bloom, intro warp, pointer handling and lifecycle are carried over unchanged. The upstream React wrapper was replaced in V2.1 by `LF.mount(container, canvas, options, onRestored)` → `{ update, destroy }`. RUVIA-001 added `export { LF }`. Settings (colours, speed, density) are RUVIA's own, per theme. |
+| Credit | The landing page footer credits Lightfall, React Bits and David Haz |
 
-#### Licence review (RUVIA-002, 14 Dec 2026)
+**What the licence allows and forbids.** At `c58b18c` the grant covers using, copying, modifying, merging,
+publishing and distributing the software "as part of an application, website, or product". The Commons Clause adds
+a condition: you must "not sell, sublicense, or redistribute the components themselves", "whether alone, in a
+bundle, or as a ported version". Copyright and licence notices must be kept.
 
-This is an engineering reading of the licence text, not legal advice, and it gives no legal certainty.
+**Maintainer clarification (RUVIA-003, read 14 Dec 2026).** The question is discussion #1111 in the React Bits
+repository: "License question: adapted components in a public open-source repo (docs website only)", opened
+23 Oct 2026. The same day, maintainer David Haz (DavidHDev) answered, and the answer is marked as the accepted
+answer: "Yes, this is permitted under our license, as long as the components are part of your website and not
+redistributed as a standalone library." The question concerned another project's documentation website. RUVIA
+relies on it by analogy: Lightfall is part of the RUVIA website and is not offered on its own.
 
-- The local `LICENSE.md` was compared with the upstream file
-  (`raw.githubusercontent.com/DavidHDev/react-bits/main/LICENSE.md`, fetched 14 Dec 2026). Title, copyright line,
-  grant sentence and the Commons Clause wording match. The upstream README describes it as
-  "MIT + Commons Clause … free for personal and commercial use".
-- **It is not an unrestricted MIT licence.** The grant to use, copy, modify, merge, publish and distribute is
-  limited to doing so "as part of an application, website, or product", and the Commons Clause forbids selling,
-  sublicensing or redistributing the components themselves, "alone, in a bundle, or as a ported version".
-- RUVIA's use (one background inside the RUVIA website, not sold, not offered as a component, notice kept with the
-  code and credited on the page) falls inside the permitted use as written.
-- **Open question for the owner:** neither the licence, the README nor reactbits.dev says whether committing the
-  ported component source to a *public* repository is "redistributing the component". The text does not define
-  "redistribute". Options before the repository is made public: (a) ask the licensor (David Haz, via the React Bits
-  repository) for confirmation; (b) get a legal review; or (c) keep the repository private. Replacing the renderer
-  is not proposed: it is part of the approved design and needs the owner's approval.
-- The notices were not removed or shortened.
+**RUVIA's obligations.**
+- Keep Lightfall inside the RUVIA application. Never publish it as a separate package, library, template or
+  component collection, and never sell it.
+- Keep `LICENSE.md` and the source header with every copy.
+- Do not put the whole repository under a blanket permissive licence that would appear to cover Lightfall. If the
+  owner adds a project licence (for example MIT for RUVIA's own code), it must exclude
+  `src/components/backgrounds/lightfall/` and the reference copies, and point to this notice.
+
+**Copies in the repository.** Besides the shipped copy, the port also appears in:
+- `reference/approved-v2.1/ruvia-v2-source/src/lightfall.js`, with `LIGHTFALL-LICENSE.md` beside it
+- `ruvia-v2.1-source.zip`, which contains the same reference source and its licence
+
+Both are part of RUVIA's own design source, not a component package. The ZIP duplicates `reference/`, and the
+RUVIA-003 report recommends moving it to a private archive (owner decision).
+
+**Remaining uncertainty.** The clarification is a maintainer's forum answer about a similar case, not a licence
+amendment, and the licence does not define "redistribute". This is engineering research, not legal advice. If the
+owner needs certainty for a commercial or high-stakes release, ask the maintainer about RUVIA specifically or get
+legal advice.
 
 ### Fonts
 
