@@ -2,7 +2,7 @@
 
 RUVIA is an educational project for the Ignite AI Buildathon 2026 (MoneyWise track). This file lists the
 third-party software, fonts and adapted code that RUVIA includes or is built with. Versions are those pinned in
-`package-lock.json` at the end of RUVIA-001.
+`package-lock.json` at the end of RUVIA-002 (no dependency was added or changed in RUVIA-002).
 
 ## Shipped in the website
 
@@ -31,6 +31,26 @@ third-party software, fonts and adapted code that RUVIA includes or is built wit
   that publishing the website's source, which contains the ported file, is compatible with the Commons Clause.**
 - The footer credits Lightfall, React Bits and David Haz on the page.
 
+#### Licence review (RUVIA-002, 14 Dec 2026)
+
+This is an engineering reading of the licence text, not legal advice, and it gives no legal certainty.
+
+- The local `LICENSE.md` was compared with the upstream file
+  (`raw.githubusercontent.com/DavidHDev/react-bits/main/LICENSE.md`, fetched 14 Dec 2026). Title, copyright line,
+  grant sentence and the Commons Clause wording match. The upstream README describes it as
+  "MIT + Commons Clause … free for personal and commercial use".
+- **It is not an unrestricted MIT licence.** The grant to use, copy, modify, merge, publish and distribute is
+  limited to doing so "as part of an application, website, or product", and the Commons Clause forbids selling,
+  sublicensing or redistributing the components themselves, "alone, in a bundle, or as a ported version".
+- RUVIA's use (one background inside the RUVIA website, not sold, not offered as a component, notice kept with the
+  code and credited on the page) falls inside the permitted use as written.
+- **Open question for the owner:** neither the licence, the README nor reactbits.dev says whether committing the
+  ported component source to a *public* repository is "redistributing the component". The text does not define
+  "redistribute". Options before the repository is made public: (a) ask the licensor (David Haz, via the React Bits
+  repository) for confirmation; (b) get a legal review; or (c) keep the repository private. Replacing the renderer
+  is not proposed: it is part of the approved design and needs the owner's approval.
+- The notices were not removed or shortened.
+
 ### Fonts
 
 The `.woff2` files in `public/fonts/` are the latin and latin-ext subsets copied unchanged from the Fontsource
@@ -41,6 +61,13 @@ packages (which republish the Google Fonts files) by `scripts/copy-fonts.mjs`. L
 
 GSAP is used under GreenSock's standard no-charge licence (free use, including commercial, subject to its terms;
 see the URL above). It is installed from npm; nothing is loaded from a CDN.
+
+## Workspace captures
+
+`public/images/workspace-light.png` and `public/images/workspace-dark.png` (landing "Your money, at a glance"
+showcase) are genuine browser captures of the RUVIA workspace made in RUVIA-002 by
+`tests/browser/ruvia-002.capture.ts`, showing only the built-in fictional sample data. They contain the RUVIA logo
+(see below) and the two OFL fonts as rendered by the browser. No generated or stock imagery is used.
 
 ## Brand assets
 

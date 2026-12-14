@@ -1,3 +1,4 @@
+[Redaction note, RUVIA-002 privacy pass: absolute machine paths in this log were replaced with <project> (the repository folder) and <home> (the user's home folder). Nothing else was changed.]
 === npm run typecheck
 
 > ruvia@0.3.0 typecheck
@@ -15,7 +16,7 @@ exit=0
 > vitest run
 
 
- RUN  v5.1.2 <home>/Documents/RUVIA
+ RUN  v5.1.2 <project>
 
 
  Test Files  6 passed (6)

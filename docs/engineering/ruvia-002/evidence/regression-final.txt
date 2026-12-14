@@ -1,3 +1,4 @@
+[Redaction note, RUVIA-002 privacy pass: absolute machine paths in this log were replaced with <project> (the repository folder) and <home> (the user's home folder). Nothing else was changed.]
 RUVIA-002 full regression — 2026-12-14 08:24 IST — commit 87b16c7
 node v26.13.1, npm 11.20.0, macOS, Google Chrome (Playwright channel chrome)
 
@@ -14,7 +15,7 @@ exit: 0
 ===== npm test
 > ruvia@0.3.0 test
 > vitest run
- RUN  v5.1.2 <home>/Documents/RUVIA
+ RUN  v5.1.2 <project>
  Test Files  8 passed (8)
       Tests  87 passed (87)
    Start at  08:24:37

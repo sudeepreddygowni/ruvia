@@ -1,13 +1,13 @@
 # IAIB compliance matrix (MoneyWise, F1–F6)
 
-Status at the end of **RUVIA-001 (Phase 1)**. Two columns are kept apart on purpose:
+Status at the end of **RUVIA-002 (Phase 2)**, 14 Dec 2026. Two columns are kept apart on purpose:
 
 - **V2.1 prototype**: the approved design-runtime prototype in `reference/approved-v2.1/`. Evidence is its own
   handoff board and its logic-level tests (engine unit tests + the Node journey harness with a stubbed runtime).
-- **Standalone app**: the migrated React app in this repository. Phase 1 migrated the landing page, shell and
-  engine; **no F1–F6 screen is working in the standalone app yet.** Nothing below is marked compliant for it.
-
-"Engine ready" means the calculation exists in `src/lib/` as a tested TypeScript port, but no screen uses it yet.
+- **Standalone app**: the React app in this repository. "Verified" means a Playwright test drove the production
+  build in Google Chrome through visible controls and checked the result (`tests/browser/iaib-f1-f6.spec.ts`), at
+  1440×900 (desktop) and 390×844 (phone). It is evidence for these checks on this machine, not a competition
+  judgement.
 
 ## Authoritative F1–F6 definitions (MoneyWise problem statement)
 
@@ -22,27 +22,28 @@ Confirmed by the project owner in the RUVIA-002 brief. Screens are mapped to fea
 | F5 | Goal and dashboard | Total received, total spent, available balance, spending-by-category chart, savings target amount, target date, progress bar | Overview (summary, chart, goal card) and Savings Studio | — |
 | F6 | Smart alerts | ≥ 2 data-driven messages, ≥ 1 using dates; daily savings needed for the goal; spending share of a category | Overview "Smart alerts" and Insights (with calculations) | Settings |
 
-| Feature | Requirement | V2.1 prototype | Standalone app (Phase 1) | Desktop verified (standalone) | Mobile verified (standalone) | Pending work |
-|---|---|---|---|---|---|---|
-| **F1** Add a validated entry | Date, money in/out, category, positive INR amount, optional note | Working (logic tests; viewer render) | **Not working.** Engine ready: `validateTx`, `parseAmount` (9 + parity tests). "Add transaction" opens a dialog that says it is not migrated | No | No | Phase 2: add/edit dialog wired to the ledger |
-| **F2** Saved history | Newest first; browser-local; survives refresh and reopen | Working (logic tests) | **Not working.** Engine ready: `sortTx`. Storage contract ready and tested: `loadLedger` / `persistLedger` on `ruvia.v1` (corrupt and unavailable storage covered) | No | No | Phase 2: Transactions screen + `useLedger`; real-browser refresh/reopen test |
-| **F3** Edit and delete | Correct or remove any entry; everything updates at once | Working (logic tests) | **Not working** | No | No | Phase 2: drawer, edit, delete with confirm + undo |
-| **F4** Filter or search | Search, category, date range | Working (logic tests) | **Not working.** Engine ready: `filterTx` | No | No | Phase 2: filter bar |
-| **F5** Goal and dashboard | Total received, total spent, balance, spending-by-category chart, target amount and date, progress | Working (sample figures match: ₹4,500 / ₹2,050 / ₹2,450, 40/30/20/10 %, 49 %, ₹102/day) | **Not working.** Engine ready: `summary`, `goalState` | No | No | Phase 2: Overview + Savings Studio |
-| **F6** Smart alerts | ≥2 dynamic messages, ≥1 date-based; daily savings requirement; category share | Working (logic tests) | **Not working.** Engine ready: `goalState` (daily, rounded up), `summary` (shares), `weekly` (last 7 days incl. today) | No | No | Phase 2: alerts + Insights |
+| Feature | Requirement | V2.1 prototype | Standalone app (Phase 2) | Desktop verified | Mobile verified | Evidence | Known issues |
+|---|---|---|---|---|---|---|---|
+| **F1** Add a validated entry | Date, money in/out, category, positive INR amount, optional note | Working (logic tests) | **Working.** One dialog opened from header, sidebar, phone bottom bar, Overview, Transactions; Enter submits; inline errors keep typed values; future dates, 0, negatives, letters, >2 decimals and > ₹10,00,000 rejected; one save per submission | Yes | Yes | F1 tests ×2 per viewport; `financial-correctness.test.ts` edge cases; screenshots `add-dialog-1440`, `validation-errors-1440`, `mobile-add-form-390` | None found |
+| **F2** Saved history | Newest first; browser-local; survives refresh and reopen | Working (logic tests) | **Working.** Newest first (date, then time added); `localStorage['ruvia.v1']` with the V2.1 shape; survives reload and a full browser close/reopen (persistent Chrome profile) | Yes | Yes | F2 tests ×2 per viewport; LedgerStore unit tests; `transactions-1440`, `mobile-transactions-390` | Data lives in one browser profile only (by design; backup/restore in Settings) |
+| **F3** Edit and delete | Correct or remove any entry; everything updates at once | Working (logic tests) | **Working.** Edit from drawer or row; delete with confirmation and Undo; totals, chart, goal and alerts update immediately and after reload | Yes | Yes | F3 test per viewport (scenarios C–E); `edit-dialog-1440`, `detail-drawer-1440` | Undo lasts as long as the toast (6 s), as in V2.1 |
+| **F4** Filter or search | Search, category, date range | Working (logic tests) | **Working.** Search (notes and category), type, category, 7/30 days/this month/custom range, removable chips, clear, empty and invalid-range states; totals unaffected; Overview chart opens a filtered list | Yes | Yes | F4 test per viewport; `active-filters-1440` | Filters reset when the page is reloaded (not persisted, as in V2.1) |
+| **F5** Goal and dashboard | Total received, total spent, balance, spending-by-category chart, target amount and date, progress | Working | **Working.** Overview summary, donut + legend, goal card with progress bar; Savings Studio with Rupee Path, stats and simulator. Scenario A/B: ₹4,500 / ₹2,050 / ₹2,450, 40/30/20/10 %, 49 %, ₹2,550, ₹102/day | Yes | Yes | F5 test per viewport; view-model parity tests; `overview-1440-*`, `savings-1440`, `mobile-savings-390` | None found |
+| **F6** Smart alerts | ≥2 dynamic messages, ≥1 date-based; daily savings requirement; category share | Working | **Working.** Overview alerts: category share, goal daily requirement (date-based), weekly comparison (date-based); Insights repeats them with the calculation. Values change after add, edit and goal-date change, and at midnight without reload | Yes | Yes | F6 test per viewport; midnight test in `workspace-data.spec.ts`; `insights-1440` | None found |
 
 ## Technical constraints
 
 | Constraint | Standalone app status | Evidence |
 |---|---|---|
 | No account, no login | Met: no auth code; every "Open RUVIA" goes straight to `/app` | `workspace.spec.ts` test 4 |
-| No backend database; browser-only storage | Met: static build, no server code; only `localStorage` keys `ruvia.v1`, `ruvia.theme` | `landing.spec.ts` (no off-origin requests) |
+| No backend database; browser-only storage | Met: static build, no server code; only `localStorage` keys `ruvia.v1`, `ruvia.theme`; CSV and backup files are read in the browser, never uploaded | `landing.spec.ts` (no off-origin requests), `workspace-data.spec.ts` |
 | Fictional data only, no real personal details | Met in the repository: sample and demo data are fictional | Source review |
 | No secret API keys | Met: none exist | Source review |
-| Laptop and mobile | Layout verified for landing and shell (1440 → 320 px, no horizontal overflow); **features not yet** | `landing.spec.ts` test 13, screenshots |
+| Laptop and mobile | Met for landing and workspace: F1–F6 at 1440×900 and 390×844; workspace screens have no horizontal overflow at 320, 390 and 768 px; phone bottom bar stays at the screen edge | `iaib-f1-f6.spec.ts`, `workspace-data.spec.ts` (phone and tablet layout), screenshots |
 | General educational information only | Met: approved disclaimer text kept (FAQ, footer) | Landing page |
 | "This week" = last 7 calendar days incl. today | Met in the engine (`weekly`: today − 6 … today) | Engine tests "weekly" |
 
 ## Verification log
 
 - 13 Dec 2026 — Phase 1: matrix created. Standalone F1–F6: none working (by design of Phase 1).
+- 14 Dec 2026 — Phase 2: F1–F6 working in the standalone app and verified in Chrome on desktop and phone viewports (production build). See `docs/engineering/ruvia-002-report.md`.

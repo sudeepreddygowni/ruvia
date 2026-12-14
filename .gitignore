@@ -9,3 +9,6 @@ blob-report/
 .DS_Store
 .env
 .env.*
+
+# Local editor / assistant tooling (not part of the product)
+.claude/

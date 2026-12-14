@@ -7,19 +7,17 @@ Students record money in and out, see where it goes, set a dated savings goal an
 It is a small browser-only educational app: no account, no backend, no bank or UPI connection, no real payments,
 and no financial advice. Every record stays in the browser.
 
-## Current status: Phase 1 (RUVIA-001) complete, workspace screens pending
+## Current status: Phase 2 (RUVIA-002) complete
 
 | Part | Status |
 |---|---|
-| Landing page (Lightfall hero, product showcase, manifesto, interactive demo, savings sliders, FAQ, footer) | Migrated from V2.1 and verified in Chrome |
+| Landing page (Lightfall hero, product showcase with real workspace captures, manifesto, interactive demo, savings sliders, FAQ, footer) | Working, verified in Chrome |
 | Shared light / dark / system theme (`ruvia.theme`) | Working |
 | Routing (`/`, `/app`, `/app/transactions`, `/app/savings`, `/app/insights`, `/app/capture`, `/app/settings`) | Working, incl. back/forward, deep links, unknown routes |
-| Workspace shell (header, sidebar, phone bottom bar, help) | Working |
-| Workspace financial screens (Overview, Transactions, Savings Studio, Insights, Capture, Settings data tools) | **Engineering shells**: marked "IN DEVELOPMENT · RUVIA-002". The working versions exist in the V2.1 prototype (`reference/approved-v2.1/`) |
-| Finance engine (integer paise) | Ported to TypeScript in `src/lib/`, tested, not yet used by screens |
-| Product-showcase screenshots | **Missing** (see Limitations) |
+| Workspace: Overview, Transactions, Savings Studio, Insights, Capture (CSV), Settings data tools | **Working**, on one shared ledger (`localStorage['ruvia.v1']`) |
+| IAIB F1–F6 | **Working and verified** in Chrome on the production build at 1440×900 and 390×844 (`tests/browser/iaib-f1-f6.spec.ts`). See `docs/compliance/iaib-matrix.md` |
 
-The IAIB F1–F6 features are **not yet working in this standalone app**. See `docs/compliance/iaib-matrix.md`.
+Engineering detail and evidence: `docs/engineering/ruvia-002-report.md`. Next phase: `docs/engineering/ruvia-003-handoff.md`.
 
 ## Requirements
 
@@ -39,10 +37,10 @@ Vite 8 allows one dev server per project folder; stop any other `npm run dev` be
 
     npm run typecheck       # tsc -b (app, tests, configs)
     npm run lint            # ESLint
-    npm test                # Vitest: engine, parity, storage, landing, UI + the untouched V2.1 suites
+    npm test                # Vitest: engine, parity with V2.1, financial scenarios, ledger store, storage, landing, UI
     npm run test:reference  # only the original V2.1 tests (9 engine tests + 15 journey checks)
-    npm run test:e2e        # Playwright in Chrome: builds, serves and tests the production build (+ a dev-server Strict Mode check)
-    npm run screenshots     # writes visual evidence to docs/engineering/ruvia-001/screenshots/
+    npm run test:e2e        # Playwright in Chrome: builds, serves and tests the production build — F1–F6 on desktop and phone, data tools, recovery (+ dev-server Strict Mode checks)
+    npm run screenshots     # writes visual evidence (docs/engineering/ruvia-00x/screenshots/) and the landing showcase captures (public/images/)
 
 Maintenance scripts:
 
@@ -53,15 +51,16 @@ Maintenance scripts:
 
     index.html                  pre-paint theme script (no flash), fonts preload
     public/brand, public/fonts  logo files as supplied; self-hosted OFL fonts + licences
+    public/images               real workspace captures for the landing showcase (fictional sample data)
     src/main.tsx                entry: styles + <App/> in StrictMode
-    src/app/                    App (ThemeProvider + router), routes, Root (scroll restoration), NotFoundPage
-    src/hooks/                  useTheme (shared theme context), useReducedMotion, useDocumentTitle
+    src/app/                    App (ThemeProvider + LedgerProvider + router), routes, Root, NotFoundPage
+    src/hooks/                  useTheme, useLedger (the one ledger every screen reads), useLocalToday, useReducedMotion, useDocumentTitle
     src/features/landing/       one component per approved landing section + landingModel.ts (demo/savings/week maths)
-    src/features/workspace/     Phase 1 workspace screens (engineering shells, real Appearance setting)
-    src/layouts/                WorkspaceLayout (header, sidebar, bottom bar, dialogs)
+    src/features/workspace/     six screens, dialogs, drawer, banners; viewModels.ts turns the ledger into display text
+    src/layouts/                WorkspaceLayout (header, sidebar, phone bottom bar)
     src/components/ui/          Button, IconButton, FormField, Input, SegmentedControl, Dialog, Drawer, Toast, EmptyState, ErrorState, Icon
     src/components/backgrounds/lightfall/   unchanged Lightfall port + React lifecycle wrapper + licence
-    src/lib/                    finance engine (dates, finance, validation, import, storage): pure TypeScript, no DOM
+    src/lib/                    finance engine (dates, finance, validation, import, storage) and ledger/ (store + pure operations): no DOM
     src/styles/                 landing.css / workspace.css (generated, approved CSS), fonts.css, migration.css (new rules only)
     tests/unit, tests/browser   Vitest and Playwright
     reference/approved-v2.1/    read-only copy of the approved V2.1 source and its tests
@@ -78,18 +77,19 @@ The app is a static single-page app. A host must send `index.html` for unknown p
 `/app/...` works; `vercel.json` contains that rewrite. Deployment itself is Phase 6 and has not been done.
 
 Browser storage belongs to one origin (address). Records saved in the Claude Design preview, or on another
-address, do not appear here automatically: use Settings → Download a backup, then Restore (Phase 2) on the new
-address.
+address, do not appear here automatically: use Settings → Download a backup, then Restore on the new address.
 
-## Limitations (end of Phase 1)
+## Limitations (end of Phase 2)
 
-- Workspace financial screens are not migrated (Phase 2). F1–F6 are not available in this app yet.
-- The two theme-specific workspace screenshots used by the landing product showcase were canvas uploads
-  (`/_blob/…`) and are not in the supplied archive. A clearly labelled placeholder keeps the 1426×920 frame.
-- The full logo has a white background, so it always sits on a white plate; dark-mode navigation uses the
-  symbol only. A light-on-dark wordmark file would allow a better dark treatment.
-- Verified only in Google Chrome 158 on macOS (real GPU). Safari, Firefox and physical phones are not yet tested.
-- Lightfall licence compatibility with public source publication must be confirmed before Phase 6.
+- Records live in one browser profile on one device. Clearing site data removes them; Settings offers a JSON
+  backup and restore and a CSV export.
+- Undo after a delete lasts while its confirmation is shown (6 s), as in V2.1. Filters are not kept across reloads.
+- Verified in Google Chrome on macOS only (desktop and emulated phone viewports). Safari, Firefox and physical
+  phones are not yet tested.
+- The full logo has a white background, so it always sits on a white plate; dark-mode navigation uses the symbol.
+- Lightfall is MIT + Commons Clause, not plain MIT. Whether a public source repository is compatible with it is an
+  open question for the owner (see `THIRD_PARTY_NOTICES.md`).
+- Not production software: an educational prototype with no accounts, sync or server-side backup.
 
 ## Educational disclaimer
 
