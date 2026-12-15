@@ -29,7 +29,10 @@ export interface WorkspaceUI {
   openGoalEdit: () => void;
   askRemoveGoal: () => void;
   loadSample: () => void;
-  askResetSample: () => void;
+  /** RUVIA-005C: shared "Remove sample data" (confirmation with live counts, then one ledger operation). */
+  askRemoveSamples: () => void;
+  /** RUVIA-005C: "Keep as my own transaction" for a sample record. */
+  keepAsOwn: (t: Transaction) => void;
   askDeleteAll: () => void;
   askStartFresh: () => void;
   /** Shows the V2.1 toast; a failed save turns it into the warning with the reason appended. */

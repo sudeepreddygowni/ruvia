@@ -11,7 +11,7 @@ import { restoreProblemMessage, restoreProblems, validateBackup, type BackupVali
 import { today } from '../../lib/dates/dates';
 import type { ThemePref } from '../../lib/storage/theme';
 import { PageHeader } from './PageHeader';
-import { restoreConfirm } from './viewModels';
+import { restoreConfirm, sampleNotice } from './viewModels';
 import { useWorkspaceUI } from './workspaceUi';
 
 const THEME_OPTIONS: { value: ThemePref; label: string }[] = [
@@ -38,8 +38,10 @@ export function SettingsScreen() {
   const { pref, setPref } = useTheme();
   const ledger = useLedger();
   const ui = useWorkspaceUI();
-  const [restoreMsg, setRestoreMsg] = useState('Replaces current records with a validated RUVIA backup.');
-  const n = ledger.derived.sampleCount;
+  const [restoreMsg, setRestoreMsg] = useState('Replaces all current records and your goal with a checked RUVIA backup. Nothing is merged.');
+  const sp = ledger.derived.samples;
+  const sn = sampleNotice(sp);
+  const ownTxs = ledger.txs.filter((t) => t.source !== 'sample');
   const backup = JSON.stringify({ app: 'RUVIA', version: 1, exportedAt: new Date().toISOString(), transactions: ledger.txs, goal: ledger.goal }, null, 2);
 
   const onRestore = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -67,15 +69,21 @@ export function SettingsScreen() {
         </section>
         <section className="card" aria-labelledby="s2">
           <div className="ch"><h2 id="s2">Sample data</h2></div>
-          <div className="sr"><div><b>Load fictional records</b><p>13 labelled sample transactions and a sample goal, dated relative to today. Your own records are kept.</p></div><button className="btn g" onClick={ui.loadSample}>Load</button></div>
-          <div className="sr"><div><b>Remove sample records</b><p>{n ? n + ' sample records loaded.' : 'No sample records loaded.'}</p></div><button className="btn s" onClick={ui.askResetSample} disabled={n === 0}>Remove</button></div>
+          <div className="sr"><div><b>Load sample data</b><p>13 fictional transactions labelled SAMPLE, dated relative to today, plus a sample goal if you have no goal. Nothing of yours is changed.</p></div><button className="btn g" onClick={ui.loadSample} disabled={sp.samples > 0}>Load sample data</button></div>
+          <div className="sr"><div><b>Remove sample data</b><p>{sn ? sn.text + ' Removing takes out only the samples; your own records and goal stay.' : 'No sample data loaded. Your records are all your own.'}</p></div><button className="btn s" onClick={ui.askRemoveSamples} disabled={!sp.any}>Remove sample data</button></div>
         </section>
         <section className="card" aria-labelledby="s3">
           <div className="ch"><h2 id="s3">Your data</h2></div>
-          <div className="sr"><div><b>Export as CSV</b><p>Open it in any spreadsheet app.</p></div><a className="btn s" href={dataUri('text/csv', toCSVExport(ledger.txs))} download="ruvia-transactions.csv">Export CSV</a></div>
-          <div className="sr"><div><b>Download a backup</b><p>All records and your goal in one file.</p></div><a className="btn s" href={dataUri('application/json', backup)} download="ruvia-backup.json">Download</a></div>
+          <div className="sr"><div><b>Export as CSV</b><p>{sp.samples
+            ? 'Open it in any spreadsheet app. “Export my records” leaves out the ' + sp.samples + ' fictional samples. The full export marks them in a source column, and importing it back leaves them unticked.'
+            : 'Open it in any spreadsheet app.'}</p></div>
+            <div className="acts" style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+              <a className="btn s" href={dataUri('text/csv', toCSVExport(ownTxs))} download="ruvia-transactions.csv">{sp.samples ? 'Export my records' : 'Export CSV'}</a>
+              {sp.samples > 0 && <a className="btn s" href={dataUri('text/csv', toCSVExport(ledger.txs, { withSource: true }))} download="ruvia-transactions-with-samples.csv">Export all, incl. samples</a>}
+            </div></div>
+          <div className="sr"><div><b>Download a backup</b><p>All records and your goal in one file{sp.any ? ', with sample data still marked as sample' : ''}.</p></div><a className="btn s" href={dataUri('application/json', backup)} download="ruvia-backup.json">Download</a></div>
           <div className="sr"><div><b>Restore a backup</b><p aria-live="polite">{restoreMsg}</p></div><label className="btn s" style={{ cursor: 'pointer' }}>Choose file<input type="file" accept=".json,application/json" onChange={onRestore} className="sr-only" /></label></div>
-          <div className="sr"><div><b>Delete all data</b><p>Removes every transaction and your goal from this browser.</p></div><button className="btn bad" onClick={ui.askDeleteAll}>Delete all</button></div>
+          <div className="sr"><div><b>Delete all data</b><p>Removes every transaction, yours and samples, and your goal from this browser. This is not the same as removing sample data.</p></div><button className="btn bad" onClick={ui.askDeleteAll}>Delete all</button></div>
         </section>
         <section className="card" aria-labelledby="s4">
           <div className="ch"><h2 id="s4">Privacy</h2></div>

@@ -2,7 +2,9 @@
 // Rupee Path goal graphic (Overview card and Savings Studio).
 import type { CSSProperties } from 'react';
 import { Icon } from '../../components/ui/Icon';
-import type { GoalView, TxView } from './viewModels';
+import { useLedger } from '../../hooks/useLedger';
+import { sampleNotice, type GoalView, type TxView } from './viewModels';
+import { useWorkspaceUI } from './workspaceUi';
 
 /** One record as a row button (.row): opens the detail drawer. */
 export function TxRow({ t, onOpen, withSample }: { t: TxView; onOpen: () => void; withSample?: boolean }) {
@@ -35,5 +37,32 @@ export function GoalPath({ g, height, stroke, labels, style }: { g: GoalView; he
         </g>
       ))}
     </svg>
+  );
+}
+
+/**
+ * RUVIA-005C: compact notice shown near the totals while fictional sample data is part of the ledger, with the
+ * shared "Remove sample data" action. Uses the approved .banner (neutral line border) and .btn.s; it announces
+ * itself politely when it appears or its counts change. `showOnly` adds a link to list the sample records.
+ */
+export function SampleNotice({ showOnly }: { showOnly?: boolean }) {
+  const ledger = useLedger();
+  const ui = useWorkspaceUI();
+  const n = sampleNotice(ledger.derived.samples);
+  return (
+    <div role="status" aria-live="polite" data-testid="sample-notice">
+      {n && (
+        <div className="banner" style={{ marginBottom: '20px' }}>
+          <b>{n.title}<span className="smp">SAMPLE</span></b>
+          <span>{n.text}</span>
+          <div className="acts">
+            <button className="btn s" onClick={ui.askRemoveSamples}>Remove sample data</button>
+            {showOnly && ledger.derived.samples.samples > 0 && (['own', 'sample', 'all'] as const).filter((v) => v !== ui.filters.source).map((v) => (
+              <button key={v} className="btn s" onClick={() => ui.setFilter({ source: v })}>{{ own: 'Show only my records', sample: 'Show only samples', all: 'Show all records' }[v]}</button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

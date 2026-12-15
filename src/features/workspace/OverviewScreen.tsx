@@ -6,7 +6,7 @@ import { useLedger } from '../../hooks/useLedger';
 import { useCounter } from './useCounter';
 import { COUNTER_FORMAT, alertsView, categoryView, goalView, overviewView, txView } from './viewModels';
 import { PageHeader } from './PageHeader';
-import { GoalPath, TxRow } from './parts';
+import { GoalPath, SampleNotice, TxRow } from './parts';
 import { useWorkspaceUI } from './workspaceUi';
 
 export function OverviewScreen() {
@@ -42,6 +42,7 @@ export function OverviewScreen() {
         <div><small><Icon name="in" size={14} stroke="var(--inc)" strokeWidth={2} />Money received</small><b className="num" data-testid="income"><span ref={incRef} aria-hidden="true"></span><span className="sr-only">{ov.incText}</span></b><p className="sub">{ov.incCount}</p></div>
         <div><small><Icon name="out" size={14} strokeWidth={2} />Money spent</small><b className="num" data-testid="expense"><span ref={expRef} aria-hidden="true"></span><span className="sr-only">{ov.expText}</span></b><p className="sub">{ov.expCount}</p></div>
       </section>
+      <SampleNotice />
       <div className="qa">
         <button className="btn" onClick={ui.openAdd}><Icon name="plus" size={16} strokeWidth={1.8} square={false} />Add transaction</button>
         <button className="btn g" onClick={() => ui.go('/app/capture')}><Icon name="upload" size={16} />Import statement</button>
@@ -72,6 +73,7 @@ export function OverviewScreen() {
                   ))}
                 </ul>
               </div>
+              {cv.roundNote && <p className="mono mut" style={{ marginTop: '12px' }}>{cv.roundNote}</p>}
               <p className="mono mut" style={{ marginTop: '12px' }}>Select a category to open its transactions.</p>
             </>
           )}
@@ -83,7 +85,7 @@ export function OverviewScreen() {
           {g && (
             <>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: '12px' }}>
-                <div style={{ minWidth: 0 }}><div style={{ fontSize: '20px', fontWeight: 500, letterSpacing: '-.02em' }}>{g.name}</div><div className="mono mut">Target {g.targetText} · by {g.dateText}</div></div>
+                <div style={{ minWidth: 0 }}><div style={{ fontSize: '20px', fontWeight: 500, letterSpacing: '-.02em' }}>{g.name}{ledger.derived.sampleGoal && <span className="smp">SAMPLE</span>}</div><div className="mono mut">Target {g.targetText} · by {g.dateText}</div></div>
                 <div className="num" style={{ fontSize: '40px', fontWeight: 500, letterSpacing: '-.04em', lineHeight: 1 }} data-testid="goal-pct">{g.pctText}</div>
               </div>
               <GoalPath g={g} height={150} stroke={8} labels={false} style={{ marginTop: '8px' }} />
@@ -108,7 +110,7 @@ export function OverviewScreen() {
 
         <section className="card" aria-labelledby="h-rec">
           <div className="ch"><h2 id="h-rec">Recent activity</h2>{!noTx && <button className="lnk" onClick={ui.goTxAll}>View all<Icon className="arw" name="arrow" size={14} strokeWidth={2} square={false} /></button>}</div>
-          {noTx && <div className="empty"><h3>Your Rupee Path starts here</h3><p>Record the money you receive and spend, starting with your pocket money. Or explore with fictional sample records.</p><div className="acts"><button className="btn" onClick={ui.openAdd}>Add your first transaction</button><button className="btn g" onClick={ui.loadSample}>Load sample data</button></div></div>}
+          {noTx && <div className="empty"><h3>Your Rupee Path starts here</h3><p>Record the money you receive and spend, starting with your pocket money. Or explore first with 13 fictional sample records: they are labelled SAMPLE and “Remove sample data” takes them out again in one step.</p><div className="acts"><button className="btn" onClick={ui.openAdd}>Add your first transaction</button><button className="btn g" onClick={ui.loadSample}>Load sample data</button></div></div>}
           <div className="rows">
             {sorted.slice(0, 5).map((t) => <TxRow key={t.id} t={txView(t, ui.newId)} onOpen={() => ui.openDetail(t.id)} withSample />)}
           </div>

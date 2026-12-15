@@ -21,6 +21,9 @@ export function TxDialog({ editingId, initial }: { editingId: string | null; ini
   const [form, setForm] = useState<TxFormState>(initial);
   const [errors, setErrors] = useState<TxErrors>({});
   const done = useRef(false); // blocks a second submit (double Enter / double click) after a successful save
+  // RUVIA-005C: editing a fictional sample keeps it a sample unless the user explicitly chooses to keep it.
+  const editingSample = !!editingId && ledger.txs.some((t) => t.id === editingId && t.source === 'sample');
+  const [keepOwn, setKeepOwn] = useState(false);
   const set = (patch: Partial<TxFormState>, key: keyof TxErrors) => { setForm((f) => ({ ...f, ...patch })); setErrors((e) => without(e, key)); };
   const cats = form.type === 'income' ? INCOME_CATS : EXPENSE_CATS;
   const errKeys = Object.keys(errors);
@@ -28,14 +31,16 @@ export function TxDialog({ editingId, initial }: { editingId: string | null; ini
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (done.current) return;
-    const r = editingId ? ledger.updateTx(editingId, form) : ledger.addTx(form);
+    const r = editingId ? ledger.updateTx(editingId, form, { keepAsOwn: editingSample && keepOwn }) : ledger.addTx(form);
     if (!r.ok) {
       if (r.missing) { ui.closeModal(); ui.notify('That record no longer exists. It may have been deleted in another tab.'); return; }
       setErrors(r.errors);
       return;
     }
     done.current = true;
-    const msg = editingId ? 'Changes saved. Totals, chart, goal and alerts updated.' : (r.tx.type === 'income' ? 'Money in' : 'Money out') + ' of ' + inr(r.tx.amountPaise) + ' added.';
+    const msg = editingId
+      ? 'Changes saved. Totals, chart, goal and alerts updated.' + (editingSample ? (keepOwn ? ' It is now your own transaction.' : ' It is still a sample record.') : '')
+      : (r.tx.type === 'income' ? 'Money in' : 'Money out') + ' of ' + inr(r.tx.amountPaise) + ' added.';
     ui.setNewId(r.tx.id);
     ui.closeModal();
     ui.notify(msg, r.result);
@@ -45,6 +50,13 @@ export function TxDialog({ editingId, initial }: { editingId: string | null; ini
     <Dialog title={editingId ? 'Edit transaction' : 'Add transaction'} onClose={ui.closeModal} onSubmit={onSubmit} initialFocus="#tx-amt"
       footer={<><Button variant="ghost" onClick={ui.closeModal}>Cancel</Button><Button type="submit" arrow>{editingId ? 'Save changes' : 'Save transaction'}</Button></>}>
       {errKeys.length > 1 && <div className="banner bad" role="alert"><span>{'Please fix ' + errKeys.length + ' fields below before saving.'}</span></div>}
+      {editingSample && (
+        <div className="banner">
+          <b>Fictional sample record<span className="smp">SAMPLE</span></b>
+          <span id="tx-own-help">{keepOwn ? 'It will become your own transaction and stay when you remove sample data.' : 'Your changes keep it a sample, so it is removed with the sample data. Choose “Keep as my own transaction” to keep it.'}</span>
+          <div className="acts"><button type="button" className="chip" aria-pressed={keepOwn} aria-describedby="tx-own-help" onClick={() => setKeepOwn((k) => !k)}>Keep as my own transaction</button></div>
+        </div>
+      )}
       <fieldset className="tabs2" style={{ margin: 0, padding: 0 }}>
         <legend className="sr-only">Money in or money out</legend>
         {(['income', 'expense'] as const).map((t) => (
@@ -100,11 +112,18 @@ export function DetailDrawer({ id }: { id: string }) {
   return (
     <Drawer title="Transaction" onClose={ui.closeModal}>
       <div><span className={dt.tagCls}>{dt.typeText}</span><div className="num" style={{ fontSize: '44px', fontWeight: 500, letterSpacing: '-.045em', marginTop: '10px' }}>{dt.amtText}</div></div>
-      <dl className="dl"><dt>Description</dt><dd>{dt.title}</dd><dt>Category</dt><dd>{dt.category}</dd><dt>Date</dt><dd>{dt.dateText}</dd><dt>Source</dt><dd>{dt.sourceText}</dd></dl>
-      <div style={{ display: 'flex', gap: '8px', marginTop: 'auto' }}>
+      <dl className="dl"><dt>Description</dt><dd>{dt.title}{dt.sample && <span className="smp">SAMPLE</span>}</dd><dt>Category</dt><dd>{dt.category}</dd><dt>Date</dt><dd>{dt.dateText}</dd><dt>Source</dt><dd>{dt.sourceText}</dd></dl>
+      {/* Edit and Delete stay within reach on small phones; a sample's explanation follows them (RUVIA-005C). */}
+      <div style={{ display: 'flex', gap: '8px', marginTop: dt.sample ? undefined : 'auto' }}>
         <button className="btn" style={{ flex: 1 }} onClick={() => ui.openEdit(t)}>Edit</button>
         <button className="btn g" style={{ flex: 1 }} onClick={() => ui.askDelete(t)}>Delete</button>
       </div>
+      {dt.sample && (
+        <div className="banner">
+          <span>Fictional sample: it is removed with the sample data unless you keep it.</span>
+          <div className="acts"><button className="btn s" onClick={() => ui.keepAsOwn(t)}>Keep as my own transaction</button></div>
+        </div>
+      )}
     </Drawer>
   );
 }
@@ -127,6 +146,7 @@ export function GoalDialog({ editing, initial }: { editing: boolean; initial: Go
   const [errors, setErrors] = useState<GoalErrors>({});
   const done = useRef(false);
   const set = (patch: Partial<GoalFormState>, key: keyof GoalErrors) => { setGf((g) => ({ ...g, ...patch })); setErrors((e) => without(e, key)); };
+  const sampleGoal = editing && ledger.derived.sampleGoal;
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (done.current) return;
@@ -135,11 +155,13 @@ export function GoalDialog({ editing, initial }: { editing: boolean; initial: Go
     done.current = true;
     ui.setSim({ daily: ui.sim.daily, cut: ui.sim.cut, days: null });
     ui.closeModal();
-    ui.notify(editing ? 'Goal updated.' : 'Goal created.', r.result);
+    const own = sampleGoal && r.goal && r.goal.source === 'user';
+    ui.notify(editing ? 'Goal updated.' + (own ? ' It is now your own goal and stays when you remove sample data.' : sampleGoal ? ' Nothing changed, so it is still the sample goal.' : '') : 'Goal created.', r.result);
   };
   return (
     <Dialog title={editing ? 'Edit savings goal' : 'New savings goal'} onClose={ui.closeModal} onSubmit={onSubmit}
       footer={<><Button variant="ghost" onClick={ui.closeModal}>Cancel</Button><Button type="submit">Save goal</Button></>}>
+      {sampleGoal && <div className="banner"><b>Sample goal<span className="smp">SAMPLE</span></b><span>If you change it, it becomes your own goal and is kept when you remove sample data. Saved unchanged, it stays a sample.</span></div>}
       <div className={'fld' + (errors.name ? ' bad' : '')}>
         <label htmlFor="g-name">What are you saving for?</label>
         <input id="g-name" type="text" maxLength={40} placeholder="e.g. Wireless headphones" value={gf.name} onChange={(e) => set({ name: e.target.value }, 'name')}
@@ -169,7 +191,7 @@ export function HelpDialog() {
   return (
     <Dialog title="How RUVIA works" onClose={ui.closeModal}
       footer={<><Button variant="ghost" onClick={ui.loadSample}>Load sample data</Button><Button onClick={ui.closeModal}>Got it</Button></>}>
-      <ol className="plist" style={{ gap: '10px' }}><li><b>Record your money.</b> Add transaction for anything you receive or spend.</li><li><b>Find anything.</b> Transactions has search, type, category and date filters.</li><li><b>Fix mistakes.</b> Open any record to edit or delete it. Every total updates straight away.</li><li><b>Set a goal.</b> Savings Studio shows progress, days left, the daily amount and a what-if simulator.</li><li><b>Understand it.</b> Smart alerts and Insights show each number and how it was worked out.</li></ol>
+      <ol className="plist" style={{ gap: '10px' }}><li><b>Record your money.</b> Add transaction for anything you receive or spend.</li><li><b>Find anything.</b> Transactions has search, type, category and date filters.</li><li><b>Fix mistakes.</b> Open any record to edit or delete it. Every total updates straight away.</li><li><b>Set a goal.</b> Savings Studio shows progress, days left, the daily amount and a what-if simulator.</li><li><b>Explore safely.</b> Sample data is fictional and labelled SAMPLE. “Remove sample data” on Overview, Transactions or Settings takes it out and keeps everything of yours.</li><li><b>Understand it.</b> Smart alerts and Insights show each number and how it was worked out.</li></ol>
       <p className="mono mut">Everything stays in this browser. No account needed.</p>
     </Dialog>
   );

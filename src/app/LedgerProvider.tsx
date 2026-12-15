@@ -7,8 +7,8 @@ import { today as localToday } from '../lib/dates/dates';
 import { goalState, sortTx, summary, weekly } from '../lib/finance/ledger';
 import { LedgerStore } from '../lib/ledger/ledgerStore';
 import {
-  addSamples, addTransaction, deleteTransaction, importRows, isSampleGoal, removeGoal, removeSamples,
-  restoreTransaction, sampleCount, setGoal, updateTransaction, validateGoal, type Ledger,
+  addSamples, addTransaction, deleteTransaction, importRows, isSampleGoal, keepAsOwn, removeGoal, removeSamples,
+  restoreTransaction, sampleCount, samplePlan, setGoal, undoDelete, updateTransaction, validateGoal, type Ledger, type SamplePlan,
 } from '../lib/ledger/operations';
 import { LEDGER_KEY, browserStorage } from '../lib/storage/ledgerStorage';
 
@@ -49,7 +49,7 @@ export function LedgerProvider({ children, store: given }: { children: ReactNode
     const sum = summary(snap.txs);
     return {
       sorted: sortTx(snap.txs), summary: sum, goalState: goalState(snap.goal, sum.balance, today), weekly: weekly(snap.txs, today),
-      sampleCount: sampleCount(snap.txs), sampleGoal: isSampleGoal(snap.goal, snap.txs),
+      sampleCount: sampleCount(snap.txs), sampleGoal: isSampleGoal(snap.goal), samples: samplePlan({ txs: snap.txs, goal: snap.goal }),
     };
   }, [snap.txs, snap.goal, today]);
 
@@ -65,11 +65,18 @@ export function LedgerProvider({ children, store: given }: { children: ReactNode
       const result = run((l) => { const r = addTransaction(l, form, localToday(), id, created); if (!r.ok) return l; tx = r.tx; return r.ledger; });
       return { ok: true as const, tx, result };
     },
-    updateTx: (id: string, form: Parameters<LedgerState['updateTx']>[1]) => {
+    updateTx: (id: string, form: Parameters<LedgerState['updateTx']>[1], opts?: { keepAsOwn?: boolean }) => {
       const pre = updateTransaction(store.getSnapshot(), id, form, localToday());
       if (!pre.ok) return pre;
       let tx = pre.tx;
-      const result = run((l) => { const r = updateTransaction(l, id, form, localToday()); if (!r.ok) return l; tx = r.tx; return r.ledger; });
+      const result = run((l) => {
+        const r = updateTransaction(l, id, form, localToday());
+        if (!r.ok) return l;
+        const owned = opts?.keepAsOwn ? keepAsOwn(r.ledger, id) : null;
+        const next = owned || r.ledger;
+        tx = next.txs.find((t) => t.id === id) || r.tx;
+        return next;
+      });
       return { ok: true as const, tx, result };
     },
     deleteTx: (id: string) => {
@@ -78,10 +85,21 @@ export function LedgerProvider({ children, store: given }: { children: ReactNode
       return { deleted, result };
     },
     restoreTx: (tx: Parameters<LedgerState['restoreTx']>[0]) => run((l) => restoreTransaction(l, tx)),
+    undoDelete: (tx: Parameters<LedgerState['undoDelete']>[0], left: boolean) => {
+      let restored = false;
+      const result = run((l) => { const r = undoDelete(l, tx, left); restored = r.restored; return r.ledger; });
+      return { result, restored };
+    },
+    keepAsOwn: (id: string) => {
+      if (!keepAsOwn(store.getSnapshot(), id)) return null;
+      return run((l) => keepAsOwn(l, id) || l);
+    },
     saveGoal: (form: Parameters<LedgerState['saveGoal']>[0], editing: boolean) => {
       const v = validateGoal(form, localToday(), store.getSnapshot().goal, editing);
       if (!v.ok) return v;
-      return { ok: true as const, result: run((l) => setGoal(l, v.goal, 'g' + Date.now())) };
+      let goal = null as ReturnType<typeof setGoal>['goal'];
+      const result = run((l) => { const n = setGoal(l, v.goal, 'g' + Date.now(), editing); goal = n.goal; return n; });
+      return { ok: true as const, result, goal };
     },
     removeGoal: () => run(removeGoal),
     loadSample: () => {
@@ -90,7 +108,11 @@ export function LedgerProvider({ children, store: given }: { children: ReactNode
       const result = run((l) => { const r = addSamples(l, localToday()); if (!r) return l; keptGoal = r.keptGoal; return r.ledger; });
       return { result, keptGoal };
     },
-    removeSamples: () => run(removeSamples),
+    removeSamples: () => {
+      let plan: SamplePlan = samplePlan(store.getSnapshot());
+      const result = run((l) => { const r = removeSamples(l); plan = r.plan; return r.ledger; });
+      return { result, plan };
+    },
     importRows: (rows: Parameters<LedgerState['importRows']>[0]) => {
       let added = 0;
       const now = Date.now();

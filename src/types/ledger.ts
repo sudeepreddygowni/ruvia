@@ -20,12 +20,21 @@ export interface Transaction {
   created?: number;
 }
 
+/** RUVIA-005C: who owns the savings goal. Absent on goals saved before RUVIA-005C (treated as the user's own). */
+export type GoalSource = 'sample' | 'user';
+
 export interface Goal {
   id: string;
   name: string;
   targetPaise: number;
   /** YYYY-MM-DD */
   targetDate: string;
+  /**
+   * 'sample': created by "Load sample data" and not changed since, so "Remove sample data" removes it.
+   * 'user': created or changed by the user; never removed with sample data. Additive field (RUVIA-005C):
+   * older saved data and backups without it still load, and such a goal is kept (see isSampleGoal).
+   */
+  source?: GoalSource;
 }
 
 /** The exact object V2.1 writes to localStorage under `ruvia.v1`. */

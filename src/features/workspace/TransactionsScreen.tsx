@@ -5,7 +5,7 @@ import { Icon } from '../../components/ui/Icon';
 import { useLedger } from '../../hooks/useLedger';
 import { filterTx } from '../../lib/finance/ledger';
 import { PageHeader } from './PageHeader';
-import { TxRow } from './parts';
+import { SampleNotice, TxRow } from './parts';
 import { filterView, txView, type Filters } from './viewModels';
 import { useWorkspaceUI } from './workspaceUi';
 
@@ -21,6 +21,7 @@ export function TransactionsScreen() {
   return (
     <>
       <PageHeader title="Transactions" sub="Every rupee, accounted for." acts={<><button className="btn g" onClick={() => ui.go('/app/capture')}>Import</button><button className="btn" onClick={ui.openAdd}><Icon name="plus" size={16} strokeWidth={1.8} square={false} />Add transaction</button></>} />
+      <SampleNotice showOnly />
       <section className="fbar" aria-label="Search and filters">
         <div className="frow">
           <div className="fld"><label htmlFor="f-q">Search</label><input id="f-q" type="search" placeholder="Notes or categories" value={F.q} onChange={(e) => ui.setFilter({ q: e.target.value })} /></div>
@@ -81,7 +82,8 @@ export function TransactionsScreen() {
             </table>
           </div>
           <div className="txlist rows">
-            {views.map(({ t, v }) => <TxRow key={t.id} t={v} onOpen={() => ui.openDetail(t.id)} />)}
+            {/* RUVIA-005C: the phone list labels samples too (it did not before; the table and Overview did). */}
+            {views.map(({ t, v }) => <TxRow key={t.id} t={v} onOpen={() => ui.openDetail(t.id)} withSample />)}
           </div>
         </>
       )}

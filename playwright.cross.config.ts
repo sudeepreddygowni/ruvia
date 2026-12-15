@@ -15,7 +15,8 @@ process.env.RUVIA_RUN_ID ||= new Date().toISOString().replace(/[:.]/g, '-');
 export default defineConfig({
   outputDir: `test-results/cross-${process.env.RUVIA_RUN_ID}`,
   testDir: 'tests/browser',
-  testMatch: ['iaib-f1-f6.spec.ts', 'workspace-data.spec.ts', 'compat.spec.ts', 'a11y.spec.ts', 'lightfall.spec.ts', 'viewports.spec.ts'],
+  // RUVIA-005C: the sample-data lifecycle suite runs on WebKit too.
+  testMatch: ['iaib-f1-f6.spec.ts', 'workspace-data.spec.ts', 'compat.spec.ts', 'a11y.spec.ts', 'lightfall.spec.ts', 'viewports.spec.ts', 'sample-lifecycle.spec.ts'],
   fullyParallel: false,
   workers: 2,
   retries: 0,

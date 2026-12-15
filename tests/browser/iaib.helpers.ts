@@ -83,7 +83,10 @@ export async function legend(page: Page) {
 export async function historyTitles(page: Page): Promise<string[]> {
   const table = page.locator('table.t tbody tr td:nth-child(2) .desc');
   if (await table.first().isVisible().catch(() => false)) return table.allTextContents();
-  return page.locator('.txlist .row .d').allTextContents();
+  // RUVIA-005C: phone rows now show the SAMPLE tag inside the title element (the table keeps it outside .desc).
+  // Read the title alone, as on desktop; sample-lifecycle.spec.ts checks that the tag is shown.
+  return page.locator('.txlist .row .d').evaluateAll((els) => els.map((e) => Array.from(e.childNodes)
+    .filter((n) => !(n instanceof Element && n.classList.contains('smp'))).map((n) => n.textContent).join('').replace(/\u200B/g, '')));
 }
 
 /** Opens a record's detail drawer from the visible history. */

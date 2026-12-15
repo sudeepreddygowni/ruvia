@@ -27,6 +27,8 @@ export function validateBackup(obj: unknown): BackupValidation {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- untrusted JSON, checked field by field below
   const g = o.goal as any;
   if (g && typeof g.name === 'string' && Number.isInteger(g.targetPaise) && g.targetPaise > 0 && parseDate(g.targetDate)) goal = { id: g.id || 'g' + Date.now(), name: g.name.slice(0, 40), targetPaise: g.targetPaise, targetDate: g.targetDate };
+  // RUVIA-005C: keep the goal's owner (sample / user). Unknown values are dropped, so the goal counts as the user's own.
+  if (goal && (g.source === 'sample' || g.source === 'user')) goal.source = g.source;
   return { txs, goal, bad };
 }
 
@@ -70,6 +72,7 @@ export function restoreProblems(obj: unknown, todayS: string): string[] {
       if (!Number.isInteger(goal.targetPaise) || (goal.targetPaise as number) <= 0 || (goal.targetPaise as number) > MAX_PAISE) problems.push('the goal target is outside ₹0.01 to ₹10,00,000');
       if (!parseDate(goal.targetDate)) problems.push('the goal has an invalid target date');
       if (goal.id !== undefined && goal.id !== null && typeof goal.id !== 'string') problems.push('the goal has an invalid id');
+      if (goal.source !== undefined && goal.source !== null && goal.source !== 'sample' && goal.source !== 'user') problems.push('the goal has an unknown owner');
     }
   }
   return problems;

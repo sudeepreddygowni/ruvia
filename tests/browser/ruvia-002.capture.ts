@@ -21,7 +21,7 @@ async function open(page: Page, path: string, theme: 'light' | 'dark') {
 }
 async function sample(page: Page) {
   await page.goto('/app/settings');
-  await page.getByRole('button', { name: 'Load', exact: true }).click();
+  await page.getByRole('button', { name: 'Load sample data' }).click();
   await expect(page.getByText('13 sample records loaded.')).toBeVisible();
 }
 async function settle(page: Page) {

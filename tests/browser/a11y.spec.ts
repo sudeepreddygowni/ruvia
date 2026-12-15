@@ -130,6 +130,20 @@ for (const theme of ['light', 'dark'] as const) {
     await audit(page, 'goal dialog', findings);
     await page.keyboard.press('Escape');
 
+    // RUVIA-005C: the sample-data notice is scanned with Overview and Transactions above; also its confirmation and
+    // the "Keep as my own transaction" toggle in its pressed state.
+    await page.goto('/app');
+    await page.getByTestId('sample-notice').getByRole('button', { name: 'Remove sample data' }).click();
+    await expect(page.getByRole('dialog', { name: 'Remove sample data?' })).toBeVisible();
+    await audit(page, 'remove sample data confirmation', findings);
+    await page.getByRole('dialog', { name: 'Remove sample data?' }).getByRole('button', { name: 'Cancel' }).click();
+    await page.goto('/app/transactions');
+    const dr3 = await openRecord(page, 'Canteen lunch');
+    await dr3.getByRole('button', { name: 'Edit' }).click();
+    await page.getByRole('dialog', { name: 'Edit transaction' }).getByRole('button', { name: 'Keep as my own transaction' }).click();
+    await audit(page, 'edit dialog (sample, keep as own)', findings);
+    await page.keyboard.press('Escape');
+
     await page.goto('/app/capture');
     await expect(page.getByRole('button', { name: 'Load the sample statement' })).toBeVisible();
     await audit(page, 'capture (start)', findings);

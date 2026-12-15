@@ -62,7 +62,7 @@ function WorkspaceShell() {
       <SkipLink target="rv-main" />
       <header className="rv-head">
         <Link className="rv-logo" to="/" aria-label="Ruvia · Workspace, RUVIA home"><BrandSymbol /><span className="mono hide-m">Ruvia · Workspace</span></Link>
-        {ledger.derived.sampleCount > 0 && <span className="chip sample hide-m" title="Fictional sample records are loaded">SAMPLE DATA</span>}
+        {ledger.derived.samples.any && <span className="chip sample hide-m" title="Fictional sample data is active. Remove it from Overview, Transactions or Settings.">SAMPLE DATA</span>}
         <IconButton quiet icon="upload" label="Import a CSV" onClick={() => ui.go('/app/capture')} />
         <IconButton quiet icon="help" label="Help" onClick={ui.openHelp} />
         <IconButton icon={dark ? 'sun' : 'moon'} label={themeLabel} onClick={toggle} />

@@ -97,9 +97,18 @@ export function validateGoal(gf: GoalFormState, today: string, existing: Goal | 
   return { ok: true, goal: { name: gf.name.trim().slice(0, 40), targetPaise: a.paise, targetDate: gf.date } };
 }
 
-/** One active goal: creating replaces it, editing keeps its id. */
-export function setGoal(l: Ledger, goal: Omit<Goal, 'id'>, newId: string): Ledger {
-  return { txs: l.txs, goal: { id: (l.goal && l.goal.id) || newId, ...goal } };
+/**
+ * One active goal: editing keeps its id, creating gives a new one. RUVIA-005C: the goal records who owns it.
+ * A new goal is the user's. An edit that changes the sample goal makes it the user's own (it is then kept when
+ * sample data is removed); saving it unchanged leaves it a sample. Creating while another goal exists (for
+ * example one set in another tab) replaces it, as before, with a new id.
+ */
+export function setGoal(l: Ledger, goal: Omit<Goal, 'id' | 'source'>, newId: string, editing = true): Ledger {
+  const old = l.goal;
+  if (!old || !editing) return { txs: l.txs, goal: { id: newId, ...goal, source: 'user' } };
+  const same = old.name === goal.name && old.targetPaise === goal.targetPaise && old.targetDate === goal.targetDate;
+  const source = old.source === 'sample' && same ? 'sample' : 'user';
+  return { txs: l.txs, goal: { id: old.id, ...goal, source } };
 }
 
 export function removeGoal(l: Ledger): Ledger {
@@ -107,25 +116,60 @@ export function removeGoal(l: Ledger): Ledger {
 }
 
 // ---------- sample data ----------
+//
+// RUVIA-005C ownership rules. Samples are recognised only by provenance saved with the record, never by name,
+// amount, date, category or note:
+//   - a transaction is a sample when source === 'sample' (set by "Load sample data", kept through edits and
+//     backups, cleared only by the explicit "Keep as my own" action);
+//   - the goal is a sample when goal.source === 'sample' (set by "Load sample data", cleared by changing it).
+// A goal saved before RUVIA-005C has no source. Even when its id points at the sample records it may have been
+// personalised, so it is treated as the user's own and kept; the confirmation says so (legacySampleGoal).
 
 export function sampleCount(txs: Transaction[]): number {
   return txs.filter((t) => t.source === 'sample').length;
 }
 
+/** True only for a goal that "Load sample data" created and the user has not changed. */
+export function isSampleGoal(goal: Goal | null): boolean {
+  return !!goal && goal.source === 'sample';
+}
+
 /**
- * True when the goal is the one sampleData() created. sampleData() gives the goal id "g<stamp>" and its
- * records ids "s<stamp>_<n>", so the link is exact. (V2.1 matched the goal *name* "Wireless headphones",
- * which would also remove a user's own goal with that name.)
+ * A goal from before RUVIA-005C whose id links it to sample records ("g<stamp>" ↔ "s<stamp>_n"). It was created
+ * by sample loading but could have been edited since (edits kept the id), so it is never removed automatically.
  */
-export function isSampleGoal(goal: Goal | null, txs: Transaction[]): boolean {
-  if (!goal || !/^g\d+$/.test(goal.id)) return false;
+export function legacySampleGoal(goal: Goal | null, txs: Transaction[]): boolean {
+  if (!goal || goal.source !== undefined || !/^g\d+$/.test(goal.id)) return false;
   const prefix = 's' + goal.id.slice(1) + '_';
   return txs.some((t) => t.source === 'sample' && t.id.startsWith(prefix));
 }
 
+/** What "Remove sample data" would do to this ledger. Used for the confirmation and for the result message. */
+export interface SamplePlan {
+  /** Sample transactions that would be removed. */
+  samples: number;
+  /** Transactions that are not samples (added by hand, imported, restored or kept as own). They all stay. */
+  own: number;
+  /** The goal that would be removed with the samples (an unchanged sample goal), or null. */
+  goalRemoved: Goal | null;
+  /** The goal that stays, or null. */
+  goalKept: Goal | null;
+  /** The kept goal is an older, unlabelled goal created by sample loading (see legacySampleGoal). */
+  goalKeptLegacy: boolean;
+  /** Anything to remove at all. */
+  any: boolean;
+}
+
+export function samplePlan(l: Ledger): SamplePlan {
+  const samples = sampleCount(l.txs);
+  const goalRemoved = isSampleGoal(l.goal) ? l.goal : null;
+  const goalKept = goalRemoved ? null : l.goal;
+  return { samples, own: l.txs.length - samples, goalRemoved, goalKept, goalKeptLegacy: legacySampleGoal(goalKept, l.txs), any: samples > 0 || !!goalRemoved };
+}
+
 /**
- * Adds the 13 fictional records (and the sample goal only when there is no goal). Returns null when sample
- * records are already loaded, so repeated loading never duplicates them.
+ * Adds the 13 fictional records, and the sample goal only when there is no goal (a goal of the user's is never
+ * replaced). Returns null when sample records are already loaded, so repeated loading never duplicates them.
  */
 export function addSamples(l: Ledger, today: string): { ledger: Ledger; keptGoal: boolean } | null {
   if (sampleCount(l.txs) > 0) return null;
@@ -133,10 +177,37 @@ export function addSamples(l: Ledger, today: string): { ledger: Ledger; keptGoal
   return { ledger: { txs: l.txs.concat(sd.txs), goal: l.goal || sd.goal }, keptGoal: !!l.goal };
 }
 
-/** Removes records labelled sample; the user's own records stay. The sample goal goes with them. */
-export function removeSamples(l: Ledger): Ledger {
-  const goal = isSampleGoal(l.goal, l.txs) ? null : l.goal;
-  return { txs: l.txs.filter((t) => t.source !== 'sample'), goal };
+/**
+ * The one removal used by Overview, Transactions and Settings. Removes every transaction whose saved source is
+ * 'sample' and the goal only if it is an unchanged sample goal. Every other record and goal is returned untouched
+ * (same objects, same order). Returns what was actually removed, which may differ from an earlier confirmation
+ * if another tab changed the ledger in between.
+ */
+export function removeSamples(l: Ledger): { ledger: Ledger; plan: SamplePlan } {
+  const plan = samplePlan(l);
+  return { ledger: { txs: l.txs.filter((t) => t.source !== 'sample'), goal: plan.goalRemoved ? null : l.goal }, plan };
+}
+
+/**
+ * "Keep as my own transaction": an explicit choice that turns a sample record into the user's own (source
+ * 'manual', the label for records added by hand). Id, amount, date, category, note and creation time are kept.
+ * Returns null when the record no longer exists or is not a sample.
+ */
+export function keepAsOwn(l: Ledger, id: string): Ledger | null {
+  const t = l.txs.find((x) => x.id === id);
+  if (!t || t.source !== 'sample') return null;
+  return { txs: l.txs.map((x) => (x.id === id ? { ...x, source: 'manual' } : x)), goal: l.goal };
+}
+
+/**
+ * Undo of a deleted record, made safe against a later "Remove sample data" (in this tab or another one): a
+ * sample record is not brought back when sample data existed after it was deleted and none exists now, because
+ * the user has removed the samples since. Other records are restored exactly as restoreTransaction does.
+ */
+export function undoDelete(l: Ledger, tx: Transaction, sampleDataLeftAfterDelete: boolean): { ledger: Ledger; restored: boolean } {
+  if (tx.source === 'sample' && sampleDataLeftAfterDelete && !samplePlan(l).any) return { ledger: l, restored: false };
+  const next = restoreTransaction(l, tx);
+  return { ledger: next, restored: next !== l };
 }
 
 // ---------- import ----------

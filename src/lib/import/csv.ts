@@ -57,6 +57,11 @@ export function dupKey(t: { date: string; type: string; amountPaise: number | un
   return t.date + '|' + t.type + '|' + t.amountPaise + '|' + (t.note || '').trim().toLowerCase();
 }
 
+/** Duplicate label for where an equal record was found (saved record, fictional sample, or earlier in the file). */
+export function dupText(where: string): string {
+  return where === 'saved' ? 'Already in your records' : where === 'sample' ? 'Matches a sample record' : 'Repeated in this file';
+}
+
 export interface ImportRow {
   line: number;
   raw: string;
@@ -64,9 +69,14 @@ export interface ImportRow {
   errors: TxErrors;
   valid: boolean;
   paise: number | undefined;
-  /** '' | 'Already in your records' | 'Repeated in this file' */
+  /** '' | 'Already in your records' | 'Matches a sample record' | 'Repeated in this file' */
   dup: string;
   include: boolean;
+  /**
+   * RUVIA-005C: the row came from a RUVIA export that marked it as a fictional sample (source column). Such rows
+   * are listed but not ticked, so importing an export never silently turns samples into the user's own records.
+   */
+  sample?: boolean;
 }
 
 export type ImportPreview =
@@ -74,27 +84,28 @@ export type ImportPreview =
   | { error: 'empty' | 'structure'; message: string; rows?: undefined };
 
 /** Reads a CSV statement into validated rows; duplicates are flagged and unticked, never dropped. */
-export function importPreview(text: unknown, existing: Pick<Transaction, 'date' | 'type' | 'amountPaise' | 'note'>[] | null | undefined, todayS?: string): ImportPreview {
+export function importPreview(text: unknown, existing: Pick<Transaction, 'date' | 'type' | 'amountPaise' | 'note' | 'source'>[] | null | undefined, todayS?: string): ImportPreview {
   const rows = parseCSV(text);
   if (!rows.length) return { error: 'empty', message: 'This file is empty. Add a header row and at least one transaction.' };
   const head = rows[0].map((h) => h.trim().toLowerCase());
-  const idx = { date: head.indexOf('date'), type: head.indexOf('type'), category: head.indexOf('category'), amount: head.indexOf('amount'), note: head.indexOf('note') };
+  const idx = { date: head.indexOf('date'), type: head.indexOf('type'), category: head.indexOf('category'), amount: head.indexOf('amount'), note: head.indexOf('note'), source: head.indexOf('source') };
   const missing = (['date', 'type', 'category', 'amount'] as const).filter((k) => idx[k] < 0);
   if (missing.length) return { error: 'structure', message: 'The header row is missing: ' + missing.join(', ') + '. Expected columns: date, type, category, amount, note.' };
   if (rows.length < 2) return { error: 'empty', message: 'The file has a header row but no transactions.' };
   const seen: Record<string, string> = {};
-  (existing || []).forEach((t) => { seen[dupKey(t)] = 'saved'; });
+  (existing || []).forEach((t) => { const k = dupKey(t); if (seen[k] !== 'saved') seen[k] = t.source === 'sample' ? 'sample' : 'saved'; });
   const out = rows.slice(1).map((r, n) => {
     const type = normType(r[idx.type]);
     const form = { type, date: normDate(r[idx.date]), category: normCat(r[idx.category], type), amount: (r[idx.amount] || '').trim(), note: idx.note >= 0 ? (r[idx.note] || '').trim() : '' };
     const v = validateTx(form, todayS);
     const rec: ImportRow = { line: n + 2, raw: r.join(', '), form, errors: v.errors, valid: v.ok, paise: v.paise, dup: '', include: false };
+    if (idx.source >= 0 && (r[idx.source] || '').trim().toLowerCase() === 'sample') rec.sample = true;
     if (v.ok) {
       const k = dupKey({ date: form.date, type, amountPaise: v.paise, note: form.note });
-      if (seen[k]) rec.dup = seen[k] === 'saved' ? 'Already in your records' : 'Repeated in this file';
+      if (seen[k]) rec.dup = dupText(seen[k]);
       else seen[k] = 'file';
     }
-    rec.include = rec.valid && !rec.dup;
+    rec.include = rec.valid && !rec.dup && !rec.sample;
     return rec;
   });
   return { rows: out };
@@ -114,13 +125,18 @@ export function toCSV(txs: Transaction[]): string {
  * apostrophe, so it is shown as text instead of being run as a formula; and carriage returns are quoted
  * like newlines. Only the exported file changes; the saved record keeps the note exactly as typed.
  */
-export function toCSVExport(txs: Transaction[]): string {
+export function toCSVExport(txs: Transaction[], opts: { withSource?: boolean } = {}): string {
   const cell = (v: unknown) => {
     let s = String(v == null ? '' : v);
     if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
     return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   };
-  const lines = ['date,type,category,amount,note'];
-  sortTx(txs).forEach((t) => { lines.push([t.date, t.type, t.category, (t.amountPaise / 100).toFixed(2), t.note || ''].map(cell).join(',')); });
+  // RUVIA-005C: withSource adds a source column (sample / own) so a full export keeps sample provenance.
+  const lines = ['date,type,category,amount,note' + (opts.withSource ? ',source' : '')];
+  sortTx(txs).forEach((t) => {
+    const row = [t.date, t.type, t.category, (t.amountPaise / 100).toFixed(2), t.note || ''];
+    if (opts.withSource) row.push(t.source === 'sample' ? 'sample' : 'own');
+    lines.push(row.map(cell).join(','));
+  });
   return lines.join('\n');
 }

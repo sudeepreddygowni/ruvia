@@ -35,3 +35,12 @@
    The skip link makes <main> focusable only while moving focus there (SkipLink.tsx); it shows no outline then. */
 :where(.rx, .rv) .skip:focus-visible{position:fixed;left:12px;top:12px;z-index:200;width:auto;height:auto;clip:auto;overflow:visible;white-space:nowrap;padding:10px 14px;background:var(--ink);color:var(--bg);font:500 14px "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;outline:2px solid var(--brand);outline-offset:2px}
 :where(.rx, .rv) main[tabindex="-1"]:focus{outline:none}
+
+/* RUVIA-005C · Settings rows on phones. The sample-data and export actions now say what they do ("Remove sample data",
+   "Export my records") instead of "Remove" / "Export CSV". On a phone those longer buttons squeezed the row's
+   description into a one-word column. At the approved phone breakpoint a row may now wrap: the description keeps a
+   readable width and the button moves under it when both do not fit. Desktop and tablet rows are unchanged. */
+@container rv (max-width: 760px){
+  :where(.rv) .sr{flex-wrap:wrap}
+  :where(.rv) .sr > div:first-child{flex:1 1 200px;min-width:0}
+}

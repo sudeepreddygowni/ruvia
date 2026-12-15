@@ -79,7 +79,14 @@ describe('TypeScript engine matches the V2.1 JavaScript engine', () => {
 
   test('sampleData (with a fixed clock)', () => {
     vi.spyOn(Date, 'now').mockReturnValue(1765500000000);
-    for (const d of [T, '2026-01-05', '2024-03-01']) expect(RV.sampleData(d)).toEqual(ORIG.sampleData(d));
+    // RUVIA-005C adds one field to the sample goal (source: 'sample', its saved provenance). Everything V2.1
+    // produced must still be identical; the new field is checked on its own.
+    for (const d of [T, '2026-01-05', '2024-03-01']) {
+      const mine = RV.sampleData(d);
+      const { source, ...goal } = mine.goal;
+      expect(source).toBe('sample');
+      expect({ txs: mine.txs, goal }).toEqual(ORIG.sampleData(d));
+    }
   });
 
   test('CSV parse, import preview and export', () => {

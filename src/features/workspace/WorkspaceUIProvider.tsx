@@ -4,6 +4,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { Toast, type ToastMessage } from '../../components/ui/Feedback';
+import { focusMainIfLost } from '../../components/ui/focus';
 import { useLedger } from '../../hooks/useLedger';
 import { addDays } from '../../lib/dates/dates';
 import type { CommitResult } from '../../lib/ledger/ledgerStore';
@@ -11,7 +12,7 @@ import { emptyForm, formFromTx } from '../../lib/ledger/operations';
 import type { Transaction } from '../../types/ledger';
 import {
   NO_FILTERS, REMOVE_GOAL_CONFIRM, SIM_DEFAULT, START_FRESH_CONFIRM, addSamplesConfirm, categoryFilter,
-  deleteAllConfirm, deleteConfirm, removeSamplesConfirm, type ConfirmText, type Filters, type SimState,
+  deleteAllConfirm, deleteConfirm, removeSamplesConfirm, samplesRemovedMessage, type ConfirmText, type Filters, type SimState,
 } from './viewModels';
 import { ConfirmDialog, DetailDrawer, GoalDialog, HelpDialog, TxDialog } from './WorkspaceDialogs';
 import { WorkspaceUIContext, savedMessage, type Modal, type WorkspaceUI } from './workspaceUi';
@@ -42,7 +43,7 @@ export function WorkspaceUIProvider({ children }: { children: ReactNode }) {
       const r = L.current.loadSample();
       setModal(null);
       if (!r) { notify('Sample data is already loaded.'); return; }
-      notify('Loaded 13 fictional sample records' + (r.keptGoal ? '. Your goal was kept.' : ' and a sample goal.'), r.result);
+      notify('Loaded 13 fictional sample records' + (r.keptGoal ? '. Your goal was kept.' : ' and a sample goal.') + ' Remove them any time with “Remove sample data”.', r.result);
       if (!path.startsWith('/app/settings')) navigate('/app');
     };
     return {
@@ -52,12 +53,19 @@ export function WorkspaceUIProvider({ children }: { children: ReactNode }) {
       openDetail: (id: string) => setModal({ kind: 'detail', id }),
       openHelp: () => setModal({ kind: 'help' }),
       askDelete: (t: Transaction) => confirm(deleteConfirm(t), () => {
+        const before = L.current.derived.samples;
         const r = L.current.deleteTx(t.id);
         setModal(null);
         const deleted = r.deleted;
         if (!deleted) return;
-        // Undo puts back only this record, into the ledger as it is when Undo is pressed.
-        notify('Transaction deleted. Every total was recalculated.', r.result, () => notify('Transaction restored.', L.current.restoreTx(deleted)));
+        // Sample data still present after this deletion (other sample records or the sample goal).
+        const left = deleted.source === 'sample' ? before.samples > 1 || !!before.goalRemoved : before.any;
+        // Undo puts back only this record, into the ledger as it is when Undo is pressed; a sample record is not
+        // brought back if sample data has been removed since (RUVIA-005C, also across tabs).
+        notify('Transaction deleted. Every total was recalculated.', r.result, () => {
+          const u = L.current.undoDelete(deleted, left);
+          notify(u.restored ? 'Transaction restored.' : 'Not restored: sample data was removed after this sample record was deleted.', u.restored ? u.result : undefined);
+        });
       }),
       openGoalNew: () => setModal({ kind: 'goal', editing: false, form: { name: '', target: '', date: addDays(L.current.today, 30) } }),
       openGoalEdit: () => {
@@ -71,9 +79,25 @@ export function WorkspaceUIProvider({ children }: { children: ReactNode }) {
         else if (l.txs.length) confirm(addSamplesConfirm(l.txs.length), doLoadSample);
         else doLoadSample();
       },
-      askResetSample: () => {
-        const l = L.current;
-        confirm(removeSamplesConfirm(l.derived.sampleCount, l.derived.sampleGoal && l.goal ? l.goal.name : null), () => { setModal(null); notify('Sample records removed.', L.current.removeSamples()); });
+      // RUVIA-005C: the one "Remove sample data" flow for Overview, Transactions and Settings. The dialog shows the
+      // counts at the moment it opens; the message reports what the removal actually did.
+      askRemoveSamples: () => {
+        const p = L.current.derived.samples;
+        if (!p.any) { notify('There is no sample data to remove.'); return; }
+        confirm(removeSamplesConfirm(p), () => {
+          const r = L.current.removeSamples();
+          setModal(null);
+          setFilters((f) => (f.source === 'sample' ? { ...f, source: 'all' } : f));
+          notify(samplesRemovedMessage(r.plan), r.plan.any ? r.result : undefined);
+          // The button that opened the dialog is gone (Overview, Transactions) or disabled (Settings) now, so
+          // focus would be left on nothing: keyboard users continue from the main content instead.
+          window.setTimeout(focusMainIfLost, 0);
+        });
+      },
+      keepAsOwn: (t: Transaction) => {
+        const r = L.current.keepAsOwn(t.id);
+        if (!r) { notify('That record is no longer a sample, or it was deleted in another tab.'); return; }
+        notify('Kept as your own transaction. It stays when you remove sample data.', r);
       },
       askDeleteAll: () => confirm(deleteAllConfirm(L.current.txs.length), () => { setModal(null); notify('All data deleted from this browser.', L.current.clearAll()); }),
       askStartFresh: () => confirm(START_FRESH_CONFIRM, () => { setModal(null); notify('Started a fresh ledger.', L.current.startFresh()); }),

@@ -2,6 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { prefersReducedMotion, riseIn } from '../../hooks/useReducedMotion';
 import { Icon } from './Icon';
+import { focusMainIfLost } from './focus';
 
 export interface ToastMessage {
   id: number;
@@ -46,14 +47,7 @@ export function Toast({ toast, onDismiss, duration }: ToastProps) {
     const box = ref.current;
     return () => {
       if (!box?.contains(document.activeElement)) return;
-      queueMicrotask(() => {
-        const a = document.activeElement;
-        const main = document.getElementById('rv-main');
-        if ((a && a !== document.body) || !main) return;
-        main.setAttribute('tabindex', '-1'); // focusable only for this move (see SkipLink.tsx for why)
-        main.addEventListener('blur', () => main.removeAttribute('tabindex'), { once: true });
-        main.focus({ preventScroll: true });
-      });
+      queueMicrotask(focusMainIfLost);
     };
   }, [toast.id]);
   useEffect(() => {

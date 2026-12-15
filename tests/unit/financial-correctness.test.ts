@@ -263,16 +263,18 @@ describe('Sample data, import and backup', () => {
     const first = addSamples(l, T);
     expect(first?.ledger.txs).toHaveLength(14);
     expect(first?.keptGoal).toBe(false);
-    expect(isSampleGoal(first!.ledger.goal, first!.ledger.txs)).toBe(true);
+    // RUVIA-005C: the sample goal is recognised by its saved source, not by an id link to sample records.
+    expect(isSampleGoal(first!.ledger.goal)).toBe(true);
+    expect(first!.ledger.goal?.source).toBe('sample');
     expect(addSamples(first!.ledger, T)).toBeNull(); // second load is refused
-    const removed = removeSamples(first!.ledger);
+    const removed = removeSamples(first!.ledger).ledger;
     expect(removed.txs.map((t) => t.note)).toEqual(['mine']);
     expect(removed.goal).toBeNull();
     // A user's own goal named like the sample goal is not removed.
     const own: Goal = { id: 'g-own', name: 'Wireless headphones', targetPaise: 100, targetDate: d(5) };
     const withOwn = addSamples({ txs: l.txs, goal: own }, T)!;
     expect(withOwn.keptGoal).toBe(true);
-    expect(removeSamples(withOwn.ledger).goal).toEqual(own);
+    expect(removeSamples(withOwn.ledger).ledger.goal).toEqual(own);
   });
 
   test('CSV import: duplicates flagged and unticked, only ticked valid rows imported', () => {

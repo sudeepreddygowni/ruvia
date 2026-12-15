@@ -133,17 +133,18 @@ describe('workspace view models match V2.1 renderVals()', () => {
 
   test('filter bar text, chips and counts', () => {
     const txs = sample.txs;
+    // RUVIA-005C: Filters gained `source` (all / own / sample); these cases keep the default.
     const cases: Filters[] = [
-      { q: '', type: 'all', category: 'all', range: 'all', from: '', to: '' },
-      { q: 'pizza', type: 'all', category: 'all', range: 'all', from: '', to: '' },
-      { q: 'zzz', type: 'all', category: 'all', range: 'all', from: '', to: '' },
-      { q: '', type: 'expense', category: 'Food and snacks', range: 'all', from: '', to: '' },
-      { q: '', type: 'income', category: 'all', range: '7d', from: '', to: '' },
-      { q: 'snack', type: 'expense', category: 'all', range: 'month', from: '', to: '' },
-      { q: '', type: 'all', category: 'all', range: 'custom', from: d(-10), to: d(-3) },
-      { q: '', type: 'all', category: 'all', range: 'custom', from: d(-3), to: d(-10) },
-      { q: '', type: 'all', category: 'all', range: 'custom', from: '', to: d(-12) },
-      { q: '', type: 'all', category: 'Travel', range: 'today', from: '', to: '' },
+      { q: '', type: 'all', category: 'all', range: 'all', from: '', to: '', source: 'all' },
+      { q: 'pizza', type: 'all', category: 'all', range: 'all', from: '', to: '', source: 'all' },
+      { q: 'zzz', type: 'all', category: 'all', range: 'all', from: '', to: '', source: 'all' },
+      { q: '', type: 'expense', category: 'Food and snacks', range: 'all', from: '', to: '', source: 'all' },
+      { q: '', type: 'income', category: 'all', range: '7d', from: '', to: '', source: 'all' },
+      { q: 'snack', type: 'expense', category: 'all', range: 'month', from: '', to: '', source: 'all' },
+      { q: '', type: 'all', category: 'all', range: 'custom', from: d(-10), to: d(-3), source: 'all' },
+      { q: '', type: 'all', category: 'all', range: 'custom', from: d(-3), to: d(-10), source: 'all' },
+      { q: '', type: 'all', category: 'all', range: 'custom', from: '', to: d(-12), source: 'all' },
+      { q: '', type: 'all', category: 'Travel', range: 'today', from: '', to: '', source: 'all' },
     ];
     for (const F of cases) {
       const rows = RV.filterTx(RV.sortTx(txs), F, T);

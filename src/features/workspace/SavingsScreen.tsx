@@ -28,7 +28,7 @@ export function SavingsScreen() {
         <div className="gs">
           <section className="card" aria-labelledby="gs-h" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px', flexWrap: 'wrap' }}>
-              <div><span className="tag t-brand">ACTIVE GOAL</span><h2 id="gs-h" style={{ fontSize: '30px', fontWeight: 500, letterSpacing: '-.035em', marginTop: '10px' }}>{g.name}</h2><p className="mono mut">{g.targetText} · by {g.dateText}</p></div>
+              <div><span className="tag t-brand">ACTIVE GOAL</span><h2 id="gs-h" style={{ fontSize: '30px', fontWeight: 500, letterSpacing: '-.035em', marginTop: '10px' }}>{g.name}{ledger.derived.sampleGoal && <span className="smp">SAMPLE</span>}</h2><p className="mono mut">{g.targetText} · by {g.dateText}</p></div>
               <div style={{ textAlign: 'right' }}><div className="big num">{g.pctText}</div><p className="mono mut">{g.pctRawNote}</p></div>
             </div>
             <GoalPath g={g} height={170} stroke={10} labels />

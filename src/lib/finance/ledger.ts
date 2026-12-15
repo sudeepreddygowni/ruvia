@@ -117,7 +117,7 @@ export function sampleData(todayS?: string): { txs: Transaction[]; goal: Goal } 
   const txs = rows.map((r, i) => ({
     id: 's' + stamp + '_' + i, date: addDays(t, r[0]), type: r[1], category: r[2], amountPaise: r[3], note: r[4], source: 'sample',
   }));
-  const goal = { id: 'g' + stamp, name: 'Wireless headphones', targetPaise: 500000, targetDate: addDays(t, 25) };
+  const goal: Goal = { id: 'g' + stamp, name: 'Wireless headphones', targetPaise: 500000, targetDate: addDays(t, 25), source: 'sample' };
   return { txs, goal };
 }
 
@@ -136,6 +136,8 @@ export interface TxFilter {
   range?: 'all' | 'today' | '7d' | 'month' | 'custom' | string;
   from?: string;
   to?: string;
+  /** RUVIA-005C: 'own' = everything except fictional samples; 'sample' = only samples. */
+  source?: 'all' | 'own' | 'sample' | string;
 }
 
 /** F4: search (note, category, type words), type, category and date range. */
@@ -150,6 +152,8 @@ export function filterTx(txs: Transaction[], f: TxFilter, todayS?: string): Tran
   return txs.filter((x) => {
     if (f.type && f.type !== 'all' && x.type !== f.type) return false;
     if (f.category && f.category !== 'all' && x.category !== f.category) return false;
+    if (f.source === 'own' && x.source === 'sample') return false;
+    if (f.source === 'sample' && x.source !== 'sample') return false;
     if (from && x.date < from) return false;
     if (to && x.date > to) return false;
     if (q) {

@@ -14,7 +14,8 @@ import { addDays, fmtDate } from '../../lib/dates/dates';
 import { CAT_ICON, EXPENSE_CATS, INCOME_CATS } from '../../lib/finance/categories';
 import type { GoalState, Summary, Weekly } from '../../lib/finance/ledger';
 import { inr } from '../../lib/finance/money';
-import { dupKey, type ImportRow } from '../../lib/import/csv';
+import { dupKey, dupText, type ImportRow } from '../../lib/import/csv';
+import type { SamplePlan } from '../../lib/ledger/operations';
 import { validateTx } from '../../lib/validation/transaction';
 import type { Goal, Transaction } from '../../types/ledger';
 
@@ -85,11 +86,50 @@ export function deleteConfirm(t: Transaction): ConfirmText {
 }
 export const REMOVE_GOAL_CONFIRM: ConfirmText = { title: 'Remove this savings goal?', body: 'Your transactions stay exactly as they are. Only the goal is removed.', label: 'Remove goal', danger: true };
 export function addSamplesConfirm(n: number): ConfirmText {
-  return { title: 'Add sample records to your own?', body: 'You have ' + n + ' saved records. 13 fictional sample records will be added alongside them and clearly labelled SAMPLE. Nothing of yours is deleted, and you can remove the samples later in Settings.', label: 'Add sample records', danger: false };
+  return { title: 'Add sample records to your own?', body: 'You have ' + plural(n, ' saved record', ' saved records') + '. 13 fictional sample records will be added alongside ' + (n === 1 ? 'it' : 'them') + ' and clearly labelled SAMPLE, so your totals will include both until you remove the samples. Nothing of yours is changed, and “Remove sample data” takes the samples out again in one step.', label: 'Add sample records', danger: false };
 }
-/** V2.1 text, plus one sentence when the sample goal will go too (it was removed silently before). */
-export function removeSamplesConfirm(n: number, sampleGoalName: string | null): ConfirmText {
-  return { title: 'Remove sample records?', body: n + ' records labelled SAMPLE will be removed. Records you added yourself are kept.' + (sampleGoalName ? ' The sample goal “' + sampleGoalName + '” is removed too.' : ''), label: 'Remove samples', danger: true };
+
+// ---------- sample data (RUVIA-005C) ----------
+
+const txWord = (n: number) => plural(n, ' transaction', ' transactions');
+
+/** The sentence about the goal in the removal confirmation and the result message. */
+function goalFate(p: SamplePlan, done: boolean): string {
+  if (p.goalRemoved) return ' The unchanged sample goal “' + p.goalRemoved.name + '” ' + (done ? 'was' : 'will be') + ' removed too.';
+  if (p.goalKept && p.goalKeptLegacy) return ' Your goal “' + p.goalKept.name + '” ' + (done ? 'was' : 'will be') + ' kept: it was set before RUVIA labelled sample goals, so it is treated as yours. Remove it in Savings Studio if you don’t want it.';
+  if (p.goalKept) return ' Your savings goal “' + p.goalKept.name + '” ' + (done ? 'is' : 'will be') + ' kept.';
+  return '';
+}
+
+/** Confirmation for "Remove sample data", worked out from the ledger as it is when the dialog opens. */
+export function removeSamplesConfirm(p: SamplePlan): ConfirmText {
+  const what = p.samples ? txWord(p.samples) : 'no sample transactions';
+  const own = p.own ? ' Your ' + plural(p.own, ' own transaction', ' own transactions') + (p.own === 1 ? ' stays' : ' stay') + ' exactly as ' + (p.own === 1 ? 'it is' : 'they are') + '.' : ' You have no transactions of your own yet.';
+  return {
+    title: 'Remove sample data?',
+    body: (p.samples ? what.replace(/^(\d+) /, '$1 fictional sample ') + ' will be removed.' : 'There are no sample transactions left.') + own + goalFate(p, false) + (p.samples ? ' Edited samples go too, unless you kept them as your own.' : ''),
+    label: 'Remove sample data', danger: true,
+  };
+}
+
+/** Result message, from what the removal actually did (it can differ from the dialog if another tab changed data). */
+export function samplesRemovedMessage(p: SamplePlan): string {
+  if (!p.any) return 'There was no sample data left to remove. Nothing was changed.';
+  const head = p.samples ? plural(p.samples, ' sample transaction', ' sample transactions') + ' removed.' : 'No sample transactions were left.';
+  const own = p.own ? ' Your ' + plural(p.own, ' own transaction is', ' own transactions are') + ' unchanged.' : '';
+  return head + own + goalFate(p, true);
+}
+
+/** The compact notice near the totals while sample data is active. Null when there is none. */
+export function sampleNotice(p: SamplePlan) {
+  if (!p.any) return null;
+  const mixed = p.samples > 0 && p.own > 0;
+  const title = 'Sample data is active.';
+  let text: string;
+  if (!p.samples) text = 'Your goal “' + (p.goalRemoved ? p.goalRemoved.name : '') + '” is the fictional sample goal.';
+  else if (mixed) text = 'Your totals include ' + plural(p.samples, ' fictional sample record', ' fictional sample records') + ' and ' + plural(p.own, ' record', ' records') + ' of your own.';
+  else text = 'Your totals include ' + plural(p.samples, ' fictional example record', ' fictional example records') + ', labelled SAMPLE.';
+  return { title, text, mixed, aria: title + ' ' + text };
 }
 export function deleteAllConfirm(n: number): ConfirmText {
   return { title: 'Delete all data?', body: 'This permanently removes all ' + n + ' records and your goal from this browser. It can’t be undone. Download a backup first if you might want them later.', label: 'Delete everything', danger: true };
@@ -143,7 +183,10 @@ export function categoryView(sum: Summary, hot: string | null) {
     ? { label: hc.name, amt: inr(hc.paise), sub: Math.round(share(hc.paise)) + '% of spending' }
     : { label: 'Total spent', amt: inr(sum.expense), sub: sum.cats.length + ' categor' + (sum.cats.length === 1 ? 'y' : 'ies') };
   const chartSummary = 'Spending by category: ' + sum.cats.map((c) => c.name + ' ' + inr(c.paise) + ' (' + Math.round(share(c.paise)) + '%)').join(', ');
-  return { cats, segs, center, chartSummary };
+  // RUVIA-005C: each share is rounded on its own, so the shown percentages can add up to 99% or 101%.
+  const shownTotal = sum.cats.reduce((a, c) => a + Math.round(share(c.paise)), 0);
+  const roundNote = sum.cats.length > 1 && shownTotal !== 100 ? 'Shares are rounded to whole percentages, so they add up to ' + shownTotal + '% here. The rupee amounts are exact.' : '';
+  return { cats, segs, center, chartSummary, roundNote };
 }
 
 // ---------- goal ----------
@@ -269,20 +312,22 @@ export function simFromRequirement(gs: GoalState): SimState | null {
 
 // ---------- filters (F4) ----------
 
-export interface Filters { q: string; type: 'all' | 'income' | 'expense'; category: string; range: 'all' | 'today' | '7d' | 'month' | 'custom'; from: string; to: string }
-export const NO_FILTERS: Filters = { q: '', type: 'all', category: 'all', range: 'all', from: '', to: '' };
+/** source (RUVIA-005C): 'own' hides fictional samples, 'sample' shows only them. Like every filter, it changes the list only. */
+export interface Filters { q: string; type: 'all' | 'income' | 'expense'; category: string; range: 'all' | 'today' | '7d' | 'month' | 'custom'; from: string; to: string; source: 'all' | 'own' | 'sample' }
+export const NO_FILTERS: Filters = { q: '', type: 'all', category: 'all', range: 'all', from: '', to: '', source: 'all' };
 export function categoryFilter(name: string): Filters {
-  return { q: '', type: 'expense', category: name, range: 'all', from: '', to: '' };
+  return { q: '', type: 'expense', category: name, range: 'all', from: '', to: '', source: 'all' };
 }
 
 export interface ChipView { label: string; aria: string; clear: Partial<Filters> }
 
 export function filterView(F: Filters, shown: number, total: number) {
-  const active = !!(F.q || F.type !== 'all' || F.category !== 'all' || F.range !== 'all');
+  const active = !!(F.q || F.type !== 'all' || F.category !== 'all' || F.range !== 'all' || F.source !== 'all');
   const chips: ChipView[] = [];
   if (F.q) chips.push({ label: '“' + F.q + '”', aria: 'Remove search', clear: { q: '' } });
   if (F.type !== 'all') chips.push({ label: F.type === 'income' ? 'Money in' : 'Money out', aria: 'Remove type filter', clear: { type: 'all' } });
   if (F.category !== 'all') chips.push({ label: F.category, aria: 'Remove category filter', clear: { category: 'all' } });
+  if (F.source !== 'all') chips.push({ label: F.source === 'own' ? 'Your records only' : 'Samples only', aria: 'Remove records filter', clear: { source: 'all' } });
   if (F.range !== 'all') chips.push({ label: { today: 'Today', '7d': 'Last 7 days', month: 'This month', custom: 'Custom: ' + (F.from ? fmtDate(F.from, false) : 'start') + ' – ' + (F.to ? fmtDate(F.to, false) : 'today') }[F.range], aria: 'Remove date filter', clear: { range: 'all', from: '', to: '' } });
   const FV = {
     custom: F.range === 'custom', chips, active,
@@ -310,8 +355,8 @@ export function importView(rows: ImportRow[] | null) {
       return {
         include: !!r.include, cantUse: !r.valid, date: r.form.date, type: r.form.type, category: r.form.category, amount: r.form.amount, note: r.form.note,
         isIn: r.form.type === 'income', isOut: r.form.type === 'expense', noType: !r.form.type,
-        status: !r.valid ? 'Needs a fix' : r.dup ? 'Possible duplicate' : 'Ready', stCls: !r.valid ? 'bad-t' : r.dup ? 'dup-t' : 'ok-t',
-        detail: !r.valid ? 'Line ' + r.line + ': ' + errs[0] : r.dup ? r.dup + '. Tick to import anyway.' : 'Line ' + r.line,
+        status: !r.valid ? 'Needs a fix' : r.dup ? 'Possible duplicate' : r.sample ? 'Sample record' : 'Ready', stCls: !r.valid ? 'bad-t' : r.dup || r.sample ? 'dup-t' : 'ok-t',
+        detail: !r.valid ? 'Line ' + r.line + ': ' + errs[0] : r.dup ? r.dup + '. Tick to import anyway.' : r.sample ? 'Line ' + r.line + ': marked as a fictional sample in this export. Tick to import it as your own.' : 'Line ' + r.line,
         useAria: 'Import line ' + r.line,
       };
     }),
@@ -334,7 +379,8 @@ export function revalidateImportRow(rows: ImportRow[], i: number, patch: ImportP
   const v = validateTx(form, today);
   r.form = form; r.errors = v.errors; r.valid = v.ok; r.paise = v.paise;
   out[i] = r;
-  const saved = new Set(existing.map((t) => dupKey(t)));
+  const saved = new Map<string, string>();
+  existing.forEach((t) => { const k = dupKey(t); if (saved.get(k) !== 'saved') saved.set(k, t.source === 'sample' ? 'sample' : 'saved'); });
   const seen = new Set<string>();
   for (let j = 0; j < out.length; j++) {
     const row = j === i ? r : { ...out[j] };
@@ -342,12 +388,12 @@ export function revalidateImportRow(rows: ImportRow[], i: number, patch: ImportP
     row.dup = '';
     if (row.valid) {
       const k = dupKey({ date: row.form.date, type: row.form.type, amountPaise: row.paise, note: row.form.note });
-      if (saved.has(k)) row.dup = 'Already in your records';
-      else if (seen.has(k)) row.dup = 'Repeated in this file';
+      if (saved.has(k)) row.dup = dupText(saved.get(k) as string);
+      else if (seen.has(k)) row.dup = dupText('file');
       else seen.add(k);
     }
-    if (j === i) row.include = row.valid && (include !== undefined ? !!include : !row.dup);
-    else if (row.dup !== before || !row.valid) row.include = row.valid && !row.dup;
+    if (j === i) row.include = row.valid && (include !== undefined ? !!include : !row.dup && !row.sample);
+    else if (row.dup !== before || !row.valid) row.include = row.valid && !row.dup && !row.sample;
     out[j] = row;
   }
   return out;

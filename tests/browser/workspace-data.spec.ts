@@ -56,19 +56,21 @@ test.describe('Capture (CSV import)', () => {
 });
 
 test.describe('Settings data tools', () => {
+  // RUVIA-005C contract change: the controls are named "Load sample data" / "Remove sample data" (were "Load" /
+  // "Remove"), the dialog is "Remove sample data?" with live counts, and Load is disabled while samples are loaded.
+  // The checks are the same or stricter: loaded once, own records and nothing else kept, sample goal removed.
   test('sample data loads once, removal keeps own records', async ({ page }) => {
     await startAt(page, '/app/settings');
-    await page.getByRole('button', { name: 'Load', exact: true }).click();
-    await expect(page.getByText('13 sample records loaded.')).toBeVisible();
+    await page.getByRole('button', { name: 'Load sample data' }).click();
+    await expect(page.getByText('Your totals include 13 fictional example records, labelled SAMPLE.')).toBeVisible();
     await expect(page.getByText('SAMPLE DATA', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Load', exact: true }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Sample data is already loaded.' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Load sample data' })).toBeDisabled();
     await addTx(page, { type: 'income', amount: '200', category: 'Gifts', note: 'My own gift' });
-    await page.getByRole('button', { name: 'Remove', exact: true }).click();
-    const cf = page.getByRole('dialog', { name: 'Remove sample records?' });
-    await expect(cf).toContainText('13 records labelled SAMPLE will be removed. Records you added yourself are kept. The sample goal “Wireless headphones” is removed too.');
-    await cf.getByRole('button', { name: 'Remove samples' }).click();
-    await expect(page.getByText('No sample records loaded.')).toBeVisible();
+    await page.getByRole('button', { name: 'Remove sample data' }).click();
+    const cf = page.getByRole('dialog', { name: 'Remove sample data?' });
+    await expect(cf).toContainText('13 fictional sample transactions will be removed. Your 1 own transaction stays exactly as it is. The unchanged sample goal “Wireless headphones” will be removed too.');
+    await cf.getByRole('button', { name: 'Remove sample data' }).click();
+    await expect(page.getByText('No sample data loaded. Your records are all your own.')).toBeVisible();
     const saved = JSON.parse((await ledgerRaw(page)) || '{}');
     expect(saved.transactions.map((t: { note: string }) => t.note)).toEqual(['My own gift']);
     expect(saved.goal).toBeNull();
