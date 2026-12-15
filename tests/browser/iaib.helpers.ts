@@ -81,7 +81,7 @@ export async function legend(page: Page) {
 
 /** Descriptions of the visible history rows, top to bottom (table on desktop, list on a phone). */
 export async function historyTitles(page: Page): Promise<string[]> {
-  const table = page.locator('table.t tbody tr td:nth-child(2) .desc');
+  const table = page.locator('table.t tbody tr td .desc'); // RUVIA-005E: the first column is now a checkbox
   if (await table.first().isVisible().catch(() => false)) return table.allTextContents();
   // RUVIA-005C: phone rows now show the SAMPLE tag inside the title element (the table keeps it outside .desc).
   // Read the title alone, as on desktop; sample-lifecycle.spec.ts checks that the tag is shown.

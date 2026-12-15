@@ -18,6 +18,28 @@ export interface Transaction {
   source?: TxSource | string;
   /** Creation timestamp (ms) used to order records that share a date. */
   created?: number;
+  /**
+   * RUVIA-005E: the CSV import this record came from. Additive and optional: records imported before RUVIA-005E,
+   * added by hand, restored or loaded as samples have none, and none is ever invented for them.
+   */
+  batch?: ImportBatchRef;
+}
+
+/**
+ * RUVIA-005E: import-batch provenance, stored with each record of one confirmed CSV import (no extra storage key,
+ * no file contents). `n` is how many records that import added; `edited` is set when one of them is changed later.
+ */
+export interface ImportBatchRef {
+  /** Stable id of the import, e.g. "b<time36><rand>". */
+  id: string;
+  /** Safe display name: the file name without any path, control characters removed, at most 80 characters. */
+  name: string;
+  /** Import time (ms). */
+  at: number;
+  /** Records added by that import. */
+  n: number;
+  /** This record was changed after it was imported (it still belongs to the import). */
+  edited?: boolean;
 }
 
 /** RUVIA-005C: who owns the savings goal. Absent on goals saved before RUVIA-005C (treated as the user's own). */

@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { GoalState, Summary, Weekly } from '../lib/finance/ledger';
 import type { CommitResult, LedgerSnapshot } from '../lib/ledger/ledgerStore';
-import type { GoalErrors, GoalFormState, SamplePlan, TxFormState } from '../lib/ledger/operations';
+import type { BatchInfo, GoalErrors, GoalFormState, RestoreResult, SamplePlan, TxFormState, UndoGuard } from '../lib/ledger/operations';
 import type { ImportRow } from '../lib/import/csv';
 import type { TxErrors } from '../lib/validation/transaction';
 import type { Goal, Transaction } from '../types/ledger';
@@ -18,6 +18,17 @@ export interface LedgerDerived {
   sampleGoal: boolean;
   /** RUVIA-005C: what "Remove sample data" would remove and keep right now. samples.any: sample data is active. */
   samples: SamplePlan;
+  /** RUVIA-005E: CSV imports that still have records, newest first. */
+  batches: BatchInfo[];
+}
+
+/** RUVIA-005E: what one bulk removal did, with what its Undo needs. */
+export interface BulkRemoval {
+  removed: Transaction[];
+  guard: UndoGuard;
+  /** Survives in this tab only: Undo is refused after a backup restore, Delete all or Start fresh here. */
+  epoch: number;
+  result: CommitResult;
 }
 
 export type TxResult = { ok: true; tx: Transaction; result: CommitResult } | { ok: false; errors: TxErrors; missing?: boolean };
@@ -42,7 +53,16 @@ export interface LedgerState extends LedgerSnapshot {
   keepAsOwn: (id: string) => CommitResult | null;
   /** Undo of a deletion that will not bring back a sample after sample data was removed (see undoDelete). */
   undoDelete: (tx: Transaction, sampleDataLeftAfterDelete: boolean) => { result: CommitResult; restored: boolean };
-  importRows: (rows: ImportRow[]) => { added: number; result: CommitResult };
+  /** RUVIA-005E: `name` (the file name) labels the import so it can be listed and removed later. */
+  importRows: (rows: ImportRow[], name?: string) => { added: number; skipped: number; result: CommitResult };
+  /** RUVIA-005E: removes exactly these records (ids that are gone already are ignored). */
+  deleteMany: (ids: string[]) => BulkRemoval;
+  /** RUVIA-005E: removes the records that existed when the user confirmed; the goal only if asked. */
+  clearHistory: (ids: string[], removeGoal: boolean) => BulkRemoval & { goalRemoved: Goal | null; kept: number };
+  /** RUVIA-005E: removes one CSV import's records, except `keep`. */
+  removeBatch: (batchId: string, keep?: string[]) => BulkRemoval;
+  /** RUVIA-005E: Undo of any of the three above. */
+  restoreMany: (removal: Pick<BulkRemoval, 'removed' | 'guard' | 'epoch'>, goal?: Goal | null) => Omit<RestoreResult, 'ledger'> & { result: CommitResult | null; stale: boolean };
   restoreBackup: (txs: Transaction[], goal: Goal | null) => CommitResult;
   clearAll: () => CommitResult;
   /** Replaces unreadable saved data with an empty ledger (explicit user choice). */

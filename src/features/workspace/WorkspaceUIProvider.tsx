@@ -10,11 +10,14 @@ import { addDays } from '../../lib/dates/dates';
 import type { CommitResult } from '../../lib/ledger/ledgerStore';
 import { emptyForm, formFromTx } from '../../lib/ledger/operations';
 import type { Transaction } from '../../types/ledger';
+import type { BulkRemoval } from '../../hooks/useLedger';
+import type { Goal } from '../../types/ledger';
 import {
-  NO_FILTERS, REMOVE_GOAL_CONFIRM, SIM_DEFAULT, START_FRESH_CONFIRM, addSamplesConfirm, categoryFilter,
-  deleteAllConfirm, deleteConfirm, removeSamplesConfirm, samplesRemovedMessage, type ConfirmText, type Filters, type SimState,
+  NO_FILTERS, REMOVE_GOAL_CONFIRM, SIM_DEFAULT, START_FRESH_CONFIRM, addSamplesConfirm, batchRemovedMessage, bulkDeleteConfirm, bulkDeletedMessage,
+  categoryFilter, clearedMessage, deleteAllConfirm, deleteConfirm, removeSamplesConfirm, restoredMessage, samplesRemovedMessage,
+  type ConfirmText, type Filters, type SimState,
 } from './viewModels';
-import { ConfirmDialog, DetailDrawer, GoalDialog, HelpDialog, TxDialog } from './WorkspaceDialogs';
+import { ClearHistoryDialog, ConfirmDialog, DetailDrawer, GoalDialog, HelpDialog, RemoveBatchDialog, TxDialog } from './WorkspaceDialogs';
 import { WorkspaceUIContext, savedMessage, type Modal, type WorkspaceUI } from './workspaceUi';
 
 export function WorkspaceUIProvider({ children }: { children: ReactNode }) {
@@ -36,7 +39,12 @@ export function WorkspaceUIProvider({ children }: { children: ReactNode }) {
     setToast({ id: ++toastSeq.current, msg: m.msg, kind: m.kind, undo });
   }, []);
   const closeModal = useCallback(() => setModal(null), []);
-  const confirm = useCallback((text: ConfirmText, go: () => void) => setModal({ kind: 'confirm', text, go }), []);
+  const confirm = useCallback((text: ConfirmText, go: () => void, cancel?: () => void) => setModal({ kind: 'confirm', text, go, cancel }), []);
+  // RUVIA-005E: Undo of a bulk removal puts back exactly the removed records into the ledger as it is then.
+  const bulkUndo = useCallback((removal: BulkRemoval, goal: Goal | null = null) => () => {
+    const u = L.current.restoreMany(removal, goal);
+    notify(restoredMessage(u), u.result || undefined);
+  }, [notify]);
 
   const ui: WorkspaceUI = useMemo(() => {
     const doLoadSample = () => {
@@ -99,6 +107,37 @@ export function WorkspaceUIProvider({ children }: { children: ReactNode }) {
         if (!r) { notify('That record is no longer a sample, or it was deleted in another tab.'); return; }
         notify('Kept as your own transaction. It stays when you remove sample data.', r);
       },
+      askDeleteMany: (ids: string[], after?: () => void) => {
+        const want = new Set(ids);
+        const sel = L.current.txs.filter((t) => want.has(t.id));
+        if (!sel.length) { notify('Nothing to delete: the selected records no longer exist.'); after?.(); return; }
+        // The dialog lists the records selected now; the deletion removes those ids only (never records added since).
+        confirm(bulkDeleteConfirm(sel), () => {
+          const r = L.current.deleteMany(sel.map((t) => t.id));
+          setModal(null);
+          after?.();
+          notify(bulkDeletedMessage(r.removed.length, sel.length), r.removed.length ? r.result : undefined, r.removed.length ? bulkUndo(r) : undefined);
+          window.setTimeout(focusMainIfLost, 0);
+        });
+      },
+      askClearHistory: () => setModal({ kind: 'clearHistory' }),
+      clearHistory: (ids: string[], removeGoal: boolean) => {
+        const r = L.current.clearHistory(ids, removeGoal);
+        setModal(null);
+        setFilters(NO_FILTERS);
+        notify(clearedMessage(r.removed.length, !!r.goalRemoved, r.kept, L.current.goal), r.result, r.removed.length || r.goalRemoved ? bulkUndo(r, r.goalRemoved) : undefined);
+        window.setTimeout(focusMainIfLost, 0);
+      },
+      askRemoveBatch: (batchId: string) => setModal({ kind: 'removeBatch', id: batchId }),
+      removeBatch: (batchId: string, keep: string[]) => {
+        const b = L.current.derived.batches.find((x) => x.id === batchId);
+        const r = L.current.removeBatch(batchId, keep);
+        setModal(null);
+        setFilters((f) => (f.batch === batchId ? { ...f, batch: '' } : f));
+        notify(batchRemovedMessage(r.removed.length, b ? b.name : 'this import'), r.removed.length ? r.result : undefined, r.removed.length ? bulkUndo(r) : undefined);
+        window.setTimeout(focusMainIfLost, 0);
+      },
+      viewBatch: (batchId: string) => { setFilters({ ...NO_FILTERS, batch: batchId }); navigate('/app/transactions'); },
       askDeleteAll: () => confirm(deleteAllConfirm(L.current.txs.length), () => { setModal(null); notify('All data deleted from this browser.', L.current.clearAll()); }),
       askStartFresh: () => confirm(START_FRESH_CONFIRM, () => { setModal(null); notify('Started a fresh ledger.', L.current.startFresh()); }),
       setFilter: (patch: Partial<Filters>) => setFilters((f) => ({ ...f, ...patch })),
@@ -107,14 +146,16 @@ export function WorkspaceUIProvider({ children }: { children: ReactNode }) {
       go: (to: string) => navigate(to),
       goTxAll: () => { setFilters(NO_FILTERS); navigate('/app/transactions'); },
     };
-  }, [modal, closeModal, toast, newId, filters, sim, notify, confirm, navigate, path]);
+  }, [modal, closeModal, toast, newId, filters, sim, notify, confirm, bulkUndo, navigate, path]);
 
   return (
     <WorkspaceUIContext.Provider value={ui}>
       {children}
       {modal?.kind === 'detail' && <DetailDrawer id={modal.id} />}
       {modal?.kind === 'tx' && <TxDialog key={modal.editingId || 'new'} editingId={modal.editingId} initial={modal.form} />}
-      {modal?.kind === 'confirm' && <ConfirmDialog text={modal.text} go={modal.go} />}
+      {modal?.kind === 'confirm' && <ConfirmDialog text={modal.text} go={modal.go} cancel={modal.cancel} />}
+      {modal?.kind === 'clearHistory' && <ClearHistoryDialog />}
+      {modal?.kind === 'removeBatch' && <RemoveBatchDialog id={modal.id} />}
       {modal?.kind === 'goal' && <GoalDialog editing={modal.editing} initial={modal.form} />}
       {modal?.kind === 'help' && <HelpDialog />}
       {toast && <Toast toast={toast} onDismiss={ui.hideToast} behindModal={modal !== null} />}

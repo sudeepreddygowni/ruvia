@@ -1,12 +1,29 @@
 // Backup / stored-ledger validation, ported unchanged from V2.1 finance-engine.js (validateBackup).
 // Used both for restoring a downloaded backup and for loading `ruvia.v1` from localStorage.
-import type { Goal, Transaction } from '../../types/ledger';
+import type { Goal, ImportBatchRef, Transaction } from '../../types/ledger';
 import { parseDate } from '../dates/dates';
 import { EXPENSE_CATS, INCOME_CATS, MAX_PAISE } from '../finance/categories';
 
 export type BackupValidation =
   | { txs: Transaction[]; goal: Goal | null; bad: number; error?: undefined }
   | { error: string; txs?: undefined; goal?: undefined; bad?: undefined };
+
+/**
+ * RUVIA-005E: the import-batch details saved with a record, or null when they are missing or not well formed.
+ * A record with malformed details still loads (without them); a backup restore refuses them (restoreProblems).
+ */
+export function batchRef(v: unknown): ImportBatchRef | null {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return null;
+  const b = v as Record<string, unknown>;
+  if (typeof b.id !== 'string' || !/^[A-Za-z0-9_-]{1,40}$/.test(b.id)) return null;
+  if (typeof b.name !== 'string' || b.name.length > 80) return null;
+  if (!Number.isInteger(b.at) || (b.at as number) < 0) return null;
+  if (!Number.isInteger(b.n) || (b.n as number) < 1 || (b.n as number) > 100000) return null;
+  if (b.edited !== undefined && typeof b.edited !== 'boolean') return null;
+  const out: ImportBatchRef = { id: b.id, name: b.name, at: b.at as number, n: b.n as number };
+  if (b.edited) out.edited = true;
+  return out;
+}
 
 /** Keeps every well-formed record, counts the rest in `bad`; rejects files that are not RUVIA data. */
 export function validateBackup(obj: unknown): BackupValidation {
@@ -20,7 +37,13 @@ export function validateBackup(obj: unknown): BackupValidation {
     const ok = t && typeof t.id === 'string' && (t.type === 'income' || t.type === 'expense') && parseDate(t.date) &&
       Number.isInteger(t.amountPaise) && t.amountPaise > 0 && t.amountPaise <= MAX_PAISE &&
       (t.type === 'income' ? INCOME_CATS : EXPENSE_CATS).indexOf(t.category) >= 0;
-    if (ok) txs.push({ id: t.id, date: t.date, type: t.type, category: t.category, amountPaise: t.amountPaise, note: String(t.note || '').slice(0, 120), source: t.source || 'manual', created: t.created || 0 });
+    if (ok) {
+      const tx: Transaction = { id: t.id, date: t.date, type: t.type, category: t.category, amountPaise: t.amountPaise, note: String(t.note || '').slice(0, 120), source: t.source || 'manual', created: t.created || 0 };
+      // RUVIA-005E: keep well-formed import-batch details; anything else is dropped (the record itself still loads).
+      const b = batchRef(t.batch);
+      if (b) tx.batch = b;
+      txs.push(tx);
+    }
     else bad++;
   });
   let goal: Goal | null = null;
@@ -61,6 +84,7 @@ export function restoreProblems(obj: unknown, todayS: string): string[] {
     if (t.note !== undefined && t.note !== null && (typeof t.note !== 'string' || t.note.length > 120)) problems.push(n + ' has a note that is not text of up to 120 characters');
     if (t.created !== undefined && t.created !== null && !(Number.isInteger(t.created) && (t.created as number) >= 0)) problems.push(n + ' has an invalid creation time');
     if (t.source !== undefined && t.source !== null && typeof t.source !== 'string') problems.push(n + ' has an invalid source');
+    if (t.batch !== undefined && t.batch !== null && !batchRef(t.batch)) problems.push(n + ' has invalid import details');
   });
   const g = o.goal;
   if (g !== undefined && g !== null) {
@@ -83,4 +107,9 @@ export function restoreProblemMessage(problems: string[]): string {
   const shown = problems.slice(0, 3).join('; ');
   const more = problems.length > 3 ? '; and ' + (problems.length - 3) + ' more' : '';
   return 'This backup has ' + problems.length + (problems.length === 1 ? ' problem' : ' problems') + ': ' + shown + more + '.';
+}
+
+/** The JSON backup downloaded from Settings (and offered before large removals, RUVIA-005E). */
+export function backupText(txs: Transaction[], goal: Goal | null, now: Date = new Date()): string {
+  return JSON.stringify({ app: 'RUVIA', version: 1, exportedAt: now.toISOString(), transactions: txs, goal }, null, 2);
 }

@@ -52,3 +52,73 @@
 @container rv (max-width: 760px){
   :where(.rv) .toast.behind-modal{z-index:50}
 }
+
+/* RUVIA-005E · Bulk management in Transactions. A plain checkbox (.ck) in the approved accent; the selected-records
+   bar (.lbar) appears only while something is selected (or, on phones, while "Select" is on). It sticks under the
+   header so its actions stay reachable on long pages, sits below dialogs (scrim 55), messages (90) and the phone
+   navigation (bottom), and uses the existing button styles. The pager under the list uses the same line style. */
+:where(.rv) .ck{width:18px;height:18px;margin:0;accent-color:var(--brand-fill);cursor:pointer;vertical-align:middle}
+:where(.rv) .t th:first-child,:where(.rv) .t td:first-child{padding-right:0}
+:where(.rv) .t tbody tr.picked td{background:var(--soft)}
+:where(.rv) .lbar{position:sticky;top:64px;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 14px;min-height:52px;background:var(--bg);border:1px solid var(--ink)}
+:where(.rv) .lbar .lb-n{flex:1 1 220px;min-width:0;margin:0}
+:where(.rv) .lbar .lb-sum{display:block;font-size:12px;color:var(--dim)}
+:where(.rv) .lbar .lb-acts{display:flex;flex-wrap:wrap;gap:6px}
+:where(.rv) .pager{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:4px 0}
+:where(.rv) .pager .sep{flex:1}
+:where(.rv) .pager .pg{display:inline-flex;align-items:center;gap:10px}
+:where(.rv) .pager select{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 6px;margin-left:6px;font:inherit}
+:where(.rv) .sel-m{display:none}
+:where(.rv) .row.sel{cursor:pointer}
+:where(.rv) .row.sel .ck{justify-self:center}
+:where(.rv) .row.sel:has(.ck:checked){background:var(--soft)}
+@container rv (max-width: 760px){
+  :where(.rv) .sel-m{display:inline-flex}
+  :where(.rv) .lbar{top:56px;padding:10px 12px}
+  :where(.rv) .lbar .lb-acts{width:100%}
+  :where(.rv) .lbar .lb-acts .btn{flex:1 1 auto}
+}
+
+/* RUVIA-005E · Large statements in Capture. The review table scrolls inside a box of bounded height (its header
+   row stays visible), so a 148- or 1,000-row statement no longer makes the page 10 screens tall. The import bar
+   sticks to the bottom of the screen while the preview is on screen; on phones it sits above the bottom navigation
+   and the safe area. One scroll box only: the page scrolls, the box scrolls inside it, nothing else. */
+:where(.rv) .ws .out{scroll-margin-top:72px}
+:where(.rv) .sumbar.s5{grid-template-columns:repeat(5,minmax(0,1fr))}
+:where(.rv) .rvw-tools{display:flex;flex-direction:column;border:1px solid var(--line);background:var(--bg)}
+:where(.rv) .rvw-tools .frow2{border-bottom:1px solid var(--line)}
+:where(.rv) .rvw-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px}
+:where(.rv) .rvw-q{flex:1 1 220px;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;min-height:36px;font:inherit;font-size:14px}
+:where(.rv) .rvw-q:focus-visible{outline:0;border-color:var(--ink)}
+:where(.rv) .rvw-sel{display:flex;flex-wrap:wrap;gap:6px}
+:where(.rv) .rvw-note{font-size:12px;margin-top:-6px}
+:where(.rv) .it-box{max-height:min(62vh,640px);overflow:auto;border:1px solid var(--line);background:var(--bg);overscroll-behavior:contain}
+:where(.rv) .it-box:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+:where(.rv) .it-box .it{border:0}
+:where(.rv) .it-box thead th{position:sticky;top:0;z-index:1;background:var(--bg)}
+:where(.rv) .it textarea{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 8px;min-height:34px;height:34px;font:inherit;font-size:13px;resize:vertical;line-height:1.4}
+:where(.rv) .it textarea:focus{height:auto;min-height:88px;outline:0;border-color:var(--ink)}
+:where(.rv) .ibar{position:sticky;bottom:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px;background:var(--bg);border:1px solid var(--ink);margin-top:auto}
+:where(.rv) .ibar .ib-txt{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 260px}
+:where(.rv) .ibar .ib-money{font-size:12px}
+:where(.rv) .ib-money > span,:where(.rv) .lb-sum > span{white-space:nowrap}
+:where(.rv) .ibar .ib-warn{font-size:12px;color:var(--amb)}
+:where(.rv) .ibar .ib-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+:where(.rv) .imps{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+:where(.rv) .imps h3{font-size:11px;font-weight:500;letter-spacing:.05em;color:var(--dim)}
+:where(.rv) .imps ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+:where(.rv) .imps li{display:flex;flex-direction:column;gap:2px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+:where(.rv) .imps li b{overflow-wrap:anywhere;font-weight:500}
+:where(.rv) .imps li .mono{font-size:12px}
+:where(.rv) .imps .imp-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+@container rv (max-width: 760px){
+  :where(.rv) .sumbar.s5{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :where(.rv) .sumbar.s5 > div{border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+  :where(.rv) .sumbar.s5 > div:nth-child(2n){border-right:0}
+  :where(.rv) .sumbar.s5 > div:last-child{grid-column:1 / -1;border-right:0;border-bottom:0}
+  :where(.rv) .it-box{max-height:min(56vh,520px)}
+  :where(.rv) .ibar{bottom:calc(59px + env(safe-area-inset-bottom));padding:10px 12px}
+  :where(.rv) .ibar .ib-acts{width:100%}
+  :where(.rv) .ibar .ib-acts .btn{flex:1 1 auto;justify-content:center;min-height:44px}
+  :where(.rv) .ibar .ib-acts .btn.g{flex:0 1 auto}
+}

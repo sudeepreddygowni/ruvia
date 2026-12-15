@@ -15,7 +15,7 @@ import { CAT_ICON, EXPENSE_CATS, INCOME_CATS } from '../../lib/finance/categorie
 import type { GoalState, Summary, Weekly } from '../../lib/finance/ledger';
 import { inr } from '../../lib/finance/money';
 import { dupKey, dupText, type ImportRow } from '../../lib/import/csv';
-import type { SamplePlan } from '../../lib/ledger/operations';
+import type { BatchInfo, RestoreResult, SamplePlan } from '../../lib/ledger/operations';
 import { validateTx } from '../../lib/validation/transaction';
 import type { Goal, Transaction } from '../../types/ledger';
 
@@ -79,7 +79,13 @@ export function txView(t: Transaction, newId: string | null = null): TxView {
   };
 }
 
-export interface ConfirmText { title: string; body: string; label: string; danger: boolean }
+export interface ConfirmText {
+  title: string; body: string; label: string; danger: boolean;
+  /** RUVIA-005E: label of the button that keeps everything as it is (default "Cancel"). */
+  cancel?: string;
+  /** RUVIA-005E: offer "Download a backup first" in the dialog (large removals). */
+  backup?: boolean;
+}
 
 export function deleteConfirm(t: Transaction): ConfirmText {
   return { title: 'Delete this transaction?', body: (t.note || t.category) + ' · ' + inr(t.amountPaise, { paise: true }) + ' on ' + fmtDate(t.date) + '. Your balance, chart, goal and alerts will be recalculated. You can undo straight after.', label: 'Delete', danger: true };
@@ -137,6 +143,96 @@ export function deleteAllConfirm(n: number): ConfirmText {
 export const START_FRESH_CONFIRM: ConfirmText = { title: 'Start fresh?', body: 'The unreadable saved data will be replaced with an empty ledger. Download it first if you want to keep a copy.', label: 'Start fresh', danger: true };
 export function restoreConfirm(current: number, incoming: number, fileName: string, bad: number): ConfirmText {
   return { title: 'Restore this backup?', body: 'Your current ' + current + ' records will be replaced by ' + incoming + ' records from “' + fileName + '”' + (bad ? ' (' + bad + ' invalid records will be skipped)' : '') + '.', label: 'Replace and restore', danger: true };
+}
+
+// ---------- bulk management (RUVIA-005E) ----------
+
+/** Counts and money of a set of records, in integer paise. */
+export interface Impact { n: number; nIn: number; nOut: number; inP: number; outP: number; net: number; samples: number; imported: number }
+export function impact(txs: Transaction[]): Impact {
+  const o: Impact = { n: txs.length, nIn: 0, nOut: 0, inP: 0, outP: 0, net: 0, samples: 0, imported: 0 };
+  for (const t of txs) {
+    if (t.type === 'income') { o.nIn++; o.inP += t.amountPaise; } else { o.nOut++; o.outP += t.amountPaise; }
+    if (t.source === 'sample') o.samples++;
+    if (t.batch) o.imported++;
+  }
+  o.net = o.inP - o.outP;
+  return o;
+}
+
+/** "₹1,000.00 money in · ₹200.00 money out · net +₹800.00" */
+export function impactText(m: Impact): string {
+  return inr(m.inP, { paise: true }) + ' money in · ' + inr(m.outP, { paise: true }) + ' money out · net ' + inr(m.net, { sign: true, paise: true });
+}
+
+/** How a balance moves when records with this net are removed. */
+function balanceEffect(net: number): string {
+  if (!net) return 'Your balance stays the same.';
+  return 'Your balance goes ' + (net > 0 ? 'down' : 'up') + ' by ' + inr(Math.abs(net), { paise: true }) + '.';
+}
+
+const txs1 = (n: number) => plural(n, ' transaction', ' transactions');
+
+/** RUVIA-005E: the confirmation for "Delete selected". Removes only these records, by id. */
+export function bulkDeleteConfirm(sel: Transaction[]): ConfirmText {
+  const m = impact(sel);
+  const parts = [
+    plural(m.nIn, ' money-in record', ' money-in records') + ' (' + inr(m.inP, { paise: true }) + ') and ' + plural(m.nOut, ' money-out record', ' money-out records') + ' (' + inr(m.outP, { paise: true }) + ').',
+    balanceEffect(m.net),
+    m.samples ? (m.samples === m.n ? 'All of them are fictional sample records.' : plural(m.samples, ' of them is a fictional sample record.', ' of them are fictional sample records.')) : 'None of them are sample records.',
+    'Only the selected records are removed; every other record stays exactly as it is. Your savings goal and appearance settings are kept. You can undo straight after.',
+  ];
+  return { title: 'Delete ' + plural(m.n, ' selected transaction?', ' selected transactions?'), body: parts.join(' '), label: 'Delete ' + txs1(m.n), danger: true, backup: m.n >= 10 };
+}
+
+/** Result of a bulk deletion, honest about records that were already gone (e.g. deleted in another tab). */
+export function bulkDeletedMessage(removed: number, asked: number): string {
+  if (!removed) return 'Nothing was deleted: the selected records no longer exist.';
+  return txs1(removed) + ' deleted.' + (removed < asked ? ' ' + plural(asked - removed, ' selected record was', ' selected records were') + ' already gone.' : '') + ' Every total was recalculated.';
+}
+
+/** Result of an Undo of a bulk removal. */
+export function restoredMessage(r: Pick<RestoreResult, 'restored' | 'present' | 'skippedSamples' | 'goalRestored' | 'refused'> & { stale?: boolean }): string {
+  if (r.stale || r.refused) return 'Not restored: your records were replaced or cleared after this (backup restore, Clear history or Delete all). Nothing was changed.';
+  const bits: string[] = [];
+  bits.push(r.restored ? txs1(r.restored) + ' restored' + (r.goalRestored ? ', with your savings goal.' : '.') : r.goalRestored ? 'Savings goal restored.' : 'Nothing to restore.');
+  if (r.present) bits.push(plural(r.present, ' record was', ' records were') + ' already back.');
+  if (r.skippedSamples) bits.push(plural(r.skippedSamples, ' sample record was', ' sample records were') + ' not restored because sample data was removed since.');
+  return bits.join(' ');
+}
+
+/** RUVIA-005E: "Clear transaction history" (keeps theme; goal by choice). */
+export function clearHistoryText(n: number, m: Impact, goal: Goal | null): { title: string; body: string } {
+  return {
+    title: 'Clear transaction history?',
+    body: 'All ' + txs1(n) + ' will be removed (your own and imported records' + (m.samples ? ', and ' + m.samples + ' fictional sample' + (m.samples === 1 ? ' record' : ' records') : '') + '). ' +
+      (n ? 'Your balance becomes ₹0.00 (it is ' + inr(m.net, { paise: true }) + ' now). ' : '') +
+      'Your appearance settings are kept.' + (goal ? '' : ' You have no savings goal.'),
+  };
+}
+export function clearedMessage(removed: number, goalRemoved: boolean, kept: number, goal: Goal | null): string {
+  return 'Transaction history cleared: ' + txs1(removed) + ' removed.' + (goalRemoved ? ' Your savings goal was removed too.' : goal ? ' Your savings goal “' + goal.name + '” is kept.' : '') +
+    (kept ? ' ' + plural(kept, ' record added meanwhile was', ' records added meanwhile were') + ' kept.' : '') + ' Your theme is unchanged.';
+}
+
+/** RUVIA-005E: one import in the Imported statements list. */
+export function batchView(b: BatchInfo) {
+  const when = new Date(b.at);
+  const date = isNaN(when.getTime()) ? '' : when.getFullYear() + '-' + String(when.getMonth() + 1).padStart(2, '0') + '-' + String(when.getDate()).padStart(2, '0');
+  return {
+    name: b.name, meta: 'Imported ' + fmtDate(date) + ' · ' + (b.present === b.imported ? txs1(b.present) : b.present + ' of ' + b.imported + ' records still here') + (b.edited ? ' · ' + b.edited + ' edited' : ''),
+  };
+}
+export function removeBatchText(b: BatchInfo, m: Impact) {
+  return {
+    title: 'Remove imported transactions?',
+    body: txs1(b.present) + ' from “' + b.name + '” will be removed (' + impactText(m) + '). ' + balanceEffect(m.net) +
+      ' Records you added by hand, other imports, sample records, your savings goal and your theme are kept.',
+    edited: b.edited ? (b.edited === 1 ? '1 of these records was edited after importing. It still belongs to this import and is removed too, unless you keep it.' : b.edited + ' of these records were edited after importing. They still belong to this import and are removed too, unless you keep them.') : '',
+  };
+}
+export function batchRemovedMessage(removed: number, name: string): string {
+  return removed ? txs1(removed) + ' from “' + name + '” removed. Everything else is unchanged.' : 'Nothing was removed: the records of “' + name + '” are no longer here.';
 }
 
 // ---------- overview summary ----------
@@ -313,7 +409,7 @@ export function simFromRequirement(gs: GoalState): SimState | null {
 // ---------- filters (F4) ----------
 
 /** source (RUVIA-005C): 'own' hides fictional samples, 'sample' shows only them. Like every filter, it changes the list only. */
-export interface Filters { q: string; type: 'all' | 'income' | 'expense'; category: string; range: 'all' | 'today' | '7d' | 'month' | 'custom'; from: string; to: string; source: 'all' | 'own' | 'sample' }
+export interface Filters { q: string; type: 'all' | 'income' | 'expense'; category: string; range: 'all' | 'today' | '7d' | 'month' | 'custom'; from: string; to: string; source: 'all' | 'own' | 'sample'; /** RUVIA-005E: one import's batch id; absent or '' = all. */ batch?: string }
 export const NO_FILTERS: Filters = { q: '', type: 'all', category: 'all', range: 'all', from: '', to: '', source: 'all' };
 export function categoryFilter(name: string): Filters {
   return { q: '', type: 'expense', category: name, range: 'all', from: '', to: '', source: 'all' };
@@ -321,13 +417,14 @@ export function categoryFilter(name: string): Filters {
 
 export interface ChipView { label: string; aria: string; clear: Partial<Filters> }
 
-export function filterView(F: Filters, shown: number, total: number) {
-  const active = !!(F.q || F.type !== 'all' || F.category !== 'all' || F.range !== 'all' || F.source !== 'all');
+export function filterView(F: Filters, shown: number, total: number, batchName = '') {
+  const active = !!(F.q || F.type !== 'all' || F.category !== 'all' || F.range !== 'all' || F.source !== 'all' || F.batch);
   const chips: ChipView[] = [];
   if (F.q) chips.push({ label: '“' + F.q + '”', aria: 'Remove search', clear: { q: '' } });
   if (F.type !== 'all') chips.push({ label: F.type === 'income' ? 'Money in' : 'Money out', aria: 'Remove type filter', clear: { type: 'all' } });
   if (F.category !== 'all') chips.push({ label: F.category, aria: 'Remove category filter', clear: { category: 'all' } });
   if (F.source !== 'all') chips.push({ label: F.source === 'own' ? 'Your records only' : 'Samples only', aria: 'Remove records filter', clear: { source: 'all' } });
+  if (F.batch) chips.push({ label: 'Import: ' + (batchName || 'removed import'), aria: 'Remove import filter', clear: { batch: '' } });
   if (F.range !== 'all') chips.push({ label: { today: 'Today', '7d': 'Last 7 days', month: 'This month', custom: 'Custom: ' + (F.from ? fmtDate(F.from, false) : 'start') + ' – ' + (F.to ? fmtDate(F.to, false) : 'today') }[F.range], aria: 'Remove date filter', clear: { range: 'all', from: '', to: '' } });
   const FV = {
     custom: F.range === 'custom', chips, active,
@@ -343,10 +440,50 @@ export function filterView(F: Filters, shown: number, total: number) {
 
 // ---------- CSV import preview ----------
 
-export function importView(rows: ImportRow[] | null) {
+/**
+ * RUVIA-005E: every row has exactly one review status, in this order of precedence, so the four counts always add
+ * up to the number of rows: 'bad' (needs a fix) → 'dup' (possible duplicate) → 'sample' (labelled sample in the
+ * file) → 'ready'. A row that is both a duplicate and a sample counts once, as a duplicate.
+ */
+export type ImportStatus = 'ready' | 'bad' | 'dup' | 'sample';
+export function importStatus(r: ImportRow): ImportStatus {
+  return !r.valid ? 'bad' : r.dup ? 'dup' : r.sample ? 'sample' : 'ready';
+}
+/** Rows a bulk "Select all" may tick: valid, not a duplicate, not a sample. Others only by a tick of their own. */
+export function eligibleRow(r: ImportRow): boolean {
+  return importStatus(r) === 'ready';
+}
+
+/** RUVIA-005E: search in the review by note, category, date (as typed or normalised) or type words. */
+export function importMatches(r: ImportRow, q: string): boolean {
+  const s = q.trim().toLowerCase();
+  if (!s) return true;
+  const type = r.form.type === 'income' ? 'income money in' : r.form.type === 'expense' ? 'expense money out' : '';
+  return (r.form.note + ' ' + r.form.category + ' ' + r.form.date + ' ' + type + ' ' + r.raw).toLowerCase().indexOf(s) >= 0;
+}
+
+/** RUVIA-005E: bulk selection in the review. Never ticks a row that needs a fix, a duplicate or a sample. */
+export function selectImportRows(rows: ImportRow[], mode: 'eligible' | 'none' | 'eligibleIn', within?: Set<number>): ImportRow[] {
+  return rows.map((r, i) => {
+    const want = mode === 'none' ? false : mode === 'eligible' ? eligibleRow(r) : within && within.has(i) ? (eligibleRow(r) || (r.include && r.valid)) : r.include;
+    return want === r.include ? r : { ...r, include: want };
+  });
+}
+
+export function importView(rows: ImportRow[] | null, balancePaise = 0) {
   const irows = rows || [];
   const nOk = irows.filter((r) => r.include && r.valid).length, nBad = irows.filter((r) => !r.valid).length, nDup = irows.filter((r) => r.dup).length;
+  const count: Record<ImportStatus, number> = { ready: 0, bad: 0, dup: 0, sample: 0 };
+  let inP = 0, outP = 0, nEligible = 0;
+  for (const r of irows) {
+    count[importStatus(r)]++;
+    if (eligibleRow(r)) nEligible++;
+    if (r.include && r.valid && r.paise !== undefined) { if (r.form.type === 'income') inP += r.paise; else outP += r.paise; }
+  }
+  const net = inP - outP;
   return {
+    count, nEligible, nExcluded: irows.length - nOk,
+    money: { inP, outP, net, before: balancePaise, after: balancePaise + net },
     nRows: irows.length, nOk, nBad, nDup,
     summary: irows.length + ' rows read · ' + nOk + ' selected · ' + nBad + ' need attention · ' + nDup + ' possible duplicates',
     nothing: nOk === 0, btn: nOk ? 'Import ' + plural(nOk, ' transaction', ' transactions') : 'Nothing selected to import',

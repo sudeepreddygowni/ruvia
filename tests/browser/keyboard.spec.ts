@@ -106,6 +106,7 @@ for (const vp of [{ name: 'desktop', width: 1440, height: 900 }, { name: 'phone'
     // Delete with confirmation, then Undo from the keyboard before the message disappears.
     await tabTo(page, rec);
     await page.keyboard.press('Enter');
+    await expect(dr.locator(':focus')).toHaveCount(1); // RUVIA-005E: as for Edit above, wait for the drawer's initial focus (30 ms) before tabbing
     await tabTo(page, dr.getByRole('button', { name: 'Delete' }), 10);
     await page.keyboard.press('Enter');
     const cf = page.getByRole('dialog', { name: 'Delete this transaction?' });

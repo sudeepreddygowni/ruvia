@@ -6,27 +6,34 @@ import { EXPENSE_CATS, INCOME_CATS } from '../finance/categories';
 import { sortTx } from '../finance/ledger';
 import { validateTx, type TxErrors } from '../validation/transaction';
 
-export function parseCSV(text: unknown): string[][] {
-  const rows: string[][] = [];
-  let row: string[] = [], cell = '', i = 0, q = false;
+/**
+ * `lines`, when given, receives the file line on which each returned row starts (1-based). RUVIA-005E: a quoted
+ * note can span several lines, so the row number is not the line number; the review shows the real line.
+ */
+export function parseCSV(text: unknown, lines?: number[]): string[][] {
+  const rows: string[][] = [], starts: number[] = [];
+  let row: string[] = [], cell = '', i = 0, q = false, line = 1, start = 1;
   const s = String(text).replace(/^\uFEFF/, '');
   while (i < s.length) {
     const c = s[i];
     if (q) {
       if (c === '"') { if (s[i + 1] === '"') { cell += '"'; i++; } else q = false; }
-      else cell += c;
+      else { cell += c; if (c === '\n' || (c === '\r' && s[i + 1] !== '\n')) line++; }
     } else {
       if (c === '"') q = true;
       else if (c === ',') { row.push(cell); cell = ''; }
       else if (c === '\n' || c === '\r') {
         if (c === '\r' && s[i + 1] === '\n') i++;
-        row.push(cell); rows.push(row); row = []; cell = '';
+        row.push(cell); rows.push(row); starts.push(start); row = []; cell = '';
+        line++; start = line;
       } else cell += c;
     }
     i++;
   }
-  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
-  return rows.filter((r) => r.some((x) => x.trim() !== ''));
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); starts.push(start); }
+  const keep = rows.map((r) => r.some((x) => x.trim() !== ''));
+  if (lines) starts.forEach((n, k) => { if (keep[k]) lines.push(n); });
+  return rows.filter((_, k) => keep[k]);
 }
 
 export function normType(s: unknown): TxType | '' {
@@ -85,7 +92,8 @@ export type ImportPreview =
 
 /** Reads a CSV statement into validated rows; duplicates are flagged and unticked, never dropped. */
 export function importPreview(text: unknown, existing: Pick<Transaction, 'date' | 'type' | 'amountPaise' | 'note' | 'source'>[] | null | undefined, todayS?: string): ImportPreview {
-  const rows = parseCSV(text);
+  const lines: number[] = [];
+  const rows = parseCSV(text, lines);
   if (!rows.length) return { error: 'empty', message: 'This file is empty. Add a header row and at least one transaction.' };
   const head = rows[0].map((h) => h.trim().toLowerCase());
   const idx = { date: head.indexOf('date'), type: head.indexOf('type'), category: head.indexOf('category'), amount: head.indexOf('amount'), note: head.indexOf('note'), source: head.indexOf('source') };
@@ -98,7 +106,7 @@ export function importPreview(text: unknown, existing: Pick<Transaction, 'date' 
     const type = normType(r[idx.type]);
     const form = { type, date: normDate(r[idx.date]), category: normCat(r[idx.category], type), amount: (r[idx.amount] || '').trim(), note: idx.note >= 0 ? (r[idx.note] || '').trim() : '' };
     const v = validateTx(form, todayS);
-    const rec: ImportRow = { line: n + 2, raw: r.join(', '), form, errors: v.errors, valid: v.ok, paise: v.paise, dup: '', include: false };
+    const rec: ImportRow = { line: lines[n + 1], raw: r.join(', '), form, errors: v.errors, valid: v.ok, paise: v.paise, dup: '', include: false };
     if (idx.source >= 0 && (r[idx.source] || '').trim().toLowerCase() === 'sample') rec.sample = true;
     if (v.ok) {
       const k = dupKey({ date: form.date, type, amountPaise: v.paise, note: form.note });

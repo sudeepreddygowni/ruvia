@@ -1,15 +1,17 @@
 // The workspace dialogs and the detail drawer, translated from the DRAWER and DIALOGS sections of the
 // approved workspace.template.html (same classes, text and structure).
-import { useRef, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Icon } from '../../components/ui/Icon';
+import { SegmentedControl } from '../../components/ui/Form';
 import { Dialog, Drawer } from '../../components/ui/Overlay';
 import { useLedger } from '../../hooks/useLedger';
 import { EXPENSE_CATS, INCOME_CATS } from '../../lib/finance/categories';
 import { inr } from '../../lib/finance/money';
 import type { GoalErrors, GoalFormState, TxFormState } from '../../lib/ledger/operations';
+import { backupText } from '../../lib/storage/backup';
 import type { TxErrors } from '../../lib/validation/transaction';
-import { catIconName, txView, type ConfirmText } from './viewModels';
+import { catIconName, clearHistoryText, impact, removeBatchText, txView, type ConfirmText } from './viewModels';
 import { useWorkspaceUI } from './workspaceUi';
 
 const without = <T extends object>(o: T, key: keyof T): T => { const n = { ...o }; delete n[key]; return n; };
@@ -128,12 +130,82 @@ export function DetailDrawer({ id }: { id: string }) {
   );
 }
 
-export function ConfirmDialog({ text, go }: { text: ConfirmText; go: () => void }) {
-  const ui = useWorkspaceUI();
+/**
+ * RUVIA-005E: "Download a backup first" inside a confirmation before a large removal. The file is built when the
+ * dialog opens, from the records as they are then; downloading changes nothing.
+ */
+function BackupFirst() {
+  const ledger = useLedger();
+  const href = useMemo(() => 'data:application/json;charset=utf-8,' + encodeURIComponent(backupText(ledger.txs, ledger.goal)), [ledger.txs, ledger.goal]);
   return (
-    <Dialog title={text.title} onClose={ui.closeModal} noClose
-      footer={<><Button variant="ghost" onClick={ui.closeModal}>Cancel</Button><button className={'btn' + (text.danger ? ' bad' : '')} onClick={go}>{text.label}</button></>}>
+    <p className="mut" style={{ marginTop: '12px', display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+      <a className="btn s" href={href} download="ruvia-backup.json">Download a backup first</a><span className="mono" style={{ fontSize: '12px' }}>Optional. Restore it in Settings.</span>
+    </p>
+  );
+}
+
+export function ConfirmDialog({ text, go, cancel }: { text: ConfirmText; go: () => void; cancel?: () => void }) {
+  const ui = useWorkspaceUI();
+  const close = () => { cancel?.(); ui.closeModal(); };
+  return (
+    <Dialog title={text.title} onClose={close} noClose
+      footer={<><Button variant="ghost" onClick={close}>{text.cancel || 'Cancel'}</Button><button className={'btn' + (text.danger ? ' bad' : '')} onClick={go}>{text.label}</button></>}>
       <p className="mut">{text.body}</p>
+      {text.backup && <BackupFirst />}
+    </Dialog>
+  );
+}
+
+/**
+ * RUVIA-005E: Clear transaction history. The records are fixed when the dialog opens (records added meanwhile, for
+ * example in another tab, are kept). The goal choice defaults to keeping the user's goal; an unchanged sample goal
+ * defaults to being removed with the history.
+ */
+export function ClearHistoryDialog() {
+  const ledger = useLedger();
+  const ui = useWorkspaceUI();
+  const [snap] = useState(() => ({ ids: ledger.txs.map((t) => t.id), m: impact(ledger.txs), goal: ledger.goal }));
+  const [goalChoice, setGoalChoice] = useState<'keep' | 'remove'>(ledger.derived.sampleGoal ? 'remove' : 'keep');
+  const t = clearHistoryText(snap.ids.length, snap.m, snap.goal);
+  const n = snap.ids.length;
+  return (
+    <Dialog title={t.title} onClose={ui.closeModal} noClose
+      footer={<><Button variant="ghost" onClick={ui.closeModal}>Cancel</Button><button className="btn bad" disabled={!n && !(snap.goal && goalChoice === 'remove')} onClick={() => ui.clearHistory(snap.ids, !!snap.goal && goalChoice === 'remove')}>{n ? 'Clear ' + n + (n === 1 ? ' transaction' : ' transactions') : 'Remove goal'}</button></>}>
+      <p className="mut">{t.body}</p>
+      {snap.goal && (
+        <div style={{ marginTop: '14px' }}>
+          <p style={{ fontWeight: 500, marginBottom: '8px' }}>Savings goal “{snap.goal.name}”{ledger.derived.sampleGoal ? ' (sample)' : ''}</p>
+          <SegmentedControl name="clear-goal" label="Savings goal" value={goalChoice} options={[{ value: 'keep', label: 'Keep my savings goal' }, { value: 'remove', label: 'Also remove my savings goal' }]} onChange={setGoalChoice} />
+        </div>
+      )}
+      <p className="mut" style={{ marginTop: '12px' }}>This is not “Remove sample data” (samples only) or “Delete all data” (everything, no choice). You can undo straight after.</p>
+      {n >= 10 && <BackupFirst />}
+    </Dialog>
+  );
+}
+
+/** RUVIA-005E: remove one CSV import's records, with the choice to keep the ones edited after importing. */
+export function RemoveBatchDialog({ id }: { id: string }) {
+  const ledger = useLedger();
+  const ui = useWorkspaceUI();
+  const b = ledger.derived.batches.find((x) => x.id === id);
+  const [keepEdited, setKeepEdited] = useState(false);
+  if (!b) return <Dialog title="Remove imported transactions?" onClose={ui.closeModal} footer={<Button variant="ghost" onClick={ui.closeModal}>Close</Button>}><p className="mut">The records of this import are no longer here. Nothing to remove.</p></Dialog>;
+  const keep = keepEdited ? b.editedIds : [];
+  const removing = ledger.txs.filter((t) => t.batch && t.batch.id === id && !keep.includes(t.id));
+  const t = removeBatchText({ ...b, present: removing.length }, impact(removing));
+  return (
+    <Dialog title={t.title} onClose={ui.closeModal} noClose
+      footer={<><Button variant="ghost" onClick={ui.closeModal}>Cancel</Button><button className="btn bad" disabled={!removing.length} onClick={() => ui.removeBatch(id, keep)}>{'Remove ' + removing.length + (removing.length === 1 ? ' transaction' : ' transactions')}</button></>}>
+      <p className="mut">{t.body}</p>
+      {t.edited && (
+        <div className="banner" style={{ marginTop: '12px' }}>
+          <span>{t.edited}</span>
+          <label style={{ display: 'flex', gap: '8px', alignItems: 'center' }}><input type="checkbox" className="ck" checked={keepEdited} onChange={(e) => setKeepEdited(e.target.checked)} />Keep the edited {b.edited === 1 ? 'record' : 'records'}</label>
+        </div>
+      )}
+      <p className="mut" style={{ marginTop: '12px' }}>To keep other particular records, use “View transactions”, tick only the ones to remove and choose Delete selected. You can undo straight after.</p>
+      {removing.length >= 10 && <BackupFirst />}
     </Dialog>
   );
 }

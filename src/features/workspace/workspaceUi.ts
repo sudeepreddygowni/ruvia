@@ -11,7 +11,11 @@ import type { ConfirmText, Filters, SimState } from './viewModels';
 export type Modal =
   | { kind: 'tx'; editingId: string | null; form: TxFormState }
   | { kind: 'detail'; id: string }
-  | { kind: 'confirm'; text: ConfirmText; go: () => void }
+  | { kind: 'confirm'; text: ConfirmText; go: () => void; cancel?: () => void }
+  /** RUVIA-005E: Clear transaction history (with the keep / remove goal choice). */
+  | { kind: 'clearHistory' }
+  /** RUVIA-005E: remove one CSV import's records. */
+  | { kind: 'removeBatch'; id: string }
   | { kind: 'goal'; editing: boolean; form: GoalFormState }
   | { kind: 'help' }
   | null;
@@ -23,7 +27,18 @@ export interface WorkspaceUI {
   openEdit: (t: Transaction) => void;
   openDetail: (id: string) => void;
   openHelp: () => void;
-  confirm: (text: ConfirmText, go: () => void) => void;
+  /** `cancel` runs when the dialog is closed without confirming (Cancel, Escape, backdrop). */
+  confirm: (text: ConfirmText, go: () => void, cancel?: () => void) => void;
+  /** RUVIA-005E: "Delete selected" for exactly these ids; `after` runs once the dialog closes with a deletion. */
+  askDeleteMany: (ids: string[], after?: () => void) => void;
+  askClearHistory: () => void;
+  /** Called by the Clear history dialog with the ids it showed. */
+  clearHistory: (ids: string[], removeGoal: boolean) => void;
+  askRemoveBatch: (batchId: string) => void;
+  /** Called by the remove-import dialog. */
+  removeBatch: (batchId: string, keep: string[]) => void;
+  /** Transactions showing only one import's records. */
+  viewBatch: (batchId: string) => void;
   askDelete: (t: Transaction) => void;
   openGoalNew: () => void;
   openGoalEdit: () => void;

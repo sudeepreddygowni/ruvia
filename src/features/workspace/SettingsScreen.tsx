@@ -7,7 +7,7 @@ import { SegmentedControl } from '../../components/ui/Form';
 import { useLedger } from '../../hooks/useLedger';
 import { useTheme } from '../../hooks/useTheme';
 import { toCSVExport } from '../../lib/import/csv';
-import { restoreProblemMessage, restoreProblems, validateBackup, type BackupValidation } from '../../lib/storage/backup';
+import { backupText, restoreProblemMessage, restoreProblems, validateBackup, type BackupValidation } from '../../lib/storage/backup';
 import { today } from '../../lib/dates/dates';
 import type { ThemePref } from '../../lib/storage/theme';
 import { PageHeader } from './PageHeader';
@@ -42,7 +42,7 @@ export function SettingsScreen() {
   const sp = ledger.derived.samples;
   const sn = sampleNotice(sp);
   const ownTxs = ledger.txs.filter((t) => t.source !== 'sample');
-  const backup = JSON.stringify({ app: 'RUVIA', version: 1, exportedAt: new Date().toISOString(), transactions: ledger.txs, goal: ledger.goal }, null, 2);
+  const backup = backupText(ledger.txs, ledger.goal);
 
   const onRestore = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files && e.target.files[0];
@@ -83,6 +83,7 @@ export function SettingsScreen() {
             </div></div>
           <div className="sr"><div><b>Download a backup</b><p>All records and your goal in one file{sp.any ? ', with sample data still marked as sample' : ''}.</p></div><a className="btn s" href={dataUri('application/json', backup)} download="ruvia-backup.json">Download</a></div>
           <div className="sr"><div><b>Restore a backup</b><p aria-live="polite">{restoreMsg}</p></div><label className="btn s" style={{ cursor: 'pointer' }}>Choose file<input type="file" accept=".json,application/json" onChange={onRestore} className="sr-only" /></label></div>
+          <div className="sr"><div><b>Clear transaction history</b><p>Removes every transaction{sp.samples ? ', yours and samples,' : ''} so you can start fresh. You choose whether your savings goal stays. Your theme is kept.</p></div><button className="btn s" onClick={ui.askClearHistory} disabled={!ledger.txs.length}>Clear history</button></div>
           <div className="sr"><div><b>Delete all data</b><p>Removes every transaction, yours and samples, and your goal from this browser. This is not the same as removing sample data.</p></div><button className="btn bad" onClick={ui.askDeleteAll}>Delete all</button></div>
         </section>
         <section className="card" aria-labelledby="s4">

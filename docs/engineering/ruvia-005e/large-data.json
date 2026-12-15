@@ -1,0 +1,181 @@
+{
+  "measuredOn": "local production build (vite preview), Google Chrome via Playwright, development Mac",
+  "results": [
+    {
+      "viewport": "desktop",
+      "rows": 10,
+      "imported": 10,
+      "reviewMs": 27,
+      "capturePage": {
+        "height": 1329,
+        "vh": 900,
+        "overflow": 0
+      },
+      "importButtonTop": 834,
+      "importButtonVisible": true,
+      "importMs": 116,
+      "transactionsPage": {
+        "height": 1138,
+        "rows": 10,
+        "bytes": 2469
+      },
+      "deleteAllMs": 408,
+      "undoMs": 251,
+      "afterUndo": 10
+    },
+    {
+      "viewport": "desktop",
+      "rows": 148,
+      "imported": 120,
+      "reviewMs": 67,
+      "capturePage": {
+        "height": 1337,
+        "vh": 900,
+        "overflow": 0
+      },
+      "importButtonTop": 834,
+      "importButtonVisible": true,
+      "importMs": 122,
+      "transactionsPage": {
+        "height": 3498,
+        "rows": 50,
+        "bytes": 30336
+      },
+      "deleteAllMs": 421,
+      "undoMs": 279,
+      "afterUndo": 120
+    },
+    {
+      "viewport": "desktop",
+      "rows": 500,
+      "imported": 500,
+      "reviewMs": 65,
+      "capturePage": {
+        "height": 1337,
+        "vh": 900,
+        "overflow": 0
+      },
+      "importButtonTop": 834,
+      "importButtonVisible": true,
+      "importMs": 121,
+      "transactionsPage": {
+        "height": 3498,
+        "rows": 50,
+        "bytes": 121606
+      },
+      "deleteAllMs": 425,
+      "undoMs": 261,
+      "afterUndo": 500
+    },
+    {
+      "viewport": "desktop",
+      "rows": 1000,
+      "imported": 1000,
+      "reviewMs": 48,
+      "capturePage": {
+        "height": 1337,
+        "vh": 900,
+        "overflow": 0
+      },
+      "importButtonTop": 834,
+      "importButtonVisible": true,
+      "importMs": 122,
+      "transactionsPage": {
+        "height": 3498,
+        "rows": 50,
+        "bytes": 244340
+      },
+      "deleteAllMs": 421,
+      "undoMs": 262,
+      "afterUndo": 1000
+    },
+    {
+      "viewport": "phone",
+      "rows": 10,
+      "imported": 10,
+      "reviewMs": 25,
+      "capturePage": {
+        "height": 2230,
+        "vh": 844,
+        "overflow": 0
+      },
+      "importButtonTop": 730,
+      "importButtonVisible": true,
+      "importMs": 131,
+      "transactionsPage": {
+        "height": 1373,
+        "rows": 10,
+        "bytes": 2469
+      },
+      "deleteAllMs": 410,
+      "undoMs": 249,
+      "afterUndo": 10
+    },
+    {
+      "viewport": "phone",
+      "rows": 148,
+      "imported": 120,
+      "reviewMs": 41,
+      "capturePage": {
+        "height": 2331,
+        "vh": 844,
+        "overflow": 0
+      },
+      "importButtonTop": 730,
+      "importButtonVisible": true,
+      "importMs": 108,
+      "transactionsPage": {
+        "height": 4039,
+        "rows": 50,
+        "bytes": 30336
+      },
+      "deleteAllMs": 441,
+      "undoMs": 257,
+      "afterUndo": 120
+    },
+    {
+      "viewport": "phone",
+      "rows": 500,
+      "imported": 500,
+      "reviewMs": 66,
+      "capturePage": {
+        "height": 2331,
+        "vh": 844,
+        "overflow": 0
+      },
+      "importButtonTop": 730,
+      "importButtonVisible": true,
+      "importMs": 124,
+      "transactionsPage": {
+        "height": 4103,
+        "rows": 50,
+        "bytes": 121606
+      },
+      "deleteAllMs": 423,
+      "undoMs": 256,
+      "afterUndo": 500
+    },
+    {
+      "viewport": "phone",
+      "rows": 1000,
+      "imported": 1000,
+      "reviewMs": 69,
+      "capturePage": {
+        "height": 2331,
+        "vh": 844,
+        "overflow": 0
+      },
+      "importButtonTop": 730,
+      "importButtonVisible": true,
+      "importMs": 128,
+      "transactionsPage": {
+        "height": 4103,
+        "rows": 50,
+        "bytes": 244340
+      },
+      "deleteAllMs": 438,
+      "undoMs": 260,
+      "afterUndo": 1000
+    }
+  ]
+}

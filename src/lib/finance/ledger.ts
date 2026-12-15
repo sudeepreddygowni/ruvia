@@ -138,6 +138,8 @@ export interface TxFilter {
   to?: string;
   /** RUVIA-005C: 'own' = everything except fictional samples; 'sample' = only samples. */
   source?: 'all' | 'own' | 'sample' | string;
+  /** RUVIA-005E: only the records of one CSV import (its batch id); '' or absent = no restriction. */
+  batch?: string;
 }
 
 /** F4: search (note, category, type words), type, category and date range. */
@@ -154,6 +156,7 @@ export function filterTx(txs: Transaction[], f: TxFilter, todayS?: string): Tran
     if (f.category && f.category !== 'all' && x.category !== f.category) return false;
     if (f.source === 'own' && x.source === 'sample') return false;
     if (f.source === 'sample' && x.source !== 'sample') return false;
+    if (f.batch && (!x.batch || x.batch.id !== f.batch)) return false;
     if (from && x.date < from) return false;
     if (to && x.date > to) return false;
     if (q) {
