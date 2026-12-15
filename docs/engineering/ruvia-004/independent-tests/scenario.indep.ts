@@ -5,6 +5,8 @@ import { chromium, expect, test, type Locator, type Page } from '@playwright/tes
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+// RUVIA-005: the same checks run against a deployed URL with BASE_URL=https://… (see prod.config.ts).
+const BASE = process.env.BASE_URL ?? 'http://localhost:4273';
 
 const SHOTS = path.join(import.meta.dirname, 'shots');
 fs.mkdirSync(SHOTS, { recursive: true });
@@ -157,12 +159,12 @@ for (const vp of [{ name: 'desktop', w: 1440, h: 900 }, { name: 'mobile', w: 390
 
 test('F2 persistence after closing and reopening a real (persistent-profile) Chrome', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ruvia4-profile-'));
-  let ctx = await chromium.launchPersistentContext(dir, { channel: 'chrome', baseURL: 'http://localhost:4273' });
+  let ctx = await chromium.launchPersistentContext(dir, { channel: 'chrome', baseURL: BASE });
   let page = ctx.pages()[0] || await ctx.newPage();
   await page.goto('/app');
   await add(page, 'out', '12.34', 'Food and snacks', iso(new Date()), 'V4 persist check');
   await ctx.close();
-  ctx = await chromium.launchPersistentContext(dir, { channel: 'chrome', baseURL: 'http://localhost:4273' });
+  ctx = await chromium.launchPersistentContext(dir, { channel: 'chrome', baseURL: BASE });
   page = ctx.pages()[0] || await ctx.newPage();
   await page.goto('/app/transactions');
   await expect(page.locator('.txlist .row, table.t tbody tr').filter({ visible: true }).filter({ hasText: 'V4 persist check' })).toContainText('₹12.34');

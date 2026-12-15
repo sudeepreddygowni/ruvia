@@ -1,5 +1,9 @@
 # RUVIA-005 — Deployment handoff (GitHub + Vercel)
 
+> **Superseded for execution by `docs/engineering/ruvia-005/publish.sh`** (one gated command) and recorded in
+> `docs/engineering/ruvia-005-release-report.md`. Owner decisions D1–D6 were taken in RUVIA-005: name `Sudeep`,
+> D2–D4 applied, own code all rights reserved, repository/project `ruvia` (else `ruvia-iaib`). Kept as the RUVIA-004 plan.
+
 Prepared during RUVIA-004 (independent release verification). **Nothing in this document has been run.** No push,
 publish or deployment happened in RUVIA-004. Each step below needs the owner's explicit RUVIA-005 approval.
 

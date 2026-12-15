@@ -3,6 +3,8 @@
 import { chromium, expect, test, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+// RUVIA-005: the same checks run against a deployed URL with BASE_URL=https://… (see prod.config.ts).
+const BASE = process.env.BASE_URL ?? 'http://localhost:4273';
 
 const SHOTS = path.join(import.meta.dirname, 'shots');
 fs.mkdirSync(SHOTS, { recursive: true });
@@ -79,7 +81,7 @@ test('Lightfall renders with WebGL2: intro warp settles, cursor engages the lens
 
 test('WebGL unavailable: static fallback, page still fully usable, no errors', async () => {
   const browser = await chromium.launch({ channel: 'chrome', args: ['--disable-webgl', '--disable-webgl2', '--disable-3d-apis'] });
-  const page = await browser.newPage({ baseURL: 'http://localhost:4273', viewport: { width: 1440, height: 900 } });
+  const page = await browser.newPage({ baseURL: BASE, viewport: { width: 1440, height: 900 } });
   const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/');
   console.log('webgl2 available in this launch:', await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2')));
@@ -124,10 +126,10 @@ test('network: only same-origin requests on / and /app (+ every screen), no dupl
   await page.mouse.wheel(0, 6000); await page.waitForTimeout(1500);
   await page.goto('/app');
   for (const p of ['/app/transactions', '/app/savings', '/app/insights', '/app/capture', '/app/settings', '/app/nope', '/nope']) { await page.goto(p); await page.waitForTimeout(300); }
-  const off = reqs.filter((r) => !r.startsWith('http://localhost:4273') && !r.startsWith('data:'));
+  const off = reqs.filter((r) => !r.startsWith(BASE) && !r.startsWith('data:'));
   const js = reqs.filter((r) => r.endsWith('.js'));
   console.log('requests', reqs.length, 'off-origin', JSON.stringify(off));
-  console.log('JS files', JSON.stringify(js.map((x) => x.replace('http://localhost:4273', ''))));
+  console.log('JS files', JSON.stringify(js.map((x) => x.replace(BASE, ''))));
   expect(off).toEqual([]);
   expect(errs).toEqual([]);
 });
