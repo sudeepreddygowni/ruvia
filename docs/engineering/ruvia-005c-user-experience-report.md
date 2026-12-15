@@ -217,7 +217,8 @@ changes (§5); the parity test checks every V2.1 sample value unchanged plus the
 
 ## 14. Privacy gate
 
-See `docs/engineering/ruvia-005c/release.md` (sanitised release, verification script result).
+Sanitised release clone rebuilt; `verify-release-privacy.sh`: **RESULT: PASS** (853 objects, no personal email, home
+path or account name; one noreply identity). Fast-forward of public `main` confirmed. Details: `release.md`.
 
 ## 15. Commits
 
@@ -227,8 +228,9 @@ the same changes as a fast-forward of `main` after owner approval (`release.md`)
 
 ## 16. Preview and production status
 
-Preview: pushed to a separate branch of the public repository for a Vercel preview deployment; URL, deployment id and
-verification results in `docs/engineering/ruvia-005c/release.md`. Production `https://ruvia-nu.vercel.app` is
+Preview: branch `ruvia-005c-preview` → Vercel preview https://ruvia-hwc0dmjp2-sudeepreddygowni.vercel.app — 24 / 24
+independent checks, 23 / 23 lifecycle tests (incl. §20 desktop and phone), Lighthouse performance 98–100, accessibility
+and best practices 100 (details and the preview-only SEO note in `docs/engineering/ruvia-005c/release.md`). Production `https://ruvia-nu.vercel.app` is
 **unchanged** until the owner approves.
 
 ## 17. Owner checklist

@@ -1,0 +1,33 @@
+
+Running 21 tests using 1 worker
+
+  ✓   1 preview-check/lifecycle.preview.ts:54:3 › §20 acceptance scenario through the visible UI (desktop) (4.7s)
+  ✓   2 preview-check/lifecycle.preview.ts:54:3 › §20 acceptance scenario through the visible UI (mobile) (4.7s)
+  ✓   3 preview-check/lifecycle.preview.ts:133:3 › sample data in Transactions and Settings › notice, own/sample views that never change totals, and removal from Transactions (1.6s)
+  ✓   4 preview-check/lifecycle.preview.ts:152:3 › sample data in Transactions and Settings › Settings: load, remove, own export, full export and delete all are clearly different (1.3s)
+  ✓   5 preview-check/lifecycle.preview.ts:172:3 › edited samples › an edited sample stays a sample unless kept; "Keep as my own" from the editor and the drawer (3.2s)
+  ✓   6 preview-check/lifecycle.preview.ts:217:3 › CSV, backups, tabs and failures › CSV: "my records" leaves samples out; the full export marks them and they come back unticked (1.9s)
+  ✓   7 preview-check/lifecycle.preview.ts:238:3 › CSV, backups, tabs and failures › backup of mixed data restores with ownership intact; removal afterwards keeps own records and goal (3.1s)
+  ✓   8 preview-check/lifecycle.preview.ts:256:3 › CSV, backups, tabs and failures › two tabs: a record added in another tab after the dialog opened is kept, and the message counts it (1.2s)
+  ✓   9 preview-check/lifecycle.preview.ts:273:3 › CSV, backups, tabs and failures › stale Undo: a sample deleted in one tab is not brought back after another tab removed sample data (2.0s)
+  ✓  10 preview-check/lifecycle.preview.ts:290:3 › CSV, backups, tabs and failures › a refused save during removal is reported, never claimed, and nothing is lost on reload (2.3s)
+  ✓  11 preview-check/lifecycle.preview.ts:320:5 › reachable, readable and keyboard-safe at 320 · light (3.7s)
+  ✓  12 preview-check/lifecycle.preview.ts:320:5 › reachable, readable and keyboard-safe at 320 · dark (5.7s)
+  ✓  13 preview-check/lifecycle.preview.ts:320:5 › reachable, readable and keyboard-safe at 390 · light (3.7s)
+  ✓  14 preview-check/lifecycle.preview.ts:320:5 › reachable, readable and keyboard-safe at 390 · dark (3.5s)
+  ✓  15 preview-check/lifecycle.preview.ts:320:5 › reachable, readable and keyboard-safe at 430 · light (4.2s)
+  ✓  16 preview-check/lifecycle.preview.ts:320:5 › reachable, readable and keyboard-safe at 430 · dark (3.4s)
+  ✓  17 preview-check/lifecycle.preview.ts:320:5 › reachable, readable and keyboard-safe at tablet · light (3.4s)
+  ✓  18 preview-check/lifecycle.preview.ts:320:5 › reachable, readable and keyboard-safe at tablet · dark (3.4s)
+  ✓  19 preview-check/lifecycle.preview.ts:320:5 › reachable, readable and keyboard-safe at desktop · light (3.4s)
+  ✓  20 preview-check/lifecycle.preview.ts:320:5 › reachable, readable and keyboard-safe at desktop · dark (3.6s)
+  ✓  21 preview-check/lifecycle.preview.ts:404:1 › data saved before RUVIA-005C: loads unchanged, samples removable, the old goal is kept and the reason given (526ms)
+
+  21 passed (1.1m)
+
+Running 2 tests using 1 worker
+
+  ✓  1 preview-check/lifecycle.preview.ts:377:3 › connection lost before a screen was downloaded › the workspace itself cannot load: a plain explanation with Try again (824ms)
+  ✓  2 preview-check/lifecycle.preview.ts:391:3 › connection lost before a screen was downloaded › only the screens cannot load: navigation stays usable around the explanation (770ms)
+
+  2 passed (2.3s)
