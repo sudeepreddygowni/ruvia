@@ -17,6 +17,8 @@ HOMEP=$HOME; ACCT=$(whoami)
 git clone -q --no-local "$SRC" "$DEST"
 cd "$DEST"
 git remote remove origin
+# A fresh checkout can look modified to filter-branch when files share the index's timestamp (racy git).
+git update-index -q --refresh || true
 export NOREPLY NEW_NAME=${NEW_NAME:-} HOMEP ACCT
 export FILTER_BRANCH_SQUELCH_WARNING=1
 git filter-branch -f \
