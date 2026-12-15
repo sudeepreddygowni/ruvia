@@ -14,10 +14,13 @@ SRC=${1:?original repo}; DEST=${2:?new release dir}; : ${NOREPLY:?set NOREPLY}
 [[ "$NOREPLY" == *@users.noreply.github.com ]] || { echo "NOREPLY must be a GitHub noreply address"; exit 1; }
 [ -e "$DEST" ] && { echo "$DEST exists; choose a new directory"; exit 1; }
 HOMEP=$HOME; ACCT=$(whoami)
-git clone -q --no-local "$SRC" "$DEST"
-cd "$DEST"
+# The rewrite runs in a temporary folder: in an iCloud-synced folder (e.g. ~/Documents with "Desktop & Documents"
+# on) the file provider touches freshly written files, and filter-branch then refuses ("unstaged changes").
+SRC=$(cd "$SRC" && pwd); DEST=${DEST:A}
+WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
+git clone -q --no-local "$SRC" "$WORK/repo"
+cd "$WORK/repo"
 git remote remove origin
-# A fresh checkout can look modified to filter-branch when files share the index's timestamp (racy git).
 git update-index -q --refresh || true
 export NOREPLY NEW_NAME=${NEW_NAME:-} HOMEP ACCT
 export FILTER_BRANCH_SQUELCH_WARNING=1
@@ -37,4 +40,6 @@ git gc -q --prune=now --aggressive
 git config user.email "$NOREPLY"
 [ -n "${NEW_NAME:-}" ] && git config user.name "$NEW_NAME"
 git checkout -q -f main
-echo "release clone ready: $(git rev-list --count HEAD) commits, HEAD $(git rev-parse --short HEAD)"
+cd /
+mv "$WORK/repo" "$DEST"
+echo "release clone ready: $(git -C "$DEST" rev-list --count HEAD) commits, HEAD $(git -C "$DEST" rev-parse --short HEAD)"

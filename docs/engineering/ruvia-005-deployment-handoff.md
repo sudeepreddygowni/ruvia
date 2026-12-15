@@ -50,6 +50,8 @@ What the script does (on a fresh `--no-local` clone; the original is never touch
   (copies with SHA-256 sums are in `~/Documents/RUVIA-private/archive/design-exports/`);
 - keeps every commit (no pruning), their order, timestamps, messages and Co-Authored-By trailers;
 - deletes the pre-rewrite refs, expires reflogs, garbage-collects, removes the remote, sets `user.email` **locally**.
+- does the rewrite in a temporary folder and moves the result to the destination at the end, because `~/Documents`
+  on this Mac is synced by iCloud Drive, whose file provider touches new files and makes `filter-branch` refuse.
 
 ## 2. Verify the release clone (must print `RESULT: PASS`)
 
