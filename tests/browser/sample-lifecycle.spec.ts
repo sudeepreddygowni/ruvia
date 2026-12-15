@@ -340,7 +340,14 @@ for (const w of WIDTHS) {
       expect(await horizontalOverflow(page)).toBe(0);
       await shot('02-transactions-labels');
 
+      // Settings: the longer action labels must not squeeze a row's description into a narrow column (found at 320 px).
+      await goTo(page, 'Settings');
+      const row = page.locator('.sr').filter({ hasText: 'Removing takes out only the samples' });
+      expect((await row.locator('p').boundingBox())!.width).toBeGreaterThanOrEqual(Math.min(240, w.viewport.width - 80));
+      await expect(row.getByRole('button', { name: 'Remove sample data' })).toBeVisible();
+      expect(await horizontalOverflow(page)).toBe(0);
       await goTo(page, 'Overview');
+
       // Keyboard only: focus the action, open with Enter, Cancel has initial focus, Tab to the action, Enter.
       await remove.focus();
       await page.keyboard.press('Enter');
