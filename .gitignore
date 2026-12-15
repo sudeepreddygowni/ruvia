@@ -12,3 +12,10 @@ blob-report/
 
 # Local editor / assistant tooling (not part of the product)
 .claude/
+
+# Design export and source archive kept in the owner's private archive, not in the public release (RUVIA-004)
+/RUVIA - Workspace (V2, working app).html
+/ruvia-v2.1-source.zip
+
+# Vercel CLI project link (created by `vercel link`; local only)
+.vercel/

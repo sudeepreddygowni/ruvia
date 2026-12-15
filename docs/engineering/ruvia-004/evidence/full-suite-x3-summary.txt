@@ -1,0 +1,9 @@
+=== RUN 1 22:08:43
+  ✘  46 tests/browser/landing.spec.ts:193:1 › product showcase shows the real workspace capture for each theme (1.5s)
+    Error: locator.scrollIntoViewIfNeeded: Frame has been detached.
+  1 failed
+  87 passed (1.9m)
+=== RUN 2 22:10:40
+  88 passed (2.7m)
+=== RUN 3 22:13:26
+  88 passed (2.2m)

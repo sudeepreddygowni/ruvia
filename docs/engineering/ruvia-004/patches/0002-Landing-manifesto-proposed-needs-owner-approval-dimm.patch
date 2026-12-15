@@ -1,0 +1,60 @@
+From e184e642f6bc70f2943cf7cd3e02bd8b4682156f Mon Sep 17 00:00:00 2001
+From: RUVIA-004 verification <verify@localhost>
+Date: Tue, 15 Dec 2026 08:03:29 +0530
+Subject: [PATCH 2/2] Landing manifesto (proposed, needs owner approval):
+ dimmed words at 0.46 for 3:1
+
+The V2.1 reveal starts every word at 0.16 opacity: 1.41:1 (light) and
+1.49:1 (dark), below WCAG 1.4.3 for large text. Raising the floor to
+0.46 gives 3.13:1 and 4.37:1. The reveal curve, timing and end state
+are unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ src/features/landing/ProblemManifesto.tsx | 4 ++--
+ src/features/landing/landingModel.ts      | 6 +++++-
+ 2 files changed, 7 insertions(+), 3 deletions(-)
+
+diff --git a/src/features/landing/ProblemManifesto.tsx b/src/features/landing/ProblemManifesto.tsx
+index ffc6eb5..851b0c9 100644
+--- a/src/features/landing/ProblemManifesto.tsx
++++ b/src/features/landing/ProblemManifesto.tsx
+@@ -1,6 +1,6 @@
+ import { useEffect, useRef, useState } from 'react';
+ import { useReducedMotion } from '../../hooks/useReducedMotion';
+-import { MF, manifestoProgress, weekDaysShown, weekModel, wordOpacity } from './landingModel';
++import { MF, MF_DIM, manifestoProgress, weekDaysShown, weekModel, wordOpacity } from './landingModel';
+ 
+ const WORDS = MF.split(' ');
+ 
+@@ -19,7 +19,7 @@ export function ProblemManifesto() {
+     if (reduced) return;
+     const mf = mfRef.current, wk = wkRef.current;
+     const words = mf ? Array.from(mf.querySelectorAll<HTMLElement>('.w')) : [];
+-    words.forEach((w) => { w.style.opacity = '.16'; });
++    words.forEach((w) => { w.style.opacity = String(MF_DIM); });
+     let frame = 0;
+     const update = () => {
+       frame = 0;
+diff --git a/src/features/landing/landingModel.ts b/src/features/landing/landingModel.ts
+index aaa8d8b..f8766c4 100644
+--- a/src/features/landing/landingModel.ts
++++ b/src/features/landing/landingModel.ts
+@@ -47,9 +47,13 @@ export function weekModel(shownDays: number) {
+ export function manifestoProgress(top: number, height: number, vh: number): number {
+   return Math.min(1, Math.max(0, (vh * 0.85 - top) / (vh * 0.55 + height)));
+ }
++// RUVIA-004 (proposed, for owner approval): dimmed words start at 0.46 instead of V2.1's 0.16, so even an unlit
++// word has at least 3:1 contrast in both themes (WCAG 1.4.3 large text: the manifesto is 32 px or more, weight 500).
++// Light: 3.13:1, dark: 4.37:1 (measured in Chrome). The reveal itself is unchanged: same curve, same timing, ending at full opacity.
++export const MF_DIM = 0.46;
+ export function wordOpacity(p: number, i: number, n: number): string {
+   const t = (p * 1.15 * n - i) / 4;
+-  return (0.16 + 0.84 * Math.min(1, Math.max(0, t))).toFixed(2);
++  return (MF_DIM + (1 - MF_DIM) * Math.min(1, Math.max(0, t))).toFixed(2);
+ }
+ /** How many days of the week chart are filled in for the chart's position on screen. */
+ export function weekDaysShown(top: number, vh: number): number {
+-- 
+2.53.0
+

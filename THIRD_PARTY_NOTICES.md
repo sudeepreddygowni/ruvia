@@ -51,13 +51,17 @@ relies on it by analogy: Lightfall is part of the RUVIA website and is not offer
 
 **Copies in the repository.** Besides the shipped copy, the port also appears in:
 - `reference/approved-v2.1/ruvia-v2-source/src/lightfall.js`, with `LIGHTFALL-LICENSE.md` beside it
-- `ruvia-v2.1-source.zip`, which contains the same reference source and its licence
+- `ruvia-v2.1-source.zip` (development repository only), which contains the same reference source and its licence
 
-Both are part of RUVIA's own design source, not a component package. The ZIP duplicates `reference/`, and the
-RUVIA-003 report recommends moving it to a private archive (owner decision).
+Both are part of RUVIA's own design source, not a component package. The ZIP duplicates `reference/`. With the
+owner's authorisation (RUVIA-004), the ZIP and the design export `RUVIA - Workspace (V2, working app).html` are kept
+in the owner's private archive and are not part of the public release repository, so there the only copies are the
+shipped one and the `reference/` one, each with its licence.
 
 **Remaining uncertainty.** The clarification is a maintainer's forum answer about a similar case, not a licence
-amendment, and the licence does not define "redistribute". This is engineering research, not legal advice. If the
+amendment, and the licence does not define "redistribute". A later reply in the same discussion, from a community
+member rather than the maintainer, also advises caution and legal review. This is engineering research, not legal
+advice. If the
 owner needs certainty for a commercial or high-stakes release, ask the maintainer about RUVIA specifically or get
 legal advice.
 

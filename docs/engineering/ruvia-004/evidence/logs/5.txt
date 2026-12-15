@@ -1,0 +1,30 @@
+
+> ruvia@0.3.0 test:reference
+> node reference/approved-v2.1/ruvia-v2-source/tests/finance-engine.test.js && node reference/approved-v2.1/ruvia-v2-source/tests/journey.test.js
+
+ok sample sums
+ok journey
+ok goal edges
+ok validation
+ok weekly
+ok format
+ok filter
+ok csv import
+ok backup
+9 passed
+PASS empty ledger state
+PASS add ₹500 income
+PASS validation keeps form
+PASS add ₹100 food expense
+PASS edit expense to ₹150
+PASS search + category/date filter
+PASS delete with confirm + undo
+PASS goal + daily requirement
+PASS simulator does not touch ledger
+PASS sample data figures
+PASS csv import
+PASS persist across reload
+PASS corrupt data detected
+PASS storage unavailable never fakes save
+PASS theme toggle persists
+15 journey steps passed
