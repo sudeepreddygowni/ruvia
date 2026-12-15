@@ -47,9 +47,13 @@ export function weekModel(shownDays: number) {
 export function manifestoProgress(top: number, height: number, vh: number): number {
   return Math.min(1, Math.max(0, (vh * 0.85 - top) / (vh * 0.55 + height)));
 }
+// RUVIA-004 (proposed, for owner approval): dimmed words start at 0.46 instead of V2.1's 0.16, so even an unlit
+// word has at least 3:1 contrast in both themes (WCAG 1.4.3 large text: the manifesto is 32 px or more, weight 500).
+// Light: 3.13:1, dark: 4.37:1 (measured in Chrome). The reveal itself is unchanged: same curve, same timing, ending at full opacity.
+export const MF_DIM = 0.46;
 export function wordOpacity(p: number, i: number, n: number): string {
   const t = (p * 1.15 * n - i) / 4;
-  return (0.16 + 0.84 * Math.min(1, Math.max(0, t))).toFixed(2);
+  return (MF_DIM + (1 - MF_DIM) * Math.min(1, Math.max(0, t))).toFixed(2);
 }
 /** How many days of the week chart are filled in for the chart's position on screen. */
 export function weekDaysShown(top: number, vh: number): number {

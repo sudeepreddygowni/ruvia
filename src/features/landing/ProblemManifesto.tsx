@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
-import { MF, manifestoProgress, weekDaysShown, weekModel, wordOpacity } from './landingModel';
+import { MF, MF_DIM, manifestoProgress, weekDaysShown, weekModel, wordOpacity } from './landingModel';
 
 const WORDS = MF.split(' ');
 
@@ -19,7 +19,7 @@ export function ProblemManifesto() {
     if (reduced) return;
     const mf = mfRef.current, wk = wkRef.current;
     const words = mf ? Array.from(mf.querySelectorAll<HTMLElement>('.w')) : [];
-    words.forEach((w) => { w.style.opacity = '.16'; });
+    words.forEach((w) => { w.style.opacity = String(MF_DIM); });
     let frame = 0;
     const update = () => {
       frame = 0;
