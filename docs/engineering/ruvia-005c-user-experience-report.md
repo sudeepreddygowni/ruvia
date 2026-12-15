@@ -103,7 +103,7 @@ for the cross-browser run). Findings link to §8.
 | C. Returning student | Own records + goal → load samples → remove | D1 (goal lost when personalised). With an untouched user goal it was kept already. Fixed. |
 | D. Frequent mistakes | Edit / delete / undo, cancel dialogs | D4 (edited sample silently removed), D6 (stale Undo). Cancel changes nothing (tested). |
 | E. Weeks of mixed data | Samples + many own records → find own records, export | D7 (phone list had no SAMPLE label), D8 (CSV mixed samples), mixed state unclear (D3). Fixed. |
-| F. Low-end phone | 320 × 568 | D11 (Settings rows squeezed), D13 (drawer actions off-screen after the new note). Fixed. Toast over sheet: L1. |
+| F. Low-end phone | 320 × 568 | D11 (Settings rows squeezed), D13 (drawer actions off-screen after the new note). Fixed. Toast over sheet: L1, fixed in 005D. |
 | G. Keyboard only | Tab/Enter through removal | D12 (focus lost on `<body>` after removal). Fixed. Safari Tab behaviour: L2. |
 | H. Backup recovery | Mixed backup → delete all → restore → remove | D2 (ownership would be lost on reload/restore). Fixed; restore keeps every owner. |
 | I. Judge, no instructions | Landing → workspace, poke around offline | D14 (blank page when a screen's code can't be downloaded). Fixed. Notice and header chip make sample state obvious. |
@@ -203,8 +203,12 @@ changes (§5); the parity test checks every V2.1 sample value unchanged plus the
 
 ## 13. Limitations (investigated, not changed)
 
-- **L1 (P3)** On small phones a toast from the previous action can sit over the bottom of a dialog for up to 6 s
-  (dismissible; never covers the focused control). Pre-existing placement; changing it is a layout change.
+- **L1 — resolved in RUVIA-005D.** On phones a message from the previous action (for example "added", or "deleted" with
+  Undo) sat above the bottom sheet and covered its fields (Category, Note) and the confirmation's buttons for up to 6 s,
+  measured at 320, 390 and 430 px. Correction: while a dialog or drawer is open the message sits behind the dialog's
+  backdrop and its timer waits; when the dialog closes it returns in front with its full time and Undo. Same look, same
+  `role="status"` announcement, no new library; desktop unchanged. Regression: `tests/browser/toast-dialogs.spec.ts`
+  (fails without the correction, naming the covered fields). Evidence: `ruvia-005c/after/05-dialog-with-message-*.png`.
 - **L2** Safari moves Tab through fields and links only by default; Option+Tab reaches buttons. Platform behaviour; the
   WebKit test uses Option+Tab.
 - **L3** Old goals that look like sample goals are kept as the user's (conservative by design, §5).

@@ -16,9 +16,14 @@ interface ToastProps {
   onDismiss: () => void;
   /** V2.1: 6 s for confirmations, 9 s for warnings. */
   duration?: number;
+  /**
+   * RUVIA-005D: a dialog or drawer is open. The message waits (its timer restarts when the dialog closes, so Undo is
+   * still there) and, on phones, sits behind the dialog's backdrop instead of over the sheet's fields and buttons.
+   */
+  behindModal?: boolean;
 }
 
-export function Toast({ toast, onDismiss, duration }: ToastProps) {
+export function Toast({ toast, onDismiss, duration, behindModal }: ToastProps) {
   const ref = useRef<HTMLDivElement>(null);
   const dismiss = useRef(onDismiss);
   useEffect(() => { dismiss.current = onDismiss; });
@@ -51,12 +56,12 @@ export function Toast({ toast, onDismiss, duration }: ToastProps) {
     };
   }, [toast.id]);
   useEffect(() => {
-    if (hold) return;
+    if (hold || behindModal) return;
     const t = window.setTimeout(() => dismiss.current(), duration ?? (toast.kind === 'warn' ? 9000 : 6000));
     return () => window.clearTimeout(t);
-  }, [toast.id, toast.kind, duration, hold]);
+  }, [toast.id, toast.kind, duration, hold, behindModal]);
   return (
-    <div className={'toast' + (toast.kind === 'warn' ? ' warn' : '')} role="status" ref={ref}
+    <div className={'toast' + (toast.kind === 'warn' ? ' warn' : '') + (behindModal ? ' behind-modal' : '')} role="status" ref={ref}
       onFocus={() => { if (autoFocused.current) autoFocused.current = false; else setHold(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHold(false); }}>
       <span>{toast.msg}</span>
       {toast.undo && <button ref={undoRef} onClick={toast.undo}>Undo</button>}

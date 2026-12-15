@@ -117,7 +117,7 @@ export function WorkspaceUIProvider({ children }: { children: ReactNode }) {
       {modal?.kind === 'confirm' && <ConfirmDialog text={modal.text} go={modal.go} />}
       {modal?.kind === 'goal' && <GoalDialog editing={modal.editing} initial={modal.form} />}
       {modal?.kind === 'help' && <HelpDialog />}
-      {toast && <Toast toast={toast} onDismiss={ui.hideToast} />}
+      {toast && <Toast toast={toast} onDismiss={ui.hideToast} behindModal={modal !== null} />}
     </WorkspaceUIContext.Provider>
   );
 }

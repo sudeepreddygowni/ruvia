@@ -43,3 +43,12 @@
    (desktop) look exactly as before: the description still fills the line and the button stays on the right. */
 :where(.rv) .sr{flex-wrap:wrap}
 :where(.rv) .sr > div:first-child{flex:1 1 200px;min-width:0}
+
+/* RUVIA-005D · Messages and dialogs on phones. On a phone a dialog is a bottom sheet and the message sits 70px above
+   the screen's bottom edge, on top of everything, so a message from the previous action (e.g. "added", or "deleted"
+   with Undo) covered the sheet's fields and buttons for up to 6 s. While a dialog or drawer is open the message now
+   sits just behind the dialog's backdrop (scrim z-index 55) and waits; it comes back in front, with its full time and
+   Undo, when the dialog closes. Same look; desktop unchanged (there the centred dialog does not reach it). */
+@container rv (max-width: 760px){
+  :where(.rv) .toast.behind-modal{z-index:50}
+}
