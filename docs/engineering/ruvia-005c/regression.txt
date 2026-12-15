@@ -1,0 +1,56 @@
+RUVIA regression — 2026-12-15 14:33 IST — commit 483b9ad, tree changes 0
+node v26.13.1, npm 11.20.0, node_modules before npm ci: absent
+
+===== npm ci
+found 0 vulnerabilities
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   fsevents@2.3.3 (install: (install scripts present))
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+exit: 0   (1 s)
+
+===== npm run typecheck
+exit: 0   (4 s)
+
+===== npm run lint
+exit: 0   (3 s)
+
+===== npm test
+ Test Files  10 passed (10)
+      Tests  140 passed (140)
+exit: 0   (10 s)
+
+===== npm run test:reference
+> node reference/approved-v2.1/ruvia-v2-source/tests/finance-engine.test.js && node reference/approved-v2.1/ruvia-v2-source/tests/journey.test.js
+ok journey
+9 passed
+15 journey steps passed
+exit: 0   (10 s)
+
+===== npm run build
+dist/index.html                             2.21 kB │ gzip:   1.05 kB
+dist/assets/index-BhBVDAgP.css             46.26 kB │ gzip:   8.11 kB
+dist/assets/workspaceUi-C_TnaPzk.js        21.40 kB │ gzip:   8.33 kB
+dist/assets/WorkspaceLayout-tHdvxA0E.js    22.17 kB │ gzip:   7.00 kB
+dist/assets/LandingPage--IuC9Cuc.js        40.04 kB │ gzip:  13.67 kB
+dist/assets/WorkspaceScreens-C0vdIp4n.js   46.60 kB │ gzip:  11.48 kB
+dist/assets/index-DIqXImJs.js             418.72 kB │ gzip: 138.72 kB
+exit: 0   (4 s)
+
+===== node scripts/extract-css.mjs --check
+exit: 0   (0 s)
+
+===== npm run test:e2e
+  111 passed (2.6m)
+exit: 0   (157 s)
+
+===== npm run test:cross
+  96 passed (2.4m)
+exit: 0   (145 s)
+
+===== npm audit
+found 0 vulnerabilities
+exit: 0   (1 s)
+
+test-results folders: cross-2026-12-15T09-06-24-299Z e2e-2026-12-15T09-03-46-692Z 
+git status after: 0 changes
