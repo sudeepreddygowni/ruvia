@@ -1,0 +1,56 @@
+RUVIA regression — 2026-12-15 17:47 IST — commit 2ad0ac3, tree changes 0
+node v26.13.1, npm 11.20.0, node_modules before npm ci: absent
+
+===== npm ci
+found 0 vulnerabilities
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   fsevents@2.3.3 (install: (install scripts present))
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+exit: 0   (1 s)
+
+===== npm run typecheck
+exit: 0   (4 s)
+
+===== npm run lint
+exit: 0   (3 s)
+
+===== npm test
+ Test Files  11 passed (11)
+      Tests  162 passed (162)
+exit: 0   (11 s)
+
+===== npm run test:reference
+> node reference/approved-v2.1/ruvia-v2-source/tests/finance-engine.test.js && node reference/approved-v2.1/ruvia-v2-source/tests/journey.test.js
+ok journey
+9 passed
+15 journey steps passed
+exit: 0   (9 s)
+
+===== npm run build
+dist/index.html                             2.20 kB │ gzip:   1.05 kB
+dist/assets/index-CAJ7iYkY.css             50.85 kB │ gzip:   8.80 kB
+dist/assets/Form-HhRa6DJD.js               23.61 kB │ gzip:   9.00 kB
+dist/assets/WorkspaceLayout-CAxEnwfU.js    26.81 kB │ gzip:   8.17 kB
+dist/assets/LandingPage-FbDnFXcp.js        40.04 kB │ gzip:  13.66 kB
+dist/assets/WorkspaceScreens-ZwyA4kzO.js   58.50 kB │ gzip:  15.13 kB
+dist/assets/index-CSGmHMrM.js             426.46 kB │ gzip: 141.38 kB
+exit: 0   (5 s)
+
+===== node scripts/extract-css.mjs --check
+exit: 0   (0 s)
+
+===== npm run test:e2e
+  142 passed (3.9m)
+exit: 0   (233 s)
+
+===== npm run test:cross
+  127 passed (4.3m)
+exit: 0   (257 s)
+
+===== npm audit
+found 0 vulnerabilities
+exit: 0   (1 s)
+
+test-results folders: cross-2026-12-15T12-22-15-730Z e2e-2026-12-15T12-18-22-825Z 
+git status after: 0 changes
