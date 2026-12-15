@@ -26,8 +26,8 @@ export interface LedgerDerived {
 export interface BulkRemoval {
   removed: Transaction[];
   guard: UndoGuard;
-  /** Survives in this tab only: Undo is refused after a backup restore, Delete all or Start fresh here. */
-  epoch: number;
+  /** RUVIA-005F: the saved reset marker of the ledger the records were removed from; Undo requires it unchanged. */
+  marker: string;
   result: CommitResult;
 }
 
@@ -40,7 +40,8 @@ export interface LedgerState extends LedgerSnapshot {
   addTx: (form: TxFormState) => TxResult;
   /** keepAsOwn: also make a sample record the user's own in the same save (explicit choice in the edit dialog). */
   updateTx: (id: string, form: TxFormState, opts?: { keepAsOwn?: boolean }) => TxResult;
-  deleteTx: (id: string) => { deleted: Transaction | null; result: CommitResult };
+  /** `marker`: the ledger's reset marker after the deletion, for undoDelete (RUVIA-005F). */
+  deleteTx: (id: string) => { deleted: Transaction | null; result: CommitResult; marker: string };
   restoreTx: (tx: Transaction) => CommitResult;
   /** goal: the goal as saved (its source says whether an edit made a sample goal the user's own). */
   saveGoal: (form: GoalFormState, editing: boolean) => { ok: true; result: CommitResult; goal: Goal | null } | { ok: false; errors: GoalErrors };
@@ -52,7 +53,7 @@ export interface LedgerState extends LedgerSnapshot {
   /** "Keep as my own transaction" for a sample record. Null when it no longer exists or is not a sample. */
   keepAsOwn: (id: string) => CommitResult | null;
   /** Undo of a deletion that will not bring back a sample after sample data was removed (see undoDelete). */
-  undoDelete: (tx: Transaction, sampleDataLeftAfterDelete: boolean) => { result: CommitResult; restored: boolean };
+  undoDelete: (tx: Transaction, sampleDataLeftAfterDelete: boolean, marker?: string) => { result: CommitResult; restored: boolean; stale: boolean };
   /** RUVIA-005E: `name` (the file name) labels the import so it can be listed and removed later. */
   importRows: (rows: ImportRow[], name?: string) => { added: number; skipped: number; result: CommitResult };
   /** RUVIA-005E: removes exactly these records (ids that are gone already are ignored). */
@@ -62,7 +63,7 @@ export interface LedgerState extends LedgerSnapshot {
   /** RUVIA-005E: removes one CSV import's records, except `keep`. */
   removeBatch: (batchId: string, keep?: string[]) => BulkRemoval;
   /** RUVIA-005E: Undo of any of the three above. */
-  restoreMany: (removal: Pick<BulkRemoval, 'removed' | 'guard' | 'epoch'>, goal?: Goal | null) => Omit<RestoreResult, 'ledger'> & { result: CommitResult | null; stale: boolean };
+  restoreMany: (removal: Pick<BulkRemoval, 'removed' | 'guard' | 'marker'>, goal?: Goal | null) => Omit<RestoreResult, 'ledger'> & { result: CommitResult | null; stale: boolean };
   restoreBackup: (txs: Transaction[], goal: Goal | null) => CommitResult;
   clearAll: () => CommitResult;
   /** Replaces unreadable saved data with an empty ledger (explicit user choice). */

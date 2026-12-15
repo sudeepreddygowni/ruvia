@@ -346,6 +346,55 @@ test.describe('desktop only', () => {
     expect((await ledger(a)).transactions).toEqual([]);
   });
 
+  // RUVIA-005F: the defect left in RUVIA-005E. Deleting everything left no surviving records to compare, so a backup
+  // restored in another tab could not be told apart from new entries and Undo merged the old records into it.
+  test('B (RUVIA-005F): delete all in tab A, restore a different backup in tab B, Undo in A is refused', async ({ context }) => {
+    const a = await context.newPage();
+    await start(a);
+    await importStress(a);
+    await tickFirst(a);
+    await a.getByRole('button', { name: 'Select all 120 transactions' }).click();
+    await a.getByRole('button', { name: 'Delete selected' }).click();
+    await a.getByRole('dialog').getByRole('button', { name: 'Delete 120 transactions' }).click();
+    await expect(toast(a, '120 transactions deleted.')).toBeVisible();
+    await a.getByRole('button', { name: 'Undo' }).focus();
+    const b = await context.newPage();
+    await start(b, '/app/settings');
+    const backup = { app: 'RUVIA', version: 1, exportedAt: '2026-12-10T10:00:00.000Z', goal: null, transactions: [
+      { id: 'bk1', date: '2026-12-08', type: 'income', category: 'Gifts', amountPaise: 75000, note: 'Fictional backup gift', source: 'manual', created: 1 },
+      { id: 'bk2', date: '2026-12-09', type: 'expense', category: 'Travel', amountPaise: 4000, note: 'Fictional backup bus', source: 'manual', created: 2 },
+    ] };
+    await b.locator('input[type=file][accept=".json,application/json"]').setInputFiles({ name: 'other-backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) });
+    await b.getByRole('dialog', { name: 'Restore this backup?' }).getByRole('button', { name: 'Replace and restore' }).click();
+    await expect.poll(async () => (await ledger(b)).transactions.length).toBe(2);
+    const restored = await b.evaluate(() => localStorage.getItem('ruvia.v1'));
+    await a.getByRole('button', { name: 'Undo' }).click();
+    await expect(toast(a, 'Not restored: your records were replaced or cleared after this')).toBeVisible();
+    expect(await a.evaluate(() => localStorage.getItem('ruvia.v1'))).toBe(restored);
+    await expect(a.getByTestId('tx-count')).toHaveText('2 records, newest first'); // tab A shows the backup, nothing merged
+    expect((await ledger(a)).transactions.map((t: Tx) => t.id)).toEqual(['bk1', 'bk2']);
+  });
+
+  test('C (RUVIA-005F): Clear history in another tab makes an earlier Undo restore nothing', async ({ context }) => {
+    const a = await context.newPage();
+    await start(a);
+    await importStress(a);
+    await a.getByRole('button', { name: 'Money out', exact: true }).click();
+    await tickFirst(a);
+    await a.getByRole('button', { name: 'Select all 96 matching' }).click();
+    await a.getByRole('button', { name: 'Delete selected' }).click();
+    await a.getByRole('dialog').getByRole('button', { name: 'Delete 96 transactions' }).click();
+    await a.getByRole('button', { name: 'Undo' }).focus();
+    const b = await context.newPage();
+    await start(b, '/app/settings');
+    await b.getByRole('button', { name: 'Clear history' }).click();
+    await b.getByRole('dialog', { name: 'Clear transaction history?' }).getByRole('button', { name: 'Clear 24 transactions' }).click();
+    await expect.poll(async () => (await ledger(b)).transactions.length).toBe(0);
+    await a.getByRole('button', { name: 'Undo' }).click();
+    await expect(toast(a, 'Not restored: your records were replaced or cleared after this')).toBeVisible();
+    expect((await ledger(a)).transactions).toEqual([]);
+  });
+
   test('Clear transaction history: goal choice, theme kept, Undo', async ({ page }) => {
     await start(page);
     await setGoal(page, 'Fictional guitar');

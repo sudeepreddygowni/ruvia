@@ -71,8 +71,8 @@ export function WorkspaceUIProvider({ children }: { children: ReactNode }) {
         // Undo puts back only this record, into the ledger as it is when Undo is pressed; a sample record is not
         // brought back if sample data has been removed since (RUVIA-005C, also across tabs).
         notify('Transaction deleted. Every total was recalculated.', r.result, () => {
-          const u = L.current.undoDelete(deleted, left);
-          notify(u.restored ? 'Transaction restored.' : 'Not restored: sample data was removed after this sample record was deleted.', u.restored ? u.result : undefined);
+          const u = L.current.undoDelete(deleted, left, r.marker);
+          notify(u.stale ? restoredMessage({ restored: 0, present: 0, skippedSamples: 0, goalRestored: false, refused: true }) : u.restored ? 'Transaction restored.' : 'Not restored: sample data was removed after this sample record was deleted.', u.restored ? u.result : undefined);
         });
       }),
       openGoalNew: () => setModal({ kind: 'goal', editing: false, form: { name: '', target: '', date: addDays(L.current.today, 30) } }),

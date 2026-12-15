@@ -85,6 +85,7 @@ export function savedMessage(msg: string, result?: CommitResult): { msg: string;
     unavailable: ' Not saved: browser storage is unavailable, so this change lasts only for this visit.',
     failed: ' Not saved: this browser refused to store it (storage may be full), so this change lasts only for this visit. Download a backup in Settings to keep it.',
     corrupt: ' Not saved: the unreadable saved data is kept until you choose what to do with it above.',
+    stale: ' Not saved: your records were replaced or cleared after this, so nothing was changed.',
   }[result.reason];
   return { msg: msg + why, kind: 'warn' };
 }

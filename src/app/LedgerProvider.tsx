@@ -1,11 +1,11 @@
 // Connects the LedgerStore (src/lib/ledger/ledgerStore.ts) to React. All workspace screens read the same
 // snapshot through useLedger(); totals, chart values, goal progress and alerts are recalculated from it on
 // every change, so an add, edit or delete shows everywhere at once without a reload.
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { LedgerContext, type LedgerState } from '../hooks/useLedger';
 import { today as localToday } from '../lib/dates/dates';
 import { goalState, sortTx, summary, weekly } from '../lib/finance/ledger';
-import { LedgerStore } from '../lib/ledger/ledgerStore';
+import { LedgerStore, type CommitOptions } from '../lib/ledger/ledgerStore';
 import {
   addSamples, addTransaction, batchList, clearHistory, deleteMany, deleteTransaction, importRows, isSampleGoal, keepAsOwn, removeBatch,
   removeGoal, removeSamples, restoreMany, restoreTransaction, sampleCount, samplePlan, setGoal, undoDelete, updateTransaction, validateGoal,
@@ -57,10 +57,9 @@ export function LedgerProvider({ children, store: given }: { children: ReactNode
   }, [snap.txs, snap.goal, today]);
 
   // Operations read today's date at call time, so a form saved just after midnight uses the new date.
-  const run = useCallback((op: (l: Ledger) => Ledger, opts?: { overwriteCorrupt?: boolean }) => store.commit(op, opts), [store]);
-  // RUVIA-005E: whole-ledger replacements in this tab (backup restore, Delete all, Start fresh, Clear history). A bulk
-  // Undo from before one of them is refused. (Across tabs, restoreMany detects a replaced ledger by its survivors.)
-  const epoch = useRef(0);
+  const run = useCallback((op: (l: Ledger) => Ledger, opts?: CommitOptions) => store.commit(op, opts), [store]);
+  // RUVIA-005F: whole-ledger replacements (backup restore, Delete all, Start fresh, Clear history) save a new reset
+  // marker; every Undo carries the marker of the ledger it was made in and is refused, in any tab, once it changed.
 
   const ops = useMemo(() => ({
     addTx: (form: Parameters<LedgerState['addTx']>[0]) => {
@@ -88,13 +87,13 @@ export function LedgerProvider({ children, store: given }: { children: ReactNode
     deleteTx: (id: string) => {
       let deleted = null as ReturnType<typeof deleteTransaction>['deleted'];
       const result = run((l) => { const r = deleteTransaction(l, id); deleted = r.deleted; return r.ledger; });
-      return { deleted, result };
+      return { deleted, result, marker: store.resetMarker() };
     },
     restoreTx: (tx: Parameters<LedgerState['restoreTx']>[0]) => run((l) => restoreTransaction(l, tx)),
-    undoDelete: (tx: Parameters<LedgerState['undoDelete']>[0], left: boolean) => {
+    undoDelete: (tx: Parameters<LedgerState['undoDelete']>[0], left: boolean, marker?: string) => {
       let restored = false;
-      const result = run((l) => { const r = undoDelete(l, tx, left); restored = r.restored; return r.ledger; });
-      return { result, restored };
+      const result = run((l) => { const r = undoDelete(l, tx, left); restored = r.restored; return r.ledger; }, marker === undefined ? undefined : { expectMarker: marker });
+      return { result, restored, stale: !result.saved && result.reason === 'stale' };
     },
     keepAsOwn: (id: string) => {
       if (!keepAsOwn(store.getSnapshot(), id)) return null;
@@ -129,30 +128,30 @@ export function LedgerProvider({ children, store: given }: { children: ReactNode
     deleteMany: (ids: string[]) => {
       let removed: Transaction[] = [], guard: UndoGuard = { survivors: [], sampleLeft: false };
       const result = run((l) => { const r = deleteMany(l, ids); removed = r.removed; guard = r.guard; return r.ledger; });
-      return { removed, guard, epoch: epoch.current, result };
+      return { removed, guard, marker: store.resetMarker(), result };
     },
     clearHistory: (ids: string[], removeGoalToo: boolean) => {
       let removed: Transaction[] = [], guard: UndoGuard = { survivors: [], sampleLeft: false }, goalRemoved: Goal | null = null, kept = 0;
-      const result = run((l) => { const r = clearHistory(l, ids, removeGoalToo); removed = r.removed; guard = r.guard; goalRemoved = r.goalRemoved; kept = r.kept; return r.ledger; });
-      epoch.current++;
-      return { removed, guard, epoch: epoch.current, result, goalRemoved, kept };
+      const result = run((l) => { const r = clearHistory(l, ids, removeGoalToo); removed = r.removed; guard = r.guard; goalRemoved = r.goalRemoved; kept = r.kept; return r.ledger; }, { reset: true });
+      return { removed, guard, marker: store.resetMarker(), result, goalRemoved, kept };
     },
     removeBatch: (batchId: string, keep: string[] = []) => {
       let removed: Transaction[] = [], guard: UndoGuard = { survivors: [], sampleLeft: false };
       const result = run((l) => { const r = removeBatch(l, batchId, keep); removed = r.removed; guard = r.guard; return r.ledger; });
-      return { removed, guard, epoch: epoch.current, result };
+      return { removed, guard, marker: store.resetMarker(), result };
     },
-    restoreMany: (removal: { removed: Transaction[]; guard: UndoGuard; epoch: number }, goal: Goal | null = null) => {
+    restoreMany: (removal: { removed: Transaction[]; guard: UndoGuard; marker: string }, goal: Goal | null = null) => {
       const none = { restored: 0, present: 0, skippedSamples: 0, goalRestored: false, refused: false, result: null };
-      if (removal.epoch !== epoch.current) return { ...none, stale: true };
       let out = { ...none } as Omit<ReturnType<typeof restoreMany>, 'ledger'>;
       let changed = false;
-      const result = run((l) => { const r = restoreMany(l, removal.removed, removal.guard, goal); const { ledger: next, ...rest } = r; out = rest; changed = next !== l; return next; });
+      // Checked against the newest saved ledger and marker at the moment of restoring (LedgerStore.commit).
+      const result = run((l) => { const r = restoreMany(l, removal.removed, removal.guard, goal); const { ledger: next, ...rest } = r; out = rest; changed = next !== l; return next; }, { expectMarker: removal.marker });
+      if (!result.saved && result.reason === 'stale') return { ...none, stale: true };
       return { ...out, result: changed ? result : null, stale: false };
     },
-    restoreBackup: (txs: Parameters<LedgerState['restoreBackup']>[0], goal: Parameters<LedgerState['restoreBackup']>[1]) => { epoch.current++; return run(() => ({ txs, goal })); },
-    clearAll: () => { epoch.current++; return run(() => ({ txs: [], goal: null })); },
-    startFresh: () => { epoch.current++; return run(() => ({ txs: [], goal: null }), { overwriteCorrupt: true }); },
+    restoreBackup: (txs: Parameters<LedgerState['restoreBackup']>[0], goal: Parameters<LedgerState['restoreBackup']>[1]) => run(() => ({ txs, goal }), { reset: true }),
+    clearAll: () => run(() => ({ txs: [], goal: null }), { reset: true }),
+    startFresh: () => run(() => ({ txs: [], goal: null }), { overwriteCorrupt: true, reset: true }),
   }), [store, run]);
 
   const value: LedgerState = useMemo(() => ({ ...snap, today, derived, ...ops }), [snap, today, derived, ops]);

@@ -1,0 +1,16 @@
+RUVIA-005F · Undo-safety tests with the reset-marker check switched off (scratch copy only; the shipped code has the check).
+
+Unit (tests/unit/undo-safety.test.ts):
+     × with the reset marker the Undo is refused and the restored backup stays exactly as restored
+     × B: delete all in tab A, restore a different backup in tab B, Undo in A → refused, backup unchanged
+     × C: delete some in tab A, Clear history (goal kept) in tab B, Undo in A → nothing deleted comes back
+     × C: delete some in tab A, Delete all data in tab B, Undo in A → nothing deleted comes back
+     × the same tab: a backup restore after a deletion makes that deletion’s Undo stale
+     × single-record Undo is protected the same way
+     × a refused write is reported and never claimed; a replacement that could not be saved still voids older Undos here
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  7 failed | 7 passed (14)
+
+Browser (bulk-management.spec.ts › B (RUVIA-005F), Chrome): 1 failed — the refusal message never appeared; tab A showed "122 records, newest first" (120 deleted records merged into the 2-record backup).
+
+With the check: 14/14 unit and 26/26 bulk-management browser tests pass.

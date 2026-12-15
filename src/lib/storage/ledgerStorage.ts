@@ -17,6 +17,25 @@ import type { Goal, LedgerFile, Transaction } from '../../types/ledger';
 import { validateBackup } from './backup';
 
 export const LEDGER_KEY = 'ruvia.v1';
+/**
+ * RUVIA-005F: the ledger's reset marker. It changes only when the whole ledger is replaced or emptied (backup
+ * restore, Clear history, Delete all, Start fresh), never on ordinary additions, edits or deletions. An Undo
+ * remembers the marker of the ledger it was made in and is refused if the marker has changed since, in any tab.
+ * Kept beside `ruvia.v1` (whose format is unchanged), never part of a backup, and absent ("") for data saved
+ * before RUVIA-005F, which therefore loads and undoes exactly as before.
+ */
+export const RESET_KEY = 'ruvia.v1.reset';
+
+/** The saved reset marker ("" when none was ever written), or null when storage cannot be read. */
+export function readResetMarker(storage: StorageLike | null): string | null {
+  if (!storage) return null;
+  try { return storage.getItem(RESET_KEY) || ''; } catch { return null; }
+}
+
+/** A new marker; time plus randomness, so a later reset never repeats an earlier one. */
+export function newResetMarker(now: number = Date.now()): string {
+  return now.toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+}
 
 export type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
