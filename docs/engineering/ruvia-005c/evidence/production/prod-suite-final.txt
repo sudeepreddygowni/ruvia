@@ -1,0 +1,160 @@
+
+Running 116 tests using 1 worker
+
+  ✓    1 prod-check/browser/a11y.spec.ts:73:3 › axe audit · light (37.7s)
+  ✓    2 prod-check/browser/a11y.spec.ts:73:3 › axe audit · dark (36.0s)
+  ✓    3 prod-check/browser/compat.spec.ts:10:1 › platform features the approved CSS relies on are supported (689ms)
+  ✓    4 prod-check/browser/compat.spec.ts:30:1 › date and amount inputs, keyboard submission and dialog focus (1.4s)
+  ✓    5 prod-check/browser/compat.spec.ts:62:1 › phone sheet and desktop dialog fit inside the visible viewport (1.1s)
+  ✓    6 prod-check/browser/compat.spec.ts:81:1 › CSV export and JSON backup download as files; the backup restores (2.7s)
+  ✓    7 prod-check/browser/compat.spec.ts:107:1 › theme selection applies, persists and reaches the landing page (896ms)
+  ✓    8 prod-check/browser/compat.spec.ts:119:1 › pointer and touch: chart legend, bottom navigation and drawer (929ms)
+  ✓    9 prod-check/browser/fonts.spec.ts:19:1 › amounts: digits from the bundled fonts, only ₹ from the system; no latin-ext download for ₹ (1.0s)
+  ✓   10 prod-check/browser/iaib-f1-f6.spec.ts:14:5 › IAIB F1–F6 · desktop › F1 · add income and expense with a validated entry (1.4s)
+  ✓   11 prod-check/browser/iaib-f1-f6.spec.ts:26:5 › IAIB F1–F6 · desktop › F1 · invalid entries are rejected, values kept, nothing saved (1.0s)
+  ✓   12 prod-check/browser/iaib-f1-f6.spec.ts:58:5 › IAIB F1–F6 · desktop › F2 · history newest first, kept after refresh (2.5s)
+  ✓   13 prod-check/browser/iaib-f1-f6.spec.ts:78:5 › IAIB F1–F6 · desktop › F2 · records survive closing and reopening the browser (2.8s)
+  ✓   14 prod-check/browser/iaib-f1-f6.spec.ts:103:5 › IAIB F1–F6 · desktop › F3 · edit and delete a record, totals and chart follow, undo restores it (6.3s)
+  ✓   15 prod-check/browser/iaib-f1-f6.spec.ts:151:5 › IAIB F1–F6 · desktop › F4 · search, category, type and date filters, clear, empty result (978ms)
+  ✓   16 prod-check/browser/iaib-f1-f6.spec.ts:200:5 › IAIB F1–F6 · desktop › F5 · dashboard totals, category chart and a dated goal with progress (3.1s)
+  ✓   17 prod-check/browser/iaib-f1-f6.spec.ts:227:5 › IAIB F1–F6 · desktop › F6 · smart alerts follow transactions and the goal date (5.0s)
+  ✓   18 prod-check/browser/iaib-f1-f6.spec.ts:14:5 › IAIB F1–F6 · mobile › F1 · add income and expense with a validated entry (1.4s)
+  ✓   19 prod-check/browser/iaib-f1-f6.spec.ts:26:5 › IAIB F1–F6 · mobile › F1 · invalid entries are rejected, values kept, nothing saved (1.1s)
+  ✓   20 prod-check/browser/iaib-f1-f6.spec.ts:58:5 › IAIB F1–F6 · mobile › F2 · history newest first, kept after refresh (2.5s)
+  ✓   21 prod-check/browser/iaib-f1-f6.spec.ts:78:5 › IAIB F1–F6 · mobile › F2 · records survive closing and reopening the browser (3.0s)
+  ✓   22 prod-check/browser/iaib-f1-f6.spec.ts:103:5 › IAIB F1–F6 · mobile › F3 · edit and delete a record, totals and chart follow, undo restores it (6.4s)
+  ✓   23 prod-check/browser/iaib-f1-f6.spec.ts:151:5 › IAIB F1–F6 · mobile › F4 · search, category, type and date filters, clear, empty result (1.1s)
+  ✓   24 prod-check/browser/iaib-f1-f6.spec.ts:200:5 › IAIB F1–F6 · mobile › F5 · dashboard totals, category chart and a dated goal with progress (3.3s)
+  ✓   25 prod-check/browser/iaib-f1-f6.spec.ts:227:5 › IAIB F1–F6 · mobile › F6 · smart alerts follow transactions and the goal date (5.1s)
+  ✓   26 prod-check/browser/keyboard.spec.ts:25:1 › landing: skip link, theme switch and Open RUVIA by keyboard (689ms)
+  ✓   27 prod-check/browser/keyboard.spec.ts:48:3 › workspace by keyboard (desktop): skip, navigate, add, edit, delete + undo, search, filter, goal (1.9s)
+  ✓   28 prod-check/browser/keyboard.spec.ts:48:3 › workspace by keyboard (phone): skip, navigate, add, edit, delete + undo, search, filter, goal (2.0s)
+  ✓   29 prod-check/browser/keyboard.spec.ts:159:1 › capture review, settings and confirmation dialogs by keyboard (1.2s)
+  ✓   30 prod-check/browser/landing.spec.ts:6:3 › landing page › 1–2. loads with the approved headline and no console errors (902ms)
+  ✓   31 prod-check/browser/landing.spec.ts:21:3 › landing page › 3. the actual RUVIA logo files load (symbol in the nav, full logo in the footer) (856ms)
+  ✓   32 prod-check/browser/landing.spec.ts:40:3 › landing page › no production request depends on the design runtime or a CDN (1.5s)
+  ✓   33 prod-check/browser/landing.spec.ts:53:3 › landing page › 7–9. light and dark themes switch in place and persist after refresh (3.3s)
+  ✓   34 prod-check/browser/landing.spec.ts:77:3 › landing page › theme chosen in the workspace applies to the landing page (776ms)
+  ✓   35 prod-check/browser/landing.spec.ts:91:3 › landing page › 10. Record / Understand / Save demo arithmetic (2.1s)
+  ✓   36 prod-check/browser/landing.spec.ts:118:3 › landing page › 11. savings sliders update the displayed values (530ms)
+  ✓   37 prod-check/browser/landing.spec.ts:132:3 › landing page › 12. FAQ expands and collapses (2.0s)
+  ✓   38 prod-check/browser/landing.spec.ts:145:5 › landing page › 13. no horizontal overflow at 390×844 (3.5s)
+  ✓   39 prod-check/browser/landing.spec.ts:145:5 › landing page › 13. no horizontal overflow at 320×568 (3.3s)
+  ✓   40 prod-check/browser/landing.spec.ts:145:5 › landing page › 13. no horizontal overflow at 768×1024 (2.2s)
+  ✓   41 prod-check/browser/landing.spec.ts:164:3 › landing page › 14. reduced motion: no intro animation, content fully visible and usable (606ms)
+  ✓   42 prod-check/browser/landing.spec.ts:180:3 › landing page › 15. without WebGL2 the static fallback shows and the page stays usable (512ms)
+  ✓   43 prod-check/browser/landing.spec.ts:199:1 › product showcase shows the real workspace capture for each theme (1.9s)
+  ✓   44 prod-check/browser/lightfall.spec.ts:8:1 › renders with real WebGL2 and exactly one render loop (4.8s)
+  ✓   45 prod-check/browser/lightfall.spec.ts:32:1 › theme switch updates the same renderer without remounting (3.2s)
+  ✓   46 prod-check/browser/lightfall.spec.ts:46:1 › pauses when the hero is off screen and resumes when it returns (6.0s)
+  ✓   47 prod-check/browser/lightfall.spec.ts:58:1 › route change stops the loop and frees the canvas; returning mounts one fresh renderer (7.6s)
+  ✓   48 prod-check/browser/lightfall.spec.ts:75:1 › canvas never blocks pointer input or text selection (429ms)
+  ✓   49 prod-check/browser/lightfall.spec.ts:90:1 › rapid route changes leave exactly one canvas and one render loop (5.0s)
+  ✓   50 prod-check/browser/lightfall.spec.ts:108:1 › resize: the canvas follows the hero size and keeps one loop (3.2s)
+  ✓   51 prod-check/browser/lightfall.spec.ts:133:1 › WebGL context loss stops drawing without errors; restore brings back one loop on the same canvas (7.3s)
+  ✓   52 prod-check/browser/lightfall.spec.ts:160:1 › hidden tab: no drawing while document.hidden, resumes when visible (simulated visibilitychange) (4.6s)
+  ✓   53 prod-check/browser/lightfall.spec.ts:173:1 › reduced motion: Lightfall draws a still frame and runs no animation loop (2.3s)
+  ✓   54 prod-check/browser/lightfall.spec.ts:183:1 › opening the workspace directly never downloads the landing chunk or starts WebGL (1.1s)
+  ✓   55 prod-check/browser/sample-lifecycle.spec.ts:54:3 › §20 acceptance scenario through the visible UI (desktop) (4.7s)
+  ✘   56 prod-check/browser/sample-lifecycle.spec.ts:54:3 › §20 acceptance scenario through the visible UI (mobile) (24.1s)
+  ✓   57 prod-check/browser/sample-lifecycle.spec.ts:133:3 › sample data in Transactions and Settings › notice, own/sample views that never change totals, and removal from Transactions (2.8s)
+  ✓   58 prod-check/browser/sample-lifecycle.spec.ts:152:3 › sample data in Transactions and Settings › Settings: load, remove, own export, full export and delete all are clearly different (1.4s)
+  ✓   59 prod-check/browser/sample-lifecycle.spec.ts:172:3 › edited samples › an edited sample stays a sample unless kept; "Keep as my own" from the editor and the drawer (3.5s)
+  ✓   60 prod-check/browser/sample-lifecycle.spec.ts:217:3 › CSV, backups, tabs and failures › CSV: "my records" leaves samples out; the full export marks them and they come back unticked (1.7s)
+  ✓   61 prod-check/browser/sample-lifecycle.spec.ts:238:3 › CSV, backups, tabs and failures › backup of mixed data restores with ownership intact; removal afterwards keeps own records and goal (2.8s)
+  ✓   62 prod-check/browser/sample-lifecycle.spec.ts:256:3 › CSV, backups, tabs and failures › two tabs: a record added in another tab after the dialog opened is kept, and the message counts it (1.3s)
+  ✓   63 prod-check/browser/sample-lifecycle.spec.ts:273:3 › CSV, backups, tabs and failures › stale Undo: a sample deleted in one tab is not brought back after another tab removed sample data (2.1s)
+  ✓   64 prod-check/browser/sample-lifecycle.spec.ts:290:3 › CSV, backups, tabs and failures › a refused save during removal is reported, never claimed, and nothing is lost on reload (1.7s)
+  ✓   65 prod-check/browser/sample-lifecycle.spec.ts:320:5 › reachable, readable and keyboard-safe at 320 · light (3.5s)
+  ✓   66 prod-check/browser/sample-lifecycle.spec.ts:320:5 › reachable, readable and keyboard-safe at 320 · dark (3.6s)
+  ✓   67 prod-check/browser/sample-lifecycle.spec.ts:320:5 › reachable, readable and keyboard-safe at 390 · light (3.8s)
+  ✓   68 prod-check/browser/sample-lifecycle.spec.ts:320:5 › reachable, readable and keyboard-safe at 390 · dark (3.7s)
+  ✓   69 prod-check/browser/sample-lifecycle.spec.ts:320:5 › reachable, readable and keyboard-safe at 430 · light (3.4s)
+  ✓   70 prod-check/browser/sample-lifecycle.spec.ts:320:5 › reachable, readable and keyboard-safe at 430 · dark (3.5s)
+  ✓   71 prod-check/browser/sample-lifecycle.spec.ts:320:5 › reachable, readable and keyboard-safe at tablet · light (3.5s)
+  ✓   72 prod-check/browser/sample-lifecycle.spec.ts:320:5 › reachable, readable and keyboard-safe at tablet · dark (3.5s)
+  ✓   73 prod-check/browser/sample-lifecycle.spec.ts:320:5 › reachable, readable and keyboard-safe at desktop · light (3.5s)
+  ✓   74 prod-check/browser/sample-lifecycle.spec.ts:320:5 › reachable, readable and keyboard-safe at desktop · dark (3.4s)
+  ✓   75 prod-check/browser/sample-lifecycle.spec.ts:377:3 › connection lost before a screen was downloaded › the workspace itself cannot load: a plain explanation with Try again (815ms)
+  ✓   76 prod-check/browser/sample-lifecycle.spec.ts:391:3 › connection lost before a screen was downloaded › only the screens cannot load: navigation stays usable around the explanation (648ms)
+  ✓   77 prod-check/browser/sample-lifecycle.spec.ts:404:1 › data saved before RUVIA-005C: loads unchanged, samples removable, the old goal is kept and the reason given (583ms)
+  ✓   78 prod-check/browser/toast-dialogs.spec.ts:32:5 › notifications never cover a dialog · 320px · light (11.0s)
+  ✓   79 prod-check/browser/toast-dialogs.spec.ts:32:5 › notifications never cover a dialog · 320px · dark (11.0s)
+  ✓   80 prod-check/browser/toast-dialogs.spec.ts:32:5 › notifications never cover a dialog · 390px · light (10.9s)
+  ✓   81 prod-check/browser/toast-dialogs.spec.ts:32:5 › notifications never cover a dialog · 390px · dark (11.0s)
+  ✓   82 prod-check/browser/toast-dialogs.spec.ts:32:5 › notifications never cover a dialog · 430px · light (11.0s)
+  ✓   83 prod-check/browser/toast-dialogs.spec.ts:32:5 › notifications never cover a dialog · 430px · dark (10.9s)
+  ✓   84 prod-check/browser/toast-dialogs.spec.ts:80:1 › desktop: a message shown with a dialog open keeps its place and still times out after the dialog closes (7.8s)
+  ✓   85 prod-check/browser/viewports.spec.ts:54:3 › all screens at 320×568, empty and populated (5.2s)
+  ✓   86 prod-check/browser/viewports.spec.ts:54:3 › all screens at 390×844, empty and populated (5.2s)
+  ✓   87 prod-check/browser/viewports.spec.ts:54:3 › all screens at 430×932, empty and populated (4.7s)
+  ✓   88 prod-check/browser/viewports.spec.ts:54:3 › all screens at 768×1024, empty and populated (5.1s)
+  ✓   89 prod-check/browser/viewports.spec.ts:54:3 › all screens at 1024×768, empty and populated (5.1s)
+  ✓   90 prod-check/browser/viewports.spec.ts:54:3 › all screens at 1280×720, empty and populated (4.9s)
+  ✓   91 prod-check/browser/viewports.spec.ts:54:3 › all screens at 1440×900, empty and populated (4.9s)
+  ✓   92 prod-check/browser/viewports.spec.ts:54:3 › all screens at 844×390, empty and populated (5.0s)
+  ✓   93 prod-check/browser/viewports.spec.ts:85:1 › smallest screen (320×568): add, edit and goal journeys with long notes and the largest valid amount (3.7s)
+  ✓   94 prod-check/browser/viewports.spec.ts:130:1 › the layout checker finds rupee values and reports a planted overflow (636ms)
+  ✓   95 prod-check/browser/workspace-data.spec.ts:15:3 › Capture (CSV import) › sample statement: checks, fixes, duplicates and confirmed import (971ms)
+  ✓   96 prod-check/browser/workspace-data.spec.ts:40:3 › Capture (CSV import) › files are checked; notes are shown as plain text (688ms)
+  ✓   97 prod-check/browser/workspace-data.spec.ts:62:3 › Settings data tools › sample data loads once, removal keeps own records (1.4s)
+  ✓   98 prod-check/browser/workspace-data.spec.ts:79:3 › Settings data tools › export CSV guards formulas; backup, invalid restore, restore with confirmation, delete all (2.4s)
+  ✓   99 prod-check/browser/workspace-data.spec.ts:136:3 › Settings data tools › Help dialog loads the same sample data (593ms)
+  ✓  100 prod-check/browser/workspace-data.spec.ts:146:3 › Storage recovery › corrupt saved data is kept until Start fresh (1.4s)
+  ✓  101 prod-check/browser/workspace-data.spec.ts:161:3 › Storage recovery › a refused write is reported and never shown as saved (1.4s)
+  ✓  102 prod-check/browser/workspace-data.spec.ts:174:3 › Storage recovery › blocked storage: the workspace still works for the visit and says so (1.3s)
+  ✓  103 prod-check/browser/workspace-data.spec.ts:183:1 › date-based values move on at midnight without a reload (919ms)
+  ✓  104 prod-check/browser/workspace-data.spec.ts:203:5 › phone and tablet layout › bottom bar, overflow and reachability at 320px (2.9s)
+  ✓  105 prod-check/browser/workspace-data.spec.ts:203:5 › phone and tablet layout › bottom bar, overflow and reachability at 390px (2.6s)
+  ✓  106 prod-check/browser/workspace-data.spec.ts:203:5 › phone and tablet layout › bottom bar, overflow and reachability at 768px (2.5s)
+  ✓  107 prod-check/browser/workspace-data.spec.ts:242:1 › the landing demo never changes saved records (1.7s)
+  ✓  108 prod-check/browser/workspace-data.spec.ts:260:3 › desktop dialog ends centred with its actions on screen (/app) (1.1s)
+  ✓  109 prod-check/browser/workspace-data.spec.ts:260:3 › desktop dialog ends centred with its actions on screen (/app/settings) (1.2s)
+  ✓  110 prod-check/browser/workspace-data.spec.ts:260:3 › desktop dialog ends centred with its actions on screen (/app/transactions) (1.1s)
+  ✓  111 prod-check/browser/workspace.spec.ts:13:1 › 4. every Open RUVIA action opens the workspace (no login or onboarding) (4.3s)
+  ✓  112 prod-check/browser/workspace.spec.ts:26:1 › 5. sidebar navigation reaches every workspace route and marks the current one (2.3s)
+  ✓  113 prod-check/browser/workspace.spec.ts:47:1 › 6. browser back and forward (803ms)
+  ✓  114 prod-check/browser/workspace.spec.ts:65:1 › direct links and refresh resolve every route (3.2s)
+  ✓  115 prod-check/browser/workspace.spec.ts:75:1 › unknown routes offer a way back (951ms)
+  ✓  116 prod-check/browser/workspace.spec.ts:86:1 › shell controls: help dialog, add-transaction form, sidebar collapse (1.8s)
+
+
+  1) prod-check/browser/sample-lifecycle.spec.ts:54:3 › §20 acceptance scenario through the visible UI (mobile) 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { level: 1 })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { level: 1 }) with timeout 5000ms
+      - waiting for getByRole('heading', { level: 1 })
+
+
+       at iaib.helpers.ts:22
+
+      20 |   await page.clock.install({ time: new Date(2026, 11, 14, 10, 0, 0) });
+      21 |   await page.goto(path);
+    > 22 |   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+         |                                                         ^
+      23 | }
+      24 |
+      25 | /** The visible "Add transaction" control: header button on desktop, bottom-bar button on a phone. */
+        at startAt (<tmp>
+        at <tmp>
+
+    Error Context: test-results/remote/sample-lifecycle-§20-accep-def32-ough-the-visible-UI-mobile-/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/remote/sample-lifecycle-§20-accep-def32-ough-the-visible-UI-mobile-/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/remote/sample-lifecycle-§20-accep-def32-ough-the-visible-UI-mobile-/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    prod-check/browser/sample-lifecycle.spec.ts:54:3 › §20 acceptance scenario through the visible UI (mobile) 
+  115 passed (7.4m)

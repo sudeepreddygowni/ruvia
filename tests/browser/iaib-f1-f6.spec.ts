@@ -66,6 +66,8 @@ for (const vp of VIEWPORTS) {
       expect(await historyTitles(page)).toEqual(expected);
       await expect(page.getByTestId('tx-count')).toHaveText('4 records, newest first');
       await page.reload();
+      // RUVIA-005D: wait for the screen before reading it (over the internet its code arrives after the reload).
+      await expect(page.getByTestId('tx-count')).toHaveText('4 records, newest first');
       expect(await historyTitles(page)).toEqual(expected);
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('ruvia.v1') || 'null'));
       expect(Object.keys(saved)).toEqual(['app', 'version', 'savedAt', 'transactions', 'goal']);

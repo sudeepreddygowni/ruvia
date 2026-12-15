@@ -1,0 +1,131 @@
+
+Running 28 tests using 2 workers
+
+  ✓   1 prod-check/browser/iaib-f1-f6.spec.ts:14:5 › IAIB F1–F6 · desktop › F1 · add income and expense with a validated entry (1.5s)
+  ✓   3 prod-check/browser/iaib-f1-f6.spec.ts:26:5 › IAIB F1–F6 · desktop › F1 · invalid entries are rejected, values kept, nothing saved (1.0s)
+  ✓   4 prod-check/browser/iaib-f1-f6.spec.ts:58:5 › IAIB F1–F6 · desktop › F2 · history newest first, kept after refresh (2.4s)
+  ✓   5 prod-check/browser/iaib-f1-f6.spec.ts:78:5 › IAIB F1–F6 · desktop › F2 · records survive closing and reopening the browser (2.6s)
+  ✓   6 prod-check/browser/iaib-f1-f6.spec.ts:103:5 › IAIB F1–F6 · desktop › F3 · edit and delete a record, totals and chart follow, undo restores it (6.2s)
+  ✓   7 prod-check/browser/iaib-f1-f6.spec.ts:151:5 › IAIB F1–F6 · desktop › F4 · search, category, type and date filters, clear, empty result (975ms)
+  ✓   8 prod-check/browser/iaib-f1-f6.spec.ts:200:5 › IAIB F1–F6 · desktop › F5 · dashboard totals, category chart and a dated goal with progress (3.0s)
+  ✓   9 prod-check/browser/iaib-f1-f6.spec.ts:227:5 › IAIB F1–F6 · desktop › F6 · smart alerts follow transactions and the goal date (4.9s)
+  ✓  10 prod-check/browser/iaib-f1-f6.spec.ts:14:5 › IAIB F1–F6 · mobile › F1 · add income and expense with a validated entry (1.4s)
+  ✓  11 prod-check/browser/iaib-f1-f6.spec.ts:26:5 › IAIB F1–F6 · mobile › F1 · invalid entries are rejected, values kept, nothing saved (867ms)
+  ✓  12 prod-check/browser/iaib-f1-f6.spec.ts:58:5 › IAIB F1–F6 · mobile › F2 · history newest first, kept after refresh (2.4s)
+  ✓  13 prod-check/browser/iaib-f1-f6.spec.ts:78:5 › IAIB F1–F6 · mobile › F2 · records survive closing and reopening the browser (2.6s)
+  ✘  14 prod-check/browser/iaib-f1-f6.spec.ts:103:5 › IAIB F1–F6 · mobile › F3 · edit and delete a record, totals and chart follow, undo restores it (22.9s)
+  ✓  15 prod-check/browser/iaib-f1-f6.spec.ts:151:5 › IAIB F1–F6 · mobile › F4 · search, category, type and date filters, clear, empty result (1.4s)
+  ✓  16 prod-check/browser/iaib-f1-f6.spec.ts:200:5 › IAIB F1–F6 · mobile › F5 · dashboard totals, category chart and a dated goal with progress (3.3s)
+  ✓  17 prod-check/browser/iaib-f1-f6.spec.ts:227:5 › IAIB F1–F6 · mobile › F6 · smart alerts follow transactions and the goal date (5.1s)
+  ✓  18 prod-check/browser/viewports.spec.ts:54:3 › all screens at 320×568, empty and populated (4.7s)
+  ✓  19 prod-check/browser/viewports.spec.ts:54:3 › all screens at 390×844, empty and populated (4.3s)
+  ✓  20 prod-check/browser/viewports.spec.ts:54:3 › all screens at 430×932, empty and populated (4.5s)
+  ✓  21 prod-check/browser/viewports.spec.ts:54:3 › all screens at 768×1024, empty and populated (4.3s)
+  ✓  22 prod-check/browser/viewports.spec.ts:54:3 › all screens at 1024×768, empty and populated (4.3s)
+  ✓  23 prod-check/browser/viewports.spec.ts:54:3 › all screens at 1280×720, empty and populated (4.2s)
+  ✓  24 prod-check/browser/viewports.spec.ts:54:3 › all screens at 1440×900, empty and populated (4.7s)
+  ✓  25 prod-check/browser/viewports.spec.ts:54:3 › all screens at 844×390, empty and populated (4.8s)
+  ✘   2 prod-check/browser/a11y.spec.ts:73:3 › axe audit · light (2.0m)
+  ✘  26 prod-check/browser/viewports.spec.ts:85:1 › smallest screen (320×568): add, edit and goal journeys with long notes and the largest valid amount (23.6s)
+  ✓  28 prod-check/browser/viewports.spec.ts:130:1 › the layout checker finds rupee values and reports a planted overflow (715ms)
+  ✓  27 prod-check/browser/a11y.spec.ts:73:3 › axe audit · dark (34.5s)
+
+
+  1) prod-check/browser/a11y.spec.ts:73:3 › axe audit · light ──────────────────────────────────────
+
+    Test timeout of 120000ms exceeded.
+
+    Error: locator.click: Test timeout of 120000ms exceeded.
+    Call log:
+      - waiting for locator('.txlist').getByRole('button', { name: /^Canteen lunch,/ })
+
+
+       at iaib.helpers.ts:96
+
+      94 |   const table = page.locator('table.t').getByRole('button', { name: title, exact: true });
+      95 |   if (await table.isVisible().catch(() => false)) await table.click();
+    > 96 |   else await page.locator('.txlist').getByRole('button', { name: new RegExp('^' + title + ',') }).click();
+         |                                                                                                   ^
+      97 |   const dr = page.getByRole('dialog', { name: 'Transaction' });
+      98 |   await expect(dr).toBeVisible();
+      99 |   return dr;
+        at openRecord (<tmp>
+        at <tmp>
+
+    Error Context: test-results/remote/a11y-axe-audit-·-light/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/remote/a11y-axe-audit-·-light/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/remote/a11y-axe-audit-·-light/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) prod-check/browser/iaib-f1-f6.spec.ts:103:5 › IAIB F1–F6 · mobile › F3 · edit and delete a record, totals and chart follow, undo restores it 
+
+    Error: page.reload: net::ERR_TIMED_OUT
+    Call log:
+      - waiting for navigation until "load"
+
+
+      144 |       await page.getByRole('dialog', { name: 'Delete this transaction?' }).getByRole('button', { name: 'Delete' }).click();
+      145 |       await goTo(page, 'Overview');
+    > 146 |       await page.reload();
+          |                  ^
+      147 |       expect(await figures(page)).toEqual({ balance: '₹2,450', income: '₹4,500', expense: '₹2,050' });
+      148 |       expect((await legend(page)).map((l) => l[2])).toEqual(['40%', '30%', '20%', '10%']);
+      149 |     });
+        at <tmp>
+
+    Error Context: test-results/remote/iaib-f1-f6-IAIB-F1–F6-·-mo-18b00-art-follow-undo-restores-it/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/remote/iaib-f1-f6-IAIB-F1–F6-·-mo-18b00-art-follow-undo-restores-it/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/remote/iaib-f1-f6-IAIB-F1–F6-·-mo-18b00-art-follow-undo-restores-it/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) prod-check/browser/viewports.spec.ts:85:1 › smallest screen (320×568): add, edit and goal journeys with long notes and the largest valid amount 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { level: 1 })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { level: 1 }) with timeout 5000ms
+      - waiting for getByRole('heading', { level: 1 })
+
+
+       at iaib.helpers.ts:22
+
+      20 |   await page.clock.install({ time: new Date(2026, 11, 14, 10, 0, 0) });
+      21 |   await page.goto(path);
+    > 22 |   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+         |                                                         ^
+      23 | }
+      24 |
+      25 | /** The visible "Add transaction" control: header button on desktop, bottom-bar button on a phone. */
+        at startAt (<tmp>
+        at <tmp>
+
+    Error Context: test-results/remote/viewports-smallest-screen--13628-nd-the-largest-valid-amount/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/remote/viewports-smallest-screen--13628-nd-the-largest-valid-amount/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/remote/viewports-smallest-screen--13628-nd-the-largest-valid-amount/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    prod-check/browser/a11y.spec.ts:73:3 › axe audit · light ───────────────────────────────────────
+    prod-check/browser/iaib-f1-f6.spec.ts:103:5 › IAIB F1–F6 · mobile › F3 · edit and delete a record, totals and chart follow, undo restores it 
+    prod-check/browser/viewports.spec.ts:85:1 › smallest screen (320×568): add, edit and goal journeys with long notes and the largest valid amount 
+  25 passed (2.7m)

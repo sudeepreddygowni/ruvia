@@ -11,6 +11,8 @@
 | Access | Public: no password protection, no Vercel-login protection, no trusted-IP rule |
 | Not enabled | Analytics, Speed Insights, toolbar/feedback, functions, databases, custom domain, paid features |
 
+Current production (RUVIA-005D): `docs/engineering/ruvia-005c/release.md` → Production. This page records 005B.
+
 `0077aab` was the published head when the production checks ran. The documentation commit that records these
 results (and adds the live link to the README) was pushed afterwards; Vercel builds every push to `main`, so the
 current production deployment is the newest commit on `main`. That commit and its deployment are visible in the

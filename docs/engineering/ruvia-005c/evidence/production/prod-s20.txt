@@ -1,0 +1,7 @@
+
+Running 2 tests using 1 worker
+
+  ✓  1 prod-check/browser/sample-lifecycle.spec.ts:54:3 › §20 acceptance scenario through the visible UI (desktop) (5.6s)
+  ✓  2 prod-check/browser/sample-lifecycle.spec.ts:54:3 › §20 acceptance scenario through the visible UI (mobile) (4.6s)
+
+  2 passed (11.2s)

@@ -1,0 +1,12 @@
+
+Running 7 tests using 1 worker
+
+  ✓  1 prod-check/browser/toast-dialogs.spec.ts:32:5 › notifications never cover a dialog · 320px · light (11.3s)
+  ✓  2 prod-check/browser/toast-dialogs.spec.ts:32:5 › notifications never cover a dialog · 320px · dark (11.0s)
+  ✓  3 prod-check/browser/toast-dialogs.spec.ts:32:5 › notifications never cover a dialog · 390px · light (10.9s)
+  ✓  4 prod-check/browser/toast-dialogs.spec.ts:32:5 › notifications never cover a dialog · 390px · dark (11.0s)
+  ✓  5 prod-check/browser/toast-dialogs.spec.ts:32:5 › notifications never cover a dialog · 430px · light (10.7s)
+  ✓  6 prod-check/browser/toast-dialogs.spec.ts:32:5 › notifications never cover a dialog · 430px · dark (11.1s)
+  ✓  7 prod-check/browser/toast-dialogs.spec.ts:80:1 › desktop: a message shown with a dialog open keeps its place and still times out after the dialog closes (8.0s)
+
+  7 passed (1.2m)

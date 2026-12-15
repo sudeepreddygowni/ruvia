@@ -1,0 +1,49 @@
+
+Running 13 tests using 1 worker
+
+  ✓   1 prod-check/browser/a11y.spec.ts:73:3 › axe audit · light (36.4s)
+  ✓   2 prod-check/browser/a11y.spec.ts:73:3 › axe audit · dark (52.0s)
+  ✓   3 prod-check/browser/lightfall.spec.ts:8:1 › renders with real WebGL2 and exactly one render loop (5.0s)
+  ✓   4 prod-check/browser/lightfall.spec.ts:32:1 › theme switch updates the same renderer without remounting (3.3s)
+  ✓   5 prod-check/browser/lightfall.spec.ts:46:1 › pauses when the hero is off screen and resumes when it returns (6.1s)
+  ✓   6 prod-check/browser/lightfall.spec.ts:58:1 › route change stops the loop and frees the canvas; returning mounts one fresh renderer (7.6s)
+  ✓   7 prod-check/browser/lightfall.spec.ts:75:1 › canvas never blocks pointer input or text selection (482ms)
+  ✓   8 prod-check/browser/lightfall.spec.ts:90:1 › rapid route changes leave exactly one canvas and one render loop (5.1s)
+  ✓   9 prod-check/browser/lightfall.spec.ts:108:1 › resize: the canvas follows the hero size and keeps one loop (3.2s)
+  ✓  10 prod-check/browser/lightfall.spec.ts:133:1 › WebGL context loss stops drawing without errors; restore brings back one loop on the same canvas (7.4s)
+  ✓  11 prod-check/browser/lightfall.spec.ts:160:1 › hidden tab: no drawing while document.hidden, resumes when visible (simulated visibilitychange) (4.5s)
+  ✓  12 prod-check/browser/lightfall.spec.ts:173:1 › reduced motion: Lightfall draws a still frame and runs no animation loop (2.2s)
+  ✘  13 prod-check/browser/lightfall.spec.ts:183:1 › opening the workspace directly never downloads the landing chunk or starts WebGL (35.1s)
+
+
+  1) prod-check/browser/lightfall.spec.ts:183:1 › opening the workspace directly never downloads the landing chunk or starts WebGL 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: page.goto: Test timeout of 30000ms exceeded.
+    Call log:
+      - navigating to "https://ruvia-nu.vercel.app/app/transactions", waiting until "load"
+
+
+      184 |   const scripts: string[] = [];
+      185 |   page.on('request', (r) => { if (r.resourceType() === 'script') scripts.push(new URL(r.url()).pathname); });
+    > 186 |   await page.goto('/app/transactions');
+          |              ^
+      187 |   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Transactions');
+      188 |   await page.goto('/app');
+      189 |   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your overview');
+        at <tmp>
+
+    Error Context: test-results/remote/lightfall-opening-the-work-f70b8-nding-chunk-or-starts-WebGL/error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/remote/lightfall-opening-the-work-f70b8-nding-chunk-or-starts-WebGL/trace.zip
+    Usage:
+
+        npx playwright show-trace test-results/remote/lightfall-opening-the-work-f70b8-nding-chunk-or-starts-WebGL/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    prod-check/browser/lightfall.spec.ts:183:1 › opening the workspace directly never downloads the landing chunk or starts WebGL 
+  12 passed (2.8m)

@@ -91,9 +91,11 @@ export async function historyTitles(page: Page): Promise<string[]> {
 
 /** Opens a record's detail drawer from the visible history. */
 export async function openRecord(page: Page, title: string) {
+  // RUVIA-005D: wait for whichever history is shown (table on desktop, list on a phone) instead of deciding at once;
+  // over the internet the screen may still be loading right after a navigation.
   const table = page.locator('table.t').getByRole('button', { name: title, exact: true });
-  if (await table.isVisible().catch(() => false)) await table.click();
-  else await page.locator('.txlist').getByRole('button', { name: new RegExp('^' + title + ',') }).click();
+  const row = page.locator('.txlist').getByRole('button', { name: new RegExp('^' + title + ',') });
+  await table.or(row).filter({ visible: true }).first().click();
   const dr = page.getByRole('dialog', { name: 'Transaction' });
   await expect(dr).toBeVisible();
   return dr;

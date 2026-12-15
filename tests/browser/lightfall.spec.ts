@@ -32,6 +32,7 @@ test('renders with real WebGL2 and exactly one render loop', async ({ page }, in
 test('theme switch updates the same renderer without remounting', async ({ page }) => {
   await page.goto('/');
   test.skip((await webglRenderer(page)) === 'no WebGL2', 'No WebGL2');
+  await expect(page.locator('.hero-lf canvas')).toHaveCount(1); // RUVIA-005D: the hero has started (slower over the internet)
   await page.evaluate(() => { (window as unknown as { __c: Element }).__c = document.querySelector('.hero-lf canvas')!; });
   for (let i = 0; i < 3; i++) await page.locator('.top .ib').first().click();
   expect(await page.evaluate(() => (window as unknown as { __c: Element }).__c === document.querySelector('.hero-lf canvas'))).toBe(true);

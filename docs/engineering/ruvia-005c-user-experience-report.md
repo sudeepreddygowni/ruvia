@@ -232,6 +232,9 @@ the same changes as a fast-forward of `main` after owner approval (`release.md`)
 
 ## 16. Preview and production status
 
+Production (RUVIA-005D, owner-approved): https://ruvia-nu.vercel.app, deployment `dpl_8zWUvspvmNTZoohcRMaAEdanvCRi`
+from public `main` (fast-forward from `8fda614`). Live results, every run included: `docs/engineering/ruvia-005c/release.md`.
+
 Preview: branch `ruvia-005c-preview` → Vercel preview https://ruvia-hwc0dmjp2-sudeepreddygowni.vercel.app — 24 / 24
 independent checks, 23 / 23 lifecycle tests (incl. §20 desktop and phone), Lighthouse performance 98–100, accessibility
 and best practices 100 (details and the preview-only SEO note in `docs/engineering/ruvia-005c/release.md`). Production `https://ruvia-nu.vercel.app` is
