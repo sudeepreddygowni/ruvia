@@ -1,3 +1,3 @@
 {
-  "rewrites": [{ "source": "/((?!fonts/|brand/|assets/|favicon).*)", "destination": "/index.html" }]
+  "rewrites": [{ "source": "/((?!fonts/|brand/|assets/|images/|favicon|apple-touch-icon|robots\\.txt).*)", "destination": "/index.html" }]
 }

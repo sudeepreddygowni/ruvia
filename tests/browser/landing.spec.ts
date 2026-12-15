@@ -26,9 +26,15 @@ test.describe('landing page', () => {
       await Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.onload = r; i.onerror = r; }))));
       return imgs.map((i) => ({ src: new URL(i.src).pathname, w: i.naturalWidth, h: i.naturalHeight }));
     });
-    expect(sizes).toEqual([{ src: '/brand/ruvia-symbol.png', w: 320, h: 254 }, { src: '/brand/ruvia-full-logo.png', w: 560, h: 522 }]);
-    const fav = await page.request.get('/favicon.png');
-    expect(fav.status()).toBe(200);
+    // RUVIA-005: proportional downscales of the masters, sized for 3× screens (owner-approved D4).
+    expect(sizes).toEqual([{ src: '/brand/ruvia-symbol-120.png', w: 120, h: 95 }, { src: '/brand/ruvia-full-logo-336.png', w: 336, h: 313 }]);
+    const icons = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"], link[rel="apple-touch-icon"]')).map((l) => new URL(l.href).pathname));
+    expect(icons).toEqual(['/favicon-32.png', '/favicon-64.png', '/apple-touch-icon.png']);
+    for (const path of [...icons, '/favicon.png', '/brand/ruvia-symbol.png', '/brand/ruvia-full-logo.png']) { // masters still served
+      const res = await page.request.get(path);
+      expect(res.status(), path).toBe(200);
+      expect(res.headers()['content-type'], path).toBe('image/png');
+    }
   });
 
   test('no production request depends on the design runtime or a CDN', async ({ page }) => {
