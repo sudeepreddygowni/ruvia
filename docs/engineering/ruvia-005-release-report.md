@@ -9,13 +9,12 @@ and Vercel deployment. Evidence: `docs/engineering/ruvia-005/evidence/`.
 | Regression (development repository, fresh clone) | **Pass** — 115 unit, 9 + 15 reference, 88 Chrome e2e, 73 cross-browser, 0 skipped, 0 vulnerabilities |
 | Sanitised release history (D1 identity) | **Privacy gate PASS**, independent inspection clean |
 | Regression in the sanitised release clone | **Pass** (same totals) |
-| Public GitHub repository | **Not yet created: blocked by the network** (see §5) |
-| Vercel production deployment | **Not yet deployed: blocked by the network** (see §5) |
-| Production verification | **Pending deployment.** The production checks are prepared and were proven against the local production build |
+| Public GitHub repository | **Published:** https://github.com/sudeepreddygowni/ruvia (public, verified without sign-in) |
+| Vercel production deployment | **Live:** https://ruvia-nu.vercel.app (Hobby, Git-connected to `main`, public) |
+| Production verification | **Pass:** 24 / 24 independent checks on the live URL; Lighthouse 98–100 performance, 100 accessibility, best practices and SEO |
 
-Production URL, published commit and deployment id are recorded after publication in
-`docs/engineering/ruvia-005/deployment.md`, a separate docs-only change, so this report does not have to reference
-its own commit.
+Production URL, project, deployment id and the commit each verified deployment was built from are recorded in
+`docs/engineering/ruvia-005/deployment.md`, so this report never has to quote its own commit.
 
 ## 1. Applied corrections
 
@@ -70,51 +69,74 @@ Independent checks on the corrected build (`docs/engineering/ruvia-004/independe
 (both themes, one loop, pause, cleanup, WebGL fallback, reduced motion), 111 requests all same-origin with 0
 console messages, direct `/app` without Lightfall, keyboard, manifesto contrast, logo sharpness.
 
-## 4. Performance and accessibility (local production build)
+## 4. Performance and accessibility
 
-Lighthouse 13.8.0, medians of 3, simulated throttling. Production numbers follow after deployment.
+Lighthouse 13.8.0, medians of 3, simulated throttling (mobile: Moto G Power profile, slow 4G).
 
-| Page | Form | Perf | A11y | BP | SEO | LCP | CLS | TBT |
-|---|---|---|---|---|---|---|---|---|
-| Landing | mobile | 95 | 100 | 100 | 100 | 2.93 s | 0 | 22 ms |
-| Landing | desktop | 100 | 100 | 100 | 100 | 0.20 s | 0 | 0 |
-| Workspace | mobile | 99 | 100 | 100 | 100 | 1.68 s | 0.002 | 0 |
-| Workspace | desktop | 100 | 100 | 100 | 100 | 0.20 s | 0 | 0 |
+| Page | Form | Production perf | Local perf | A11y | BP | SEO | Production LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|---|---|
+| Landing | mobile | **98** | 95 | 100 | 100 | 100 | 2.44 s | 0 | 54 ms |
+| Landing | desktop | **100** | 100 | 100 | 100 | 100 | 0.27 s | 0 | 0 |
+| Workspace | mobile | **99** | 99 | 100 | 100 | 100 | 1.63 s | 0.002 | 0 |
+| Workspace | desktop | **98** | 100 | 100 | 100 | 100 | 0.38 s | 0 | 0 |
+
+Accessibility, best practices and SEO are 100 on production as well as locally. One of the three mobile workspace
+runs flagged `robots-txt`; two direct re-checks passed and the median SEO score is 100 (a one-off fetch failure).
+Production evidence: `docs/engineering/ruvia-005/evidence/production/`.
 
 axe (project suite, every screen, light and dark): no violations. This is not a claim of full WCAG conformance.
 
-## 5. Publication and deployment: blocker
+## 5. Publication and deployment
 
-From this Mac, TCP connections to GitHub (`github.com`, `api.github.com`) and Vercel (`vercel.com`,
-`api.vercel.com`) time out, in the tool shell, in the owner's own Terminal and in the in-app browser, while
-`registry.npmjs.org` and Google work. DNS resolves normally. Proton VPN network extensions are installed and shown as
-"activated waiting for user"; a VPN kill switch, split-tunnel rule or the network itself may be the cause. GitHub
-CLI is signed in to the expected account (it matches the release's noreply owner), but its token could not be
-checked online.
+The first attempt was blocked: GitHub and Vercel timed out from this Mac's network while other sites worked. In
+RUVIA-005B the network was open again and the owner re-authorised creation.
 
-**To finish (one command, on a network that reaches GitHub and Vercel):**
+1. `publish.sh` re-ran the privacy gate (**PASS**, every object checked), confirmed the GitHub CLI account matches
+   the commits' noreply owner, found `ruvia` free, created `sudeepreddygowni/ruvia` **public and empty** (no
+   GitHub README or licence), pushed only the sanitised release clone and verified it without sign-in: public,
+   same head, same commit count, every author and committer `Sudeep` with the noreply address.
+2. The Vercel CLI's saved token had expired, so the Vercel connector was used. Linking first failed because the
+   Vercel account had no GitHub login connection; the owner connected GitHub to Vercel and installed the Vercel
+   GitHub app for this repository. No project was left behind by the failed attempt.
+3. Project `ruvia` was created **linked to the GitHub repository** (production branch `main`, so later pushes
+   deploy by themselves), then set to: framework Vite, `npm ci`, `npm run build`, output `dist`, Node 22.x, no
+   environment variables, no password or Vercel-login protection, no toolbar, no analytics or other paid
+   features. The account is on the Hobby plan.
+4. The production deployment was built by Vercel from the GitHub commit (build log: 0 vulnerabilities; the same
+   asset file names, so the same bundle, as the locally verified build). `ruvia.vercel.app` was already taken on
+   Vercel, so the production address is **https://ruvia-nu.vercel.app**.
 
-```bash
-zsh ~/Documents/RUVIA/docs/engineering/ruvia-005/publish.sh ~/Documents/RUVIA ~/Documents/RUVIA-release
-```
-
-It re-runs the privacy gate; checks the GitHub account matches the commits' noreply owner; uses `ruvia`, or
-`ruvia-iaib` if `ruvia` exists, without touching an existing repository; creates the public repository empty;
-pushes the release clone only; verifies the public repository unauthenticated (public, same head, same commit
-count, noreply-only history); creates the Vercel project (`ruvia`, else `ruvia-iaib`) and deploys the public
-repository as cloned; prints the production URL, deployment id and an unauthenticated route and content-type
-check. Then:
-
-```bash
-# in any clone with npm ci done: copy docs/engineering/ruvia-004/independent-tests/ to verify-ruvia004/, then
-cd verify-ruvia004 && BASE_URL=https://<production-url> npx playwright test -c prod.config.ts
-```
+Unauthenticated HTTP checks (`evidence/production/http-checks.txt`): every app route, including a refresh on each
+deep link, returns the app (200, `text/html`); unknown pages show the app's Not Found screen; a missing asset is a
+real 404; logos, favicons and fonts have the right content types; `robots.txt` is served; HTTP redirects to HTTPS
+with HSTS.
 
 ## 6. Production F1–F6 verification
 
-Pending deployment. The production run uses the same 24 independent checks (fresh browser contexts, no sign-in),
-including the ₹4,500 / ₹820 / ₹615 / ₹410 / ₹205 scenario (₹2,050 spent, ₹2,450 balance, 40/30/20/10 %, goal 49 %,
-₹2,550, ₹102/day, +₹100 → ₹2,350, edit to ₹150 → ₹2,300, delete, Undo, search, filters, alerts, reload).
+Run from a fresh clone of the public repository with `BASE_URL=https://ruvia-nu.vercel.app`; every test uses a new
+browser context with no stored data (equivalent to a private window); fictional data only. **24 / 24 passed**
+(`evidence/production/independent-checks-production.txt`):
+
+- **Scenario, desktop (1440 px) and phone (390 px)**: ₹4,500 pocket money; ₹820 / ₹615 / ₹410 / ₹205 → ₹2,050 spent,
+  ₹2,450 balance, 40 / 30 / 20 / 10 %; goal ₹5,000 in 25 days → 49 %, ₹2,550 to go, ₹102 a day; +₹100 → ₹2,350;
+  edit to ₹150 → ₹2,300; delete and Undo; search and filters; smart alerts; reload keeps everything. 0 console
+  messages on either size.
+- **F1–F6**: validation (F1), persistence after fully closing and reopening Chrome (F2), edit and delete (F3),
+  search, category, type and date filters (F4), totals, chart and savings maths (F5), rule-based alerts (F6).
+- **Edge cases**: paise precision, negative balance, achieved and expired goals, midnight rollover, the 7-day
+  boundary, same-date order, a failed storage write.
+- **Lightfall**: WebGL2 in both themes, one render loop, pauses off screen, stops and removes its canvas when
+  leaving the landing page, static fallback without WebGL, reduced motion.
+- **Network**: 111 requests across the landing page and every workspace screen, all same-origin (no third-party
+  requests), no duplicate scripts; `/app` loaded directly downloads no landing code.
+- **Manifesto contrast** 3.13:1 light, 4.37:1 dark; **logo sharpness** at 2× and 3× density.
+
+The first production run passed 21 of 24. The three failures were test timing, not app faults, found from the
+failure snapshots: two read the transaction list before its lazily loaded screen arrived over the network (the
+snapshot shows the rows present), and one took the landing page's own `<main><h1>` as proof the workspace had
+opened, so it measured while Lightfall was still, correctly, on screen. The tests now wait for a visible row and
+for the workspace URL and navigation; no assertion was changed. The second run passed 24 / 24 (the first run's log
+is kept as `independent-checks-production-first-run.txt`).
 
 ## 7. Known limitations
 
@@ -152,7 +174,8 @@ only; form submitted personally.
 
 ## 10. Rollback
 
-- Vercel: Deployments → a previous deployment → Promote to Production; or remove the project.
+- Vercel: project `ruvia` → Deployments → a previous deployment → Instant Rollback / Promote to Production; or
+  remove the project. Pushing a revert to `main` also redeploys.
 - GitHub: Settings → Change visibility → Private. A history already made public cannot be recalled from copies.
 - Development history: `~/RUVIA-local-backup/` and `~/Documents/RUVIA-private/backup/` bundles (`git clone <bundle>`).
 

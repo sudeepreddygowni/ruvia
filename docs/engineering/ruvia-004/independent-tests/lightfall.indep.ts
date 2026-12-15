@@ -72,7 +72,9 @@ test('Lightfall renders with WebGL2: intro warp settles, cursor engages the lens
   // Route unmount: navigate to the workspace via the visible link; draws stop, canvas gone.
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.getByRole('link', { name: 'Open RUVIA' }).first().click();
-  await expect(page.locator('main h1')).toBeVisible();
+  // RUVIA-005B: the landing page has its own <main><h1>, so wait for the workspace itself (URL + its navigation).
+  await page.waitForURL(/\/app\/?$/);
+  await expect(page.getByRole('button', { name: 'Transactions' }).first()).toBeVisible();
   const r0 = await draws(page); await page.waitForTimeout(800); const r1 = await draws(page);
   console.log('draws after leaving landing:', r1 - r0, 'canvases:', await page.locator('canvas').count());
   expect(r1 - r0).toBe(0);

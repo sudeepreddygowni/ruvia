@@ -174,6 +174,8 @@ test('same-date ordering: newest-created first', async ({ page }) => {
   await start(page);
   for (const n of ['same-A', 'same-B', 'same-C']) await add(page, 'out', '1', 'Food and snacks', d(-2), n);
   await page.goto('/app/transactions');
+  // RUVIA-005B: wait for the lazily loaded list before reading it (instant on localhost, not over the network).
+  await expect(page.locator('.txlist .row, table.t tbody tr').filter({ visible: true }).first()).toBeVisible();
   const rows = await page.locator('.txlist .row, table.t tbody tr').filter({ visible: true }).allInnerTexts();
   expect(rows.map((r) => (r.match(/same-\w/) || [''])[0])).toEqual(['same-C', 'same-B', 'same-A']);
 });
@@ -195,6 +197,8 @@ test('failed storage write: visible warning, data kept in memory, next change sa
   await expect(page.getByText('Your latest changes aren\'t saved')).toHaveCount(0);
   await page.reload();
   await page.goto('/app/transactions');
+  // RUVIA-005B: wait for the lazily loaded list before reading it (instant on localhost, not over the network).
+  await expect(page.locator('.txlist .row, table.t tbody tr').filter({ visible: true }).first()).toBeVisible();
   const rows = (await page.locator('.txlist .row, table.t tbody tr').filter({ visible: true }).allInnerTexts()).join(' ');
   expect(rows).toContain('while-full');
   expect(rows).toContain('after-fix');

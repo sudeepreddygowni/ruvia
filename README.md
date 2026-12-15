@@ -10,9 +10,9 @@ financial advice. Every record stays in the user's own browser.
 
 | | |
 |---|---|
-| Live application | Added on deployment (see `docs/engineering/ruvia-005-release-report.md`) |
-| Source | This repository |
-| Status | Release candidate (RUVIA-005): F1–F6 working and verified; see `docs/compliance/iaib-matrix.md` |
+| Live application | **https://ruvia-nu.vercel.app** (no sign-in; records stay in your browser) |
+| Source | https://github.com/sudeepreddygowni/ruvia |
+| Status | Released (RUVIA-005): F1–F6 working and verified on the live site; see `docs/compliance/iaib-matrix.md` and `docs/engineering/ruvia-005/deployment.md` |
 
 ## The problem (MoneyWise)
 

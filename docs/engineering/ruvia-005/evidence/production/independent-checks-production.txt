@@ -1,0 +1,68 @@
+
+Running 24 tests using 1 worker
+
+desktop-2x nav {"src":"/brand/ruvia-symbol-120.png","natural":[120,95],"css":[40,32],"dpr":2} file px per device px 1.50
+desktop-2x footer {"src":"/brand/ruvia-full-logo-336.png","natural":[336,313],"css":[60,56]}
+desktop-2x settings logo {"natural":336,"css":103}
+  ✓   1 brand.indep.ts:5:3 › logo and icons desktop-2x (2.2s)
+phone-3x nav {"src":"/brand/ruvia-symbol-120.png","natural":[120,95],"css":[40,32],"dpr":3} file px per device px 1.00
+phone-3x footer {"src":"/brand/ruvia-full-logo-336.png","natural":[336,313],"css":[60,56]}
+phone-3x settings logo {"natural":336,"css":103}
+  ✓   2 brand.indep.ts:5:3 › logo and icons phone-3x (1.9s)
+LIVE REGIONS after invalid save: ["|polite|SPENDING SHARENo spending recorded yet, so there are no cate","alert||Please fix 2 fields below before saving."]
+AMOUNT MESSAGES: {"0":"Amount must be more than ₹0.","(empty)":"Enter an amount.","-5":"Amount must be positive. Choose Money in or Money out instead of a minus sign.","abc":"Use numbers only, like 150 or 150.50.","1.234":"Use at most two decimal places.","1000000.01":"That amount is beyond the supported range (up to ₹10,00,000).","1e3":"Use numbers only, like 150 or 150.50."}
+MESSAGES (future date, no category): ["Choose a category.","Completed transactions cannot be in the future."]
+  ✓   3 edges.indep.ts:39:1 › F1 validation: invalid values are rejected with announced messages and nothing is saved (3.4s)
+  ✓   4 edges.indep.ts:86:1 › currency precision: ₹0.10 + ₹0.20 − ₹0.01 = ₹0.29 exactly (2.5s)
+NEGATIVE studio: Savings Studio See how today's choices shape your goal. Edit goal Remove goal ACTIVE GOAL Edge goal ₹1,000 · by 24 Dec 2026 0% of ₹1,000 START 25% 50% 75% 100% TARGET ₹1,000 BALANCE COUNTED ₹0 ACHIEVED 0% REMAINING ₹1,000 DAYS REMAINING 10 days REQUIRED DAILY ₹100 / day Balance below zero Progress counts from ₹0 while your balance is negative (−₹200). Progress counts your positive available balance towards the goal. RUVIA doesn't move or hold money. What if? SIMULATION Try different habits. Nothing here changes your records. SAVE EACH DAY ₹80 SPEND LESS EACH DAY ₹0 FOR HOW MANY DAYS 10 days Pr
+  ✓   5 edges.indep.ts:98:1 › negative balance and a goal: progress counts from ₹0, no NaN (1.9s)
+ZERO-EXPENSE overview: Your overview Understand your money at a glance. Scope: all recorded transactions AVAILABLE BALANCE ₹6,000 ₹6,000 MONEY RECEIVED +₹6,000 ₹6,000 1 money-in entry MONEY SPENT ₹0 ₹0 0 money-out entries Add transaction Import statement Where your money goes Expenses by category No spending recorded yet Add an expense and this shows which categories take the biggest share. Savings goal No savings goal yet Pick something you want and a date. RUVIA works out how much to save each day. Set a goal Smart 
+  ✓   6 edges.indep.ts:114:1 › zero expenses, goal achieved (1.6s)
+  ✓   7 edges.indep.ts:128:1 › goal due today, then expired after the clock passes the date (no reload) (1.2s)
+  ✓   8 edges.indep.ts:142:1 › date rollover: days left and ₹/day move on at midnight without reload (1.5s)
+INSIGHTS week text:  LAST 7 DAYS · 8 Dec–14 Dec ₹75 7 DAYS BEFORE · 1 Dec–7 Dec ₹100 CALCULATION (₹75 − ₹100) ÷ ₹100 × 100 = -25. | (₹75 − ₹100) ÷ ₹100 × 100 = -25.0%
+RANGE control: <select id="f-range"><option value="all">All time</option><option value="today">Today</option><option value="7d">Last 7 days</option><option value="month">This month</option><option value="custom">Cus
+  ✓   9 edges.indep.ts:154:1 › seven-day boundary: today−6 counts, today−7 does not (Insights and the Last 7 days filter) (2.5s)
+  ✓  10 edges.indep.ts:173:1 › same-date ordering: newest-created first (1.7s)
+FAILED-WRITE toast: Money out of ₹7 added. Not saved: this browser refused to store it (storage may be full), so this change lasts only for this visit. Download a backup in Settings to keep it.
+  ✓  11 edges.indep.ts:183:1 › failed storage write: visible warning, data kept in memory, next change saves both (2.0s)
+EMPTY RESULT text: Transactions Every rupee, accounted for. Import Add transaction SEARCH CATEGORY All categories Pocket money Gifts Rewards Other income Food and snacks Travel Books and education Entertainment Shopping Subscriptions Other expenses DATE All time Today Last 7 days This month Custom range All Money in Money out Showing 0 of 3 records Clear filters “zzzz” Filters change this list only. Overview totals 
+INVALID RANGE text: The start date is after the end date Swap the From and To dates. Clear filters
+  ✓  12 edges.indep.ts:207:1 › F4 filters: note search, category search, category filter, type, empty result, clear (1.9s)
+footer img loading attr lazy complete before scroll false
+after scroll naturalWidth 336 /brand/ruvia-full-logo-336.png
+  ✓  13 footer.indep.ts:2:1 › footer logo loads when scrolled into view (lazy) (590ms)
+uTail first/last 2.533333333333333 15.2 samples 199
+uMouse before/after [-1,0.5796295854272031,0,0.4] [-0.0009679356716371028,0.08615312085682218,0.19004258632642723,0.4]
+draws/s 854 rAF/s 61 draws per frame 14.00
+uTail after theme switch (should stay settled) 15.2
+draws while hero off screen (0.8 s): 0
+draws after leaving landing: 0 canvases: 0
+  ✓  14 lightfall.indep.ts:33:1 › Lightfall renders with WebGL2: intro warp settles, cursor engages the lens, one loop, both themes (22.4s)
+webgl2 available in this launch: false
+  ✓  15 lightfall.indep.ts:84:1 › WebGL unavailable: static fallback, page still fully usable, no errors (2.6s)
+reduced motion: draws at load 70 draws in 1 s idle 0
+reduced motion: draws during 5 pointer moves 70 | in 1 s after pointer stops 0 | canvas pixels identical before/after moves: true uMouse.z [-0.8201831438942626,-0.07541031887468745,0,0.4]
+  ✓  16 lightfall.indep.ts:100:1 › reduced motion: one still frame, no loop, no cursor lens; manifesto fully visible (3.8s)
+requests 111 off-origin []
+JS files ["/assets/index-Hw-HlShZ.js","/assets/LandingPage-CtcO-a8K.js","/assets/index-Hw-HlShZ.js","/assets/WorkspaceLayout-C1SJ_LuE.js","/assets/workspaceUi-EmyoqSeY.js","/assets/WorkspaceScreens-D70AIwPZ.js","/assets/index-Hw-HlShZ.js","/assets/WorkspaceLayout-C1SJ_LuE.js","/assets/workspaceUi-EmyoqSeY.js","/assets/WorkspaceScreens-D70AIwPZ.js","/assets/index-Hw-HlShZ.js","/assets/WorkspaceLayout-C1SJ_LuE.js","/assets/workspaceUi-EmyoqSeY.js","/assets/WorkspaceScreens-D70AIwPZ.js","/assets/index-Hw-HlShZ.js","/assets/WorkspaceLayout-C1SJ_LuE.js","/assets/workspaceUi-EmyoqSeY.js","/assets/WorkspaceScreens-D70AIwPZ.js","/assets/index-Hw-HlShZ.js","/assets/WorkspaceLayout-C1SJ_LuE.js","/assets/workspaceUi-EmyoqSeY.js","/assets/WorkspaceScreens-D70AIwPZ.js","/assets/index-Hw-HlShZ.js","/assets/WorkspaceLayout-C1SJ_LuE.js","/assets/workspaceUi-EmyoqSeY.js","/assets/WorkspaceScreens-D70AIwPZ.js","/assets/index-Hw-HlShZ.js","/assets/WorkspaceLayout-C1SJ_LuE.js","/assets/workspaceUi-EmyoqSeY.js","/assets/WorkspaceScreens-D70AIwPZ.js","/assets/index-Hw-HlShZ.js"]
+  ✓  17 lightfall.indep.ts:123:1 › network: only same-origin requests on / and /app (+ every screen), no duplicate JS, no console errors (5.7s)
+direct /app JS: ["index-Hw-HlShZ.js","WorkspaceLayout-C1SJ_LuE.js","workspaceUi-EmyoqSeY.js","WorkspaceScreens-D70AIwPZ.js"]
+  ✓  18 lightfall.indep.ts:139:1 › direct /app visit: no landing chunk, no WebGL context (1.2s)
+skip link box when focused {"x":12,"y":12,"width":123.171875,"height":38}
+skip link focus style solid 2px / none
+Add button focus style solid 2px rgb(88, 37, 209) / none
+  ✓  19 lightfall.indep.ts:155:1 › keyboard/focus spot checks: skip link, dialog trap + Escape + return, toast Undo by keyboard (805ms)
+MF prod light: word opacity min 0.46 max 0.46; ink 19,16,29 on 255,255,255; dimmed word colour 146,145,151; contrast 3.13:1; font 69.12px weight 500
+MF prod light: after scrolling through, min word opacity 1
+  ✓  20 manifesto.indep.ts:7:3 › manifesto prod light (2.6s)
+MF prod dark: word opacity min 0.46 max 0.46; ink 245,244,248 on 10,10,12; dimmed word colour 118,118,121; contrast 4.37:1; font 69.12px weight 500
+MF prod dark: after scrolling through, min word opacity 1
+  ✓  21 manifesto.indep.ts:7:3 › manifesto prod dark (2.5s)
+CONSOLE desktop []
+  ✓  22 scenario.indep.ts:59:3 › brief §6 scenario through visible controls — desktop (14.6s)
+CONSOLE mobile []
+  ✓  23 scenario.indep.ts:59:3 › brief §6 scenario through visible controls — mobile (14.6s)
+  ✓  24 scenario.indep.ts:160:1 › F2 persistence after closing and reopening a real (persistent-profile) Chrome (2.1s)
+
+  24 passed (1.6m)

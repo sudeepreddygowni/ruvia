@@ -1,0 +1,43 @@
+Production HTTP check — 2026-12-15T07:29:36Z — https://ruvia-nu.vercel.app (no cookies, no sign-in)
+/                                  200  text/html; charset=utf-8  2215B
+/app                               200  text/html; charset=utf-8  2215B
+/app/                              200  text/html; charset=utf-8  2215B
+/app/transactions                  200  text/html; charset=utf-8  2215B
+/app/savings                       200  text/html; charset=utf-8  2215B
+/app/insights                      200  text/html; charset=utf-8  2215B
+/app/capture                       200  text/html; charset=utf-8  2215B
+/app/settings                      200  text/html; charset=utf-8  2215B
+/app/nope                          200  text/html; charset=utf-8  2215B
+/no-such-page                      200  text/html; charset=utf-8  2215B
+/robots.txt                        200  text/plain; charset=utf-8  119B
+/favicon.png                       200  image/png  90944B
+/favicon-32.png                    200  image/png  2794B
+/favicon-64.png                    200  image/png  6882B
+/apple-touch-icon.png              200  image/png  33332B
+/brand/ruvia-symbol-120.png        200  image/png  17228B
+/brand/ruvia-full-logo-336.png     200  image/png  66845B
+/brand/ruvia-symbol.png            200  image/png  80829B
+/brand/ruvia-full-logo.png         200  image/png  149381B
+/assets/index-Hw-HlShZ.js          200  application/javascript; charset=utf-8  415839B
+/assets/index-CcLuHGPK.css         200  text/css; charset=utf-8  46175B
+/assets/missing.js                 404  text/plain; charset=utf-8  79B
+
+fonts and images referenced by the CSS / HTML:
+/fonts/hanken-grotesk-latin-400-normal.woff2       200  font/woff2
+/fonts/hanken-grotesk-latin-500-normal.woff2       200  font/woff2
+/fonts/hanken-grotesk-latin-600-normal.woff2       200  font/woff2
+/fonts/hanken-grotesk-latin-700-normal.woff2       200  font/woff2
+
+robots.txt:
+# RUVIA is a static site with no private pages on the server (all records stay in the browser).
+User-agent: *
+Allow: /
+
+HTTP→HTTPS: 308 -> https://ruvia-nu.vercel.app/
+headers on /app:
+cache-control: public, max-age=0, must-revalidate
+content-type: text/html; charset=utf-8
+server: Vercel
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-vercel-cache: HIT
+/no-such-page body title: <title>RUVIA: Make every rupee meaningful
