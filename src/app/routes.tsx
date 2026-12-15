@@ -19,7 +19,9 @@ const screen = (pick: (m: Awaited<ReturnType<typeof screens>>) => ComponentType)
 export const routes = [
   {
     element: <Root />,
-    hydrateFallbackElement: null, // nothing extra to show while the first route's chunk loads (no SSR)
+    // Nothing extra to show while the first route's chunk loads (no SSR). RUVIA-004: a component that renders
+    // nothing, because React Router treats `hydrateFallbackElement: null` as missing and warns on every load.
+    HydrateFallback: () => null,
     children: [
       { path: '/', lazy: landing },
       {
