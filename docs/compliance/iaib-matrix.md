@@ -1,6 +1,6 @@
 # IAIB compliance matrix (MoneyWise, F1–F6)
 
-Status at the end of **RUVIA-003 (release hardening)**, 14 Dec 2026. F1–F6 are unchanged since Phase 2. Two columns are kept apart on purpose:
+Status at **RUVIA-005 (release)**, 15 Dec 2026. F1–F6 behaviour is unchanged since Phase 2 (RUVIA-005 only tightened backup restore and applied approved visual corrections). Two columns are kept apart on purpose:
 
 - **V2.1 prototype**: the approved design-runtime prototype in `reference/approved-v2.1/`. Evidence is its own
   handoff board and its logic-level tests (engine unit tests + the Node journey harness with a stubbed runtime).
@@ -51,3 +51,4 @@ Confirmed by the project owner in the RUVIA-002 brief. Screens are mapped to fea
 - 14 Dec 2026 — Phase 2: F1–F6 working in the standalone app and verified in Chrome on desktop and phone viewports (production build). See `docs/engineering/ruvia-002-report.md`.
 - 14 Dec 2026 — RUVIA-003: no feature changes. F1–F6 re-verified in Chrome and Playwright WebKit after the accessibility, browser and performance fixes. See `docs/engineering/ruvia-003-report.md`.
 - 15 Dec 2026 — RUVIA-004 (verification, no feature changes): F1–F6 and the ₹4,500 scenario re-verified from a clean clone with separately written tests that use only visible controls, at 1440×900 and 390×844 in Chrome (emulation for the phone size). Real phones, native Safari and Firefox are pending owner checks. See `docs/engineering/ruvia-004-independent-verification.md`.
+- 15 Dec 2026 — RUVIA-005 (release, no new features): owner-approved corrections (manifesto contrast, router console warning, right-sized logo files, all-or-nothing backup restore). F1–F6 re-verified by the full suite; production verification is recorded in `docs/engineering/ruvia-005-release-report.md`.

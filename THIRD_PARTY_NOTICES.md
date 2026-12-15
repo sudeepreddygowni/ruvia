@@ -4,6 +4,14 @@ RUVIA is an educational project for the Ignite AI Buildathon 2026 (MoneyWise tra
 third-party software, fonts and adapted code that RUVIA includes or is built with. Versions are those pinned in
 `package-lock.json`; see "Development tools" for packages added in RUVIA-003.
 
+## Licensing status at a glance
+
+| Part | Status |
+|---|---|
+| RUVIA's own application code, documents, screenshots and logo | © 2026 the RUVIA project owner, **all rights reserved**. The repository is public so judges and readers can review it; no open-source licence (MIT, Apache, GPL or other) is granted for RUVIA's own work. |
+| Lightfall (`src/components/backgrounds/lightfall/`, `reference/approved-v2.1/ruvia-v2-source/src/lightfall.js`) | Third-party: **MIT + Commons Clause**, © 2026 David Haz (React Bits). Its licence file stays beside the code. It is part of this website only and must not be redistributed as a standalone library or sold. |
+| Everything else listed below | Under each component's own licence. |
+
 ## Shipped in the website
 
 | Component | Version | Licence | Use |
@@ -88,6 +96,9 @@ showcase) are genuine browser captures of the RUVIA workspace made in RUVIA-002 
 `public/brand/ruvia-symbol.png`, `public/brand/ruvia-full-logo.png` and `public/favicon.png` (the symbol on a
 transparent square canvas) are the RUVIA logo supplied by the participant. They were cropped for V2.1 and are
 otherwise unmodified (no recolouring, distortion or regeneration). All rights remain with the participant.
+Since RUVIA-005 the app loads proportional downscales of these masters (`public/brand/ruvia-symbol-120.png`,
+`public/brand/ruvia-full-logo-336.png`, `public/favicon-32.png`, `public/favicon-64.png`,
+`public/apple-touch-icon.png`), made with macOS `sips` resampling only; the masters are kept unchanged.
 
 ## Adapted interface patterns
 

@@ -22,13 +22,15 @@ for kind in blob tree commit tag; do
     c=$(git cat-file -p $o 2>/dev/null | LC_ALL=C tr -d '\0')
     for e in $OLD; do [[ "$c" == *"$e"* ]] && hits_e=$((hits_e+1)); done
     [[ "$c" == *"$HOMEP"* ]] && hits_h=$((hits_h+1))
-    [[ "$c" == *"$ACCT"* ]] && hits_a=$((hits_a+1))
+    [[ "${c:l}" == *"${ACCT:l}"* ]] && hits_a=$((hits_a+1))   # any letter case
   done
   echo "$kind objects containing: personal email $hits_e | home path $hits_h | account name $hits_a"
   [ $hits_e = 0 ] && [ $hits_h = 0 ] || fail=1
-  [ $kind != commit ] && [ $hits_a != 0 ] && fail=1
+  # Commit objects may carry the account name only through the author name, and only if the owner allows it.
+  [ $hits_a != 0 ] && { [ $kind != commit ] || [ "${ALLOW_ACCOUNT_IN_NAMES:-0}" != 1 ]; } && fail=1
 done
-echo "author/committer names containing the account name: $(git log --all --format='%an%n%cn' | grep -c "$ACCT")  (names are kept unless NEW_NAME is given: owner decision)"
+echo "author/committer names containing the account name: $(git log --all --format='%an%n%cn' | grep -ci "$ACCT")"
+echo "distinct author/committer names: $(git log --all --format='%an%n%cn' | sort -u | wc -l | tr -d ' ')"
 for p in .claude "RUVIA - Workspace (V2, working app).html" ruvia-v2.1-source.zip; do echo "path in any commit: $p -> $(git log --all --format=%H -- "$p" | wc -l | tr -d ' ')"; done
 echo "local user.email is noreply: $([[ "$(git config --local user.email)" == *@users.noreply.github.com ]] && echo yes || echo no); global config untouched by this script"
 echo "RESULT: $([ $fail = 0 ] && echo PASS || echo FAIL)"
