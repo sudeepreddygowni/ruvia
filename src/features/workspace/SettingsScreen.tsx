@@ -7,7 +7,8 @@ import { SegmentedControl } from '../../components/ui/Form';
 import { useLedger } from '../../hooks/useLedger';
 import { useTheme } from '../../hooks/useTheme';
 import { toCSVExport } from '../../lib/import/csv';
-import { validateBackup, type BackupValidation } from '../../lib/storage/backup';
+import { restoreProblemMessage, restoreProblems, validateBackup, type BackupValidation } from '../../lib/storage/backup';
+import { today } from '../../lib/dates/dates';
 import type { ThemePref } from '../../lib/storage/theme';
 import { PageHeader } from './PageHeader';
 import { restoreConfirm } from './viewModels';
@@ -27,6 +28,9 @@ async function readBackup(file: File): Promise<BackupValidation> {
   if (!obj) return { error: 'This file isn’t valid JSON.' };
   const version = (obj as { version?: unknown }).version;
   if (version !== undefined && version !== 1) return { error: 'This backup was made by a different RUVIA version (' + String(version) + ').' };
+  // RUVIA-005: a backup is restored whole or not at all; any record the app could not have created rejects it.
+  const problems = restoreProblems(obj, today());
+  if (problems.length) return { error: problems[0] === 'it is not a RUVIA backup file' ? 'This is not a RUVIA backup file.' : restoreProblemMessage(problems) };
   return validateBackup(obj);
 }
 
@@ -70,7 +74,7 @@ export function SettingsScreen() {
           <div className="ch"><h2 id="s3">Your data</h2></div>
           <div className="sr"><div><b>Export as CSV</b><p>Open it in any spreadsheet app.</p></div><a className="btn s" href={dataUri('text/csv', toCSVExport(ledger.txs))} download="ruvia-transactions.csv">Export CSV</a></div>
           <div className="sr"><div><b>Download a backup</b><p>All records and your goal in one file.</p></div><a className="btn s" href={dataUri('application/json', backup)} download="ruvia-backup.json">Download</a></div>
-          <div className="sr"><div><b>Restore a backup</b><p>{restoreMsg}</p></div><label className="btn s" style={{ cursor: 'pointer' }}>Choose file<input type="file" accept=".json,application/json" onChange={onRestore} className="sr-only" /></label></div>
+          <div className="sr"><div><b>Restore a backup</b><p aria-live="polite">{restoreMsg}</p></div><label className="btn s" style={{ cursor: 'pointer' }}>Choose file<input type="file" accept=".json,application/json" onChange={onRestore} className="sr-only" /></label></div>
           <div className="sr"><div><b>Delete all data</b><p>Removes every transaction and your goal from this browser.</p></div><button className="btn bad" onClick={ui.askDeleteAll}>Delete all</button></div>
         </section>
         <section className="card" aria-labelledby="s4">

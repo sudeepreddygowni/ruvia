@@ -95,15 +95,33 @@ test.describe('Settings data tools', () => {
       { id: 'r1', date: day(-3), type: 'income', category: 'Gifts', amountPaise: 50000, note: 'Restored gift', source: 'manual', created: 1 },
       { id: 'r2', date: day(-3), type: 'expense', category: 'Nope', amountPaise: 100, note: 'Bad', source: 'manual', created: 2 },
     ] };
+    // RUVIA-005: a backup is restored whole or not at all. One record the app could not have created rejects the
+    // file before anything is replaced, with the reason shown (and announced: the message is a polite live region).
+    const before = await ledgerRaw(page);
     await restoreInput.setInputFiles({ name: 'ruvia-backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(other)) });
+    await expect(page.getByText('Restore failed: This backup has 1 problem: record 2 has a category that does not match its type. Nothing was changed.')).toBeVisible();
+    await expect(page.getByRole('dialog', { name: 'Restore this backup?' })).toHaveCount(0);
+    const tricky = { ...other, transactions: [other.transactions[0], { ...other.transactions[0], date: day(1) }, { ...other.transactions[0], created: 'soon' }], goal: { id: 'g', name: ' ', targetPaise: 10 ** 12, targetDate: day(5) } };
+    await restoreInput.setInputFiles({ name: 'edited.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(tricky)) });
+    await expect(page.getByText(/^Restore failed: This backup has 6 problems: record 2 repeats the id of record 1; record 2 is dated in the future; record 3 repeats the id of record 1; and 3 more\. Nothing was changed\.$/)).toBeVisible();
+    expect(await ledgerRaw(page)).toBe(before); // the current ledger is untouched…
+    await page.reload();
+    await expect(page.locator('main h1')).toHaveText('Settings');
+    expect(await ledgerRaw(page)).toBe(before); // …and still there after a reload
+
+    // A valid backup, including an expired goal, still restores after confirmation (Cancel first: unchanged).
+    const valid = { ...other, transactions: [other.transactions[0]], goal: { id: 'g1', name: 'Old goal', targetPaise: 500000, targetDate: day(-30) } };
+    await restoreInput.setInputFiles({ name: 'ruvia-backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(valid)) });
     const cf = page.getByRole('dialog', { name: 'Restore this backup?' });
-    await expect(cf).toContainText('Your current 1 records will be replaced by 1 records from “ruvia-backup.json” (1 invalid records will be skipped).');
+    await expect(cf).toContainText('Your current 1 records will be replaced by 1 records from “ruvia-backup.json”.');
     await cf.getByRole('button', { name: 'Cancel' }).click();
-    expect(JSON.parse((await ledgerRaw(page)) || '{}').transactions[0].note).toBe('=HYPERLINK("x")'); // cancelled: unchanged
-    await restoreInput.setInputFiles({ name: 'ruvia-backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(other)) });
+    expect(await ledgerRaw(page)).toBe(before); // cancelled: unchanged
+    await restoreInput.setInputFiles({ name: 'ruvia-backup.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(valid)) });
     await page.getByRole('dialog', { name: 'Restore this backup?' }).getByRole('button', { name: 'Replace and restore' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Backup restored: 1 records.' })).toBeVisible();
-    expect(JSON.parse((await ledgerRaw(page)) || '{}').transactions.map((t: { note: string }) => t.note)).toEqual(['Restored gift']);
+    const restored = JSON.parse((await ledgerRaw(page)) || '{}');
+    expect(restored.transactions.map((t: { note: string }) => t.note)).toEqual(['Restored gift']);
+    expect(restored.goal).toMatchObject({ name: 'Old goal', targetDate: day(-30) });
 
     await page.evaluate(() => localStorage.setItem('ruvia.theme', 'dark'));
     await page.getByRole('button', { name: 'Delete all' }).click();

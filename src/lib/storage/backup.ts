@@ -29,3 +29,55 @@ export function validateBackup(obj: unknown): BackupValidation {
   if (g && typeof g.name === 'string' && Number.isInteger(g.targetPaise) && g.targetPaise > 0 && parseDate(g.targetDate)) goal = { id: g.id || 'g' + Date.now(), name: g.name.slice(0, 40), targetPaise: g.targetPaise, targetDate: g.targetDate };
   return { txs, goal, bad };
 }
+
+/**
+ * RUVIA-005: the stricter check for restoring a backup file from Settings, run before validateBackup and before
+ * anything is replaced. validateBackup stays lenient (it also loads `ruvia.v1` at start-up, where skipping one bad
+ * record is better than refusing the whole ledger); a restore instead refuses the whole file if any record or the
+ * goal breaks the rules the app's own forms enforce, so a hand-edited file can never bring in data the app could
+ * not have created. Past goal dates (expired goals) and records without `created` (older backups) stay valid.
+ * Returns a list of readable problems, empty when the file can be restored.
+ */
+export function restoreProblems(obj: unknown, todayS: string): string[] {
+  const o = obj as { app?: unknown; transactions?: unknown; goal?: unknown } | null | undefined;
+  if (!o || o.app !== 'RUVIA' || !Array.isArray(o.transactions)) return ['it is not a RUVIA backup file'];
+  const problems: string[] = [];
+  const seen = new Map<string, number>();
+  (o.transactions as unknown[]).forEach((raw, i) => {
+    const n = 'record ' + (i + 1);
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) { problems.push(n + ' is not a transaction'); return; }
+    const t = raw as Record<string, unknown>;
+    if (typeof t.id !== 'string' || !t.id.trim()) problems.push(n + ' has no id');
+    else if (seen.has(t.id)) problems.push(n + ' repeats the id of record ' + seen.get(t.id));
+    else seen.set(t.id, i + 1);
+    if (t.type !== 'income' && t.type !== 'expense') problems.push(n + ' is neither money in nor money out');
+    else if ((t.type === 'income' ? INCOME_CATS : EXPENSE_CATS).indexOf(t.category as string) < 0) problems.push(n + ' has a category that does not match its type');
+    if (!parseDate(t.date)) problems.push(n + ' has an invalid date');
+    else if ((t.date as string) < '2000-01-01') problems.push(n + ' is dated before 2000');
+    else if ((t.date as string) > todayS) problems.push(n + ' is dated in the future');
+    if (!Number.isInteger(t.amountPaise) || (t.amountPaise as number) <= 0 || (t.amountPaise as number) > MAX_PAISE) problems.push(n + ' has an amount outside ₹0.01 to ₹10,00,000');
+    if (t.note !== undefined && t.note !== null && (typeof t.note !== 'string' || t.note.length > 120)) problems.push(n + ' has a note that is not text of up to 120 characters');
+    if (t.created !== undefined && t.created !== null && !(Number.isInteger(t.created) && (t.created as number) >= 0)) problems.push(n + ' has an invalid creation time');
+    if (t.source !== undefined && t.source !== null && typeof t.source !== 'string') problems.push(n + ' has an invalid source');
+  });
+  const g = o.goal;
+  if (g !== undefined && g !== null) {
+    if (typeof g !== 'object' || Array.isArray(g)) problems.push('the goal is not valid');
+    else {
+      const goal = g as Record<string, unknown>;
+      if (typeof goal.name !== 'string' || !goal.name.trim()) problems.push('the goal has no name');
+      else if (goal.name.length > 40) problems.push('the goal name is longer than 40 characters');
+      if (!Number.isInteger(goal.targetPaise) || (goal.targetPaise as number) <= 0 || (goal.targetPaise as number) > MAX_PAISE) problems.push('the goal target is outside ₹0.01 to ₹10,00,000');
+      if (!parseDate(goal.targetDate)) problems.push('the goal has an invalid target date');
+      if (goal.id !== undefined && goal.id !== null && typeof goal.id !== 'string') problems.push('the goal has an invalid id');
+    }
+  }
+  return problems;
+}
+
+/** One sentence for the Settings message, e.g. "This backup has 2 problems: record 3 …; the goal has no name." */
+export function restoreProblemMessage(problems: string[]): string {
+  const shown = problems.slice(0, 3).join('; ');
+  const more = problems.length > 3 ? '; and ' + (problems.length - 3) + ' more' : '';
+  return 'This backup has ' + problems.length + (problems.length === 1 ? ' problem' : ' problems') + ': ' + shown + more + '.';
+}
