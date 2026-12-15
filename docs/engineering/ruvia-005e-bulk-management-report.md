@@ -294,3 +294,11 @@ npm ci, typecheck, lint and extract-css all OK. Unit 176/176. Reference 9 + 15 j
 - 148 rows: 120 selected, 12 need a fix, 12 duplicates, 4 samples excluded.
 - In ₹26,511.20, Out ₹18,159.84, balance ₹8,351.36.
 - The 120-record deletion covers Cancel, Undo, persistence after a reload, and a second deletion.
+
+## 17. Production (RUVIA-005F)
+
+- https://ruvia-nu.vercel.app serves public `main` `2c29d17`, a fast-forward from `8c036b4` with no force-push. Vercel `dpl_BwvybYGZzTpmnRJ3YvqYDvuuvmBH` is READY in production.
+- Browser suite against production: 142/142 (2 only after a re-run, following network stalls; no product failure).
+- Console and network: clean. Lighthouse: 98–100 / 100 / 100 / 100.
+- Pre-005F browser data loads and undoes unchanged.
+- Details: `ruvia-005e/production.md`. Development is frozen after this release. The product film and IAIB form are not part of this work.
