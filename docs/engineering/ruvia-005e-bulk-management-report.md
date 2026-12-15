@@ -266,4 +266,7 @@ These numbers come from a local production build in Google Chrome via Playwright
 
 ## 14. Preview URL and commit
 
-The preview deployment and its verification are recorded in `ruvia-005e/preview.md`.
+- Preview: https://ruvia-9ttmexjke-sudeepreddygowni.vercel.app (Vercel `dpl_7dJxtvVbN1FeMujmhvvJAfFTw2rr`, READY, preview target).
+- Public branch `ruvia-005e-preview` at `8d8ded8`, the sanitised equivalent of development `bfb7087`. Privacy gate PASS (1,018 objects).
+- All 140 browser tests passed against the preview (four only on re-run, after network load timeouts). Console: 0 errors. Lighthouse: 98–100 / 100 / 100.
+- Production and public `main` are unchanged at `8c036b4`, waiting for the owner's approval. Details: `ruvia-005e/preview.md`.

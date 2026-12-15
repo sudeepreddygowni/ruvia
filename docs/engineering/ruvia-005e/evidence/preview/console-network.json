@@ -1,0 +1,13 @@
+{
+ "console": [],
+ "failed": [
+  "https://ruvia-9ttmexjke-sudeepreddygowni.vercel.app/app/savings net::ERR_ABORTED"
+ ],
+ "bad": [],
+ "foreign": [],
+ "requests": 676,
+ "pages": 48,
+ "navigationStalls": [
+  "https://ruvia-9ttmexjke-sudeepreddygowni.vercel.app/app/savings attempt 1: page.goto: Timeout 30000ms exceeded."
+ ]
+}
