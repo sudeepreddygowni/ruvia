@@ -1,0 +1,52 @@
+RUVIA regression — 2026-12-15 18:22 IST — commit ea70d1c, tree changes 0
+node v26.13.1, npm 11.20.0, node_modules before npm ci: absent
+
+===== npm ci
+found 0 vulnerabilities
+exit: 0   (1 s)
+
+===== npm run typecheck
+exit: 0   (4 s)
+
+===== npm run lint
+exit: 0   (3 s)
+
+===== npm test
+ Test Files  12 passed (12)
+      Tests  176 passed (176)
+exit: 0   (11 s)
+
+===== npm run test:reference
+> node reference/approved-v2.1/ruvia-v2-source/tests/finance-engine.test.js && node reference/approved-v2.1/ruvia-v2-source/tests/journey.test.js
+ok journey
+9 passed
+15 journey steps passed
+exit: 0   (9 s)
+
+===== npm run build
+dist/index.html                             2.20 kB │ gzip:   1.06 kB
+dist/assets/index-CAJ7iYkY.css             50.85 kB │ gzip:   8.80 kB
+dist/assets/Form-CLmBn2GX.js               23.71 kB │ gzip:   9.01 kB
+dist/assets/WorkspaceLayout-OFG_gVIE.js    26.89 kB │ gzip:   8.22 kB
+dist/assets/LandingPage-DEi5CMFZ.js        40.04 kB │ gzip:  13.66 kB
+dist/assets/WorkspaceScreens-Bn6VPiRp.js   58.50 kB │ gzip:  15.13 kB
+dist/assets/index-DJ81adDq.js             427.12 kB │ gzip: 141.56 kB
+exit: 0   (5 s)
+
+===== node scripts/extract-css.mjs --check
+exit: 0   (0 s)
+
+===== npm run test:e2e
+  144 passed (4.0m)
+exit: 0   (243 s)
+
+===== npm run test:cross
+  129 passed (3.7m)
+exit: 0   (222 s)
+
+===== npm audit
+found 0 vulnerabilities
+exit: 0   (1 s)
+
+test-results folders: cross-2026-12-15T12-56-50-606Z e2e-2026-12-15T12-52-47-383Z 
+git status after: 0 changes

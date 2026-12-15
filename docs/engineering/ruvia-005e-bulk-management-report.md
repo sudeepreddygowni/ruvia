@@ -5,6 +5,9 @@ work is fictional: the owner's `RUVIA_Stress_Test_Statement.csv` (148 rows, kept
 `tests/fixtures/RUVIA_Stress_Test_Statement.csv`, SHA-256 `3cd73a5a…a73e`, checked by a unit test) and generated
 rows. No production change, video or competition submission is part of this work.
 
+**RUVIA-005F (final release).** The owner approved RUVIA-005E subject to one data-integrity correction: a stale
+Undo must never merge deleted records into a ledger replaced in another tab. §5, §12, §15 and §16 record it.
+
 Severity scale used below: **critical** (data loss or wrong totals), **significant** (a main task cannot be done
 or is very hard), **minor** (works, could be better).
 
@@ -115,7 +118,7 @@ Also found while reproducing (fixed):
 | Removal by id only | `deleteMany`, `removeBatch` and `clearHistory` match ids. A record with the same date, amount and note but another id is kept (unit test). |
 | Stale confirmation never removes new records | Ids are fixed when the dialog opens. Records added afterwards are not in the set. Clear history reports records "added meanwhile" as kept. |
 | Undo restores only the removed records | `restoreMany` adds back the removed records that are missing now, with id, amount, date, creation time, category, note, sample and import provenance unchanged. Present ids are skipped (never duplicated). The goal comes back only if no goal has been set since. |
-| Undo after the ledger was replaced | In this tab: a backup restore, Delete all, Start fresh or Clear history after the removal makes Undo refuse. Across tabs: Undo refuses when none of the records that survived the removal still exist. Message: "Not restored: your records were replaced or cleared after this… Nothing was changed." |
+| Undo after the ledger was replaced (RUVIA-005F) | A persisted reset marker (`ruvia.v1.reset`, beside the unchanged `ruvia.v1`) is renewed only by whole-ledger replacements: backup restore, Clear history, Delete all, Start fresh. Every Undo (bulk and single-record) records the marker of the ledger it was made in. Immediately before restoring, `LedgerStore.commit` re-reads the newest saved ledger and marker. If the marker changed, in this tab or another, nothing is written and the message is "Not restored: your records were replaced or cleared after this… Nothing was changed." Ordinary additions, edits and deletions do not change the marker, so a safe Undo stays available. The marker is saved before the ledger, so a replacement is never saved under the old marker. Backups never contain it, so a restored backup always gets a new one. Data saved before RUVIA-005F has no marker and behaves exactly as before. The RUVIA-005E check (none of the surviving records still exist) remains as a second guard. |
 | Undo after sample removal | Sample records are not brought back if sample data has been removed since (reported). |
 | Import against the newest ledger | At confirm time each row is checked again. A row not flagged in the review that now equals a saved record (added meanwhile, e.g. in another tab) is skipped and reported. A row the user explicitly ticked despite a duplicate flag is imported. |
 | Storage failure | Unchanged: messages and Undo use the commit result. Nothing claims a save that failed. |
@@ -131,6 +134,7 @@ Also found while reproducing (fixed):
   - The phone keyboard test waits for the drawer's initial focus before tabbing to Delete, as it already did before tabbing to Edit. Without that wait it failed once under load, when it pressed Tab inside the 30 ms the drawer takes to move focus.
   - No assertion was removed or loosened.
 - The Capture summary's first four figures are unchanged (ROWS, SELECTED, NEED A FIX, DUPLICATES). SAMPLES was added.
+- RUVIA-005F adds `ruvia.v1.reset`, a separate key holding only a short random marker. Browser data saved before it has no marker, loads unchanged, and its Undo behaves as before (unit test). Backups neither contain nor restore the marker; each restore writes a new one (unit test). No existing data is reset or rewritten.
 
 ## 7. Acceptance A–D (`tests/browser/bulk-management.spec.ts`)
 
@@ -251,7 +255,7 @@ These numbers come from a local production build in Google Chrome via Playwright
 
 ## 12. Limitations
 
-- **Undo across tabs after everything was deleted:** the "replaced" check uses records that survived the removal. If the deletion removed every record and another tab then restores a backup, Undo cannot tell the restore from new entries. It adds the removed records back (without duplicates). In the same tab this case is refused. Minor.
+- ~~Undo across tabs after everything was deleted~~ (reported in RUVIA-005E, **significant**: a stale Undo could merge deleted records into a backup restored in another tab). **Resolved in RUVIA-005F** by the reset marker (§5). Unit and browser tests reproduce the defect with the check switched off (`ruvia-005e/undo-safety-without-fix.txt`: 7 unit tests fail; the browser shows 122 records) and pass with it.
 - **One message at a time** (existing design): within a tab, a later action's message replaces the Undo of an earlier bulk removal. Undo stays available while the message is shown and focus inside it holds it open.
 - **Removing an import** removes all its remaining records, optionally keeping the edited ones. To keep other records, use View transactions and Delete selected.
 - **Leaving Capture:** the browser's own close-tab warning cannot carry RUVIA's wording.
@@ -270,3 +274,23 @@ These numbers come from a local production build in Google Chrome via Playwright
 - Public branch `ruvia-005e-preview` at `8d8ded8`, the sanitised equivalent of development `bfb7087`. Privacy gate PASS (1,018 objects).
 - All 140 browser tests passed against the preview (four only on re-run, after network load timeouts). Console: 0 errors. Lighthouse: 98–100 / 100 / 100.
 - Production and public `main` are unchanged at `8c036b4`, waiting for the owner's approval. Details: `ruvia-005e/preview.md`.
+
+## 15. RUVIA-005F · cross-tab Undo correction
+
+| Check | Result |
+|---|---|
+| Defect reproduced | `tests/unit/undo-safety.test.ts`, first test, uses the RUVIA-005E guard only. Delete all 120, restore a 2-record backup in another tab, Undo: 122 records are saved. |
+| Fix proven | With the marker check switched off in a scratch copy, 7 of 14 unit tests fail. Browser test B fails and shows "122 records". With the check, everything passes (`ruvia-005e/undo-safety-without-fix.txt`). |
+| A: delete 120, add ₹500 in tab B, Undo | 121 records, the ₹500 is kept once and the goal is kept (unit test and existing browser test). |
+| B: delete all in A, restore a different backup in B, Undo in A | Refused: "Not restored: your records were replaced or cleared after this… Nothing was changed." Storage is byte-identical to the restored backup; tab A shows 2 records (unit and browser tests). |
+| C: delete in A, Clear history or Delete all in B, Undo in A | Refused; nothing comes back (unit tests for both, browser test for Clear history). |
+| Also covered | Same-tab restore; single-record Undo across tabs, both refused and allowed; edits and deletions in tab B keep Undo valid; Undo after removing an import; samples removed since are not restored; Clear history's own Undo brings back its goal; failed writes are reported and the replacement is never half-saved; pre-005F data. |
+| Unchanged | Every RUVIA-005E feature and screen. No new UI. The only new text is the refusal message, also used by the `stale` save reason. |
+
+## 16. Final regression (fresh clone of `ea70d1c`; record `ruvia-005e/regression-ea70d1c.txt`)
+
+npm ci, typecheck, lint and extract-css all OK. Unit 176/176. Reference 9 + 15 journey steps. Build OK (JS `index-DJ81adDq.js` 427.12 kB / 141.56 kB gzip; CSS `index-CAJ7iYkY.css` 50.85 kB, unchanged). Chrome e2e 144/144, cross-browser 129/129. npm audit: 0 vulnerabilities. The stress-file figures are asserted on desktop and mobile:
+
+- 148 rows: 120 selected, 12 need a fix, 12 duplicates, 4 samples excluded.
+- In ₹26,511.20, Out ₹18,159.84, balance ₹8,351.36.
+- The 120-record deletion covers Cancel, Undo, persistence after a reload, and a second deletion.
