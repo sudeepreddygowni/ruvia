@@ -7,7 +7,13 @@ import { defineConfig, devices } from '@playwright/test';
 //
 // These are browser *engines* under Playwright, not the installed Safari app or physical phones: Playwright WebKit
 // is close to Safari's engine but is not Safari, and device emulation is not a real device.
+// RUVIA-005: every run keeps its own failure evidence (traces, screenshots) instead of overwriting the last run's,
+// so an intermittent failure can still be investigated afterwards. Workers inherit the runner's environment, so
+// they all write to the same run folder. Override with RUVIA_RUN_ID.
+process.env.RUVIA_RUN_ID ||= new Date().toISOString().replace(/[:.]/g, '-');
+
 export default defineConfig({
+  outputDir: `test-results/cross-${process.env.RUVIA_RUN_ID}`,
   testDir: 'tests/browser',
   testMatch: ['iaib-f1-f6.spec.ts', 'workspace-data.spec.ts', 'compat.spec.ts', 'a11y.spec.ts', 'lightfall.spec.ts', 'viewports.spec.ts'],
   fullyParallel: false,

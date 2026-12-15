@@ -3,7 +3,13 @@ import { defineConfig } from '@playwright/test';
 // Real-browser tests. Uses the locally installed Google Chrome (channel "chrome"), headless.
 // - Most tests run against the production build served by `vite preview` (port 4173).
 // - strict-mode.spec.ts runs against the dev server (port 5174), where React Strict Mode double-mounts effects.
+// RUVIA-005: every run keeps its own failure evidence (traces, screenshots) instead of overwriting the last run's,
+// so an intermittent failure can still be investigated afterwards. Workers inherit the runner's environment, so
+// they all write to the same run folder. Override with RUVIA_RUN_ID.
+process.env.RUVIA_RUN_ID ||= new Date().toISOString().replace(/[:.]/g, '-');
+
 export default defineConfig({
+  outputDir: `test-results/e2e-${process.env.RUVIA_RUN_ID}`,
   testDir: 'tests/browser',
   testMatch: '**/*.spec.ts',
   fullyParallel: false,
