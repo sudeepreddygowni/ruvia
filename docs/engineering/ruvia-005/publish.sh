@@ -9,7 +9,7 @@ set -euo pipefail
 ORIG=${1:?original repo}; REL=${2:?release clone}
 ORIG=${ORIG:A}; REL=${REL:A}
 HERE=${0:A:h}
-DESC="RUVIA — A browser-based financial literacy, pocket money and savings companion for Ignite AI Buildathon 2026."
+DESC="RUVIA — A student-first financial literacy, pocket money and savings companion built for Ignite AI Buildathon 2026."
 say() { print -r -- "== $*"; }
 die() { print -r -- "STOP: $*"; exit 1; }
 
@@ -17,7 +17,6 @@ say "1. privacy gate on the release clone"
 zsh "$HERE/../ruvia-004/verify-release-privacy.sh" "$ORIG" "$REL" | tee /dev/stderr | grep -q '^RESULT: PASS$' || die "privacy check did not pass"
 cd "$REL"
 [ -z "$(git status --porcelain)" ] || die "release clone has uncommitted changes"
-[ "$(git remote | wc -l | tr -d ' ')" = 0 ] || die "release clone already has a remote; inspect it by hand"
 [ "$(git rev-parse --abbrev-ref HEAD)" = main ] || die "release clone is not on main"
 NOREPLY=$(git config --local user.email)
 EXPECTED=${${NOREPLY#*+}%@users.noreply.github.com}
@@ -28,16 +27,26 @@ LOGIN=$(gh api user --jq .login) || die "gh is not signed in or github.com is un
 [ "$LOGIN" = "$EXPECTED" ] || die "gh is signed in as a different account than the commits' noreply owner"
 print -r -- "signed in as $LOGIN"
 
-say "3. repository name"
+say "3. repository name (resumes a run that already created and pushed it)"
 NAME=""
-for n in ruvia ruvia-iaib; do
-  if gh repo view "$LOGIN/$n" >/dev/null 2>&1; then print -r -- "$LOGIN/$n exists; not touching it"; else NAME=$n; break; fi
-done
-[ -n "$NAME" ] || die "both ruvia and ruvia-iaib exist under $LOGIN"
-
-say "4. create $LOGIN/$NAME (public, empty: no README, licence or .gitignore from GitHub)"
-gh repo create "$LOGIN/$NAME" --public --description "$DESC" --disable-wiki >/dev/null
-git remote add origin "https://github.com/$LOGIN/$NAME.git"
+EXISTING=$(git remote get-url origin 2>/dev/null || true)
+if [ -n "$EXISTING" ]; then
+  [[ "$EXISTING" == "https://github.com/$LOGIN/ruvia.git" || "$EXISTING" == "https://github.com/$LOGIN/ruvia-iaib.git" ]] || die "release clone has an unexpected remote"
+  NAME=${${EXISTING:t}%.git}
+  print -r -- "resuming with $LOGIN/$NAME"
+else
+  for n in ruvia ruvia-iaib; do
+    if gh repo view "$LOGIN/$n" >/dev/null 2>&1; then print -r -- "$LOGIN/$n exists; not touching it"; else NAME=$n; break; fi
+  done
+  [ -n "$NAME" ] || die "both ruvia and ruvia-iaib exist under $LOGIN"
+  say "4. create $LOGIN/$NAME (public, empty: no README, licence or .gitignore from GitHub)"
+  gh repo create "$LOGIN/$NAME" --public --description "$DESC" --disable-wiki >/dev/null
+  git remote add origin "https://github.com/$LOGIN/$NAME.git"
+fi
+git fetch -q origin 2>/dev/null || true
+if git rev-parse -q --verify refs/remotes/origin/main >/dev/null; then
+  git merge-base --is-ancestor origin/main HEAD || die "public main is not an ancestor of the release clone: refusing (no force-push)"
+fi
 git push -u origin main
 HEAD_SHA=$(git rev-parse HEAD)
 
@@ -52,26 +61,8 @@ git clone -q "https://github.com/$LOGIN/$NAME.git" "$CHECK/pub"
 [ "$(git -C "$CHECK/pub" rev-list --count HEAD)" = "$(git rev-list --count HEAD)" ] || die "public commit count differs"
 print -r -- "public: https://github.com/$LOGIN/$NAME at $HEAD_SHA"
 
-say "6. Vercel (Hobby, no paid features)"
-vercel whoami >/dev/null || die "vercel CLI is not signed in or vercel.com is unreachable"
-PROJECTS=$(vercel project ls 2>/dev/null || true)
-PNAME=""
-for n in ruvia ruvia-iaib; do
-  if print -r -- "$PROJECTS" | awk '{print $1}' | grep -qx "$n"; then print -r -- "Vercel project $n exists; not touching it"; else PNAME=$n; break; fi
-done
-[ -n "$PNAME" ] || die "both Vercel project names are taken"
-cd "$CHECK/pub"                                   # deploy the public repository exactly as published
-vercel project add "$PNAME" >/dev/null
-vercel link --yes --project "$PNAME" >/dev/null
-URL=$(vercel deploy --prod --yes 2>/dev/null | tail -1)
-print -r -- "deployment: $URL"
-INSPECT=$(vercel inspect "$URL" 2>&1 || true)
-print -r -- "$INSPECT" | grep -iE "^ *(id|name|target|status|url|aliases)|https://" | head -12
-
-say "7. unauthenticated production smoke test"
-PROD=$(print -r -- "$INSPECT" | grep -oE "https://$PNAME[a-z0-9-]*\.vercel\.app" | head -1)
-[ -n "$PROD" ] || PROD=$URL
-for p in / /app /app/transactions /app/savings /app/insights /app/capture /app/settings /nope /robots.txt /favicon-32.png /apple-touch-icon.png /brand/ruvia-symbol-120.png /images/workspace-light.1426.webp /fonts/hanken-grotesk-latin-400-normal.woff2; do
-  print -r -- "$(curl -s -o /dev/null -w '%{http_code} %{content_type}' "$PROD$p")  $p"
-done
-print -r -- "PUBLISHED: https://github.com/$LOGIN/$NAME  LIVE: $PROD  COMMIT: $HEAD_SHA"
+say "6. Vercel"
+print -r -- "Create the Vercel project from the GitHub repository (Git-connected, Hobby, framework Vite, npm ci,"
+print -r -- "npm run build, dist, Node 22.x or 24.x, no env vars, production public). In RUVIA-005B this was done with"
+print -r -- "the Vercel connector; see docs/engineering/ruvia-005/deployment.md."
+print -r -- "PUBLISHED: https://github.com/$LOGIN/$NAME  COMMIT: $HEAD_SHA"
