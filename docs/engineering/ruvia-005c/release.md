@@ -128,5 +128,7 @@ Playwright WebKit for the cross-browser regression); axe checks the accessibilit
 ### This record
 
 This record and the test-only corrections above follow the published release commit in one documentation-and-test
-commit. Vercel builds every push to `main`, so the current production deployment is built from that newest commit, with
+commit (`ea1ad88` in development history). The complete release regression was run again on it from a fresh clone
+(`regression-005d-final.txt`): unit 140 / 140, reference 9 + 15, e2e 118 passed, cross-browser 103 passed, audit 0, no
+failures or skips; the build produces the same `index-DWXocM-D.js` and `index-7Tugd2s2.css` as production. Vercel builds every push to `main`, so the current production deployment is built from that newest commit, with
 the same application bundle.
